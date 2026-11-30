@@ -11,7 +11,7 @@ try { ({autoUpdater} = require('electron-updater')); } catch (e) {}
 
 protocol.registerSchemesAsPrivileged([{scheme: 'app', privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true}}]);
 
-let win = null;
+let win = null, forceClose = false;
 const pending = [];   // files asked for before the window was ready
 
 const pdfArg = argv => argv.slice(1).filter(a => /\.pdf$/i.test(a) && !a.startsWith('--')).map(a => path.resolve(a)).filter(a => fss.existsSync(a));
@@ -51,6 +51,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({url}) => { if (/^https:/.test(url)) shell.openExternal(url); return {action: 'deny'}; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); if (/^https:/.test(url)) shell.openExternal(url); } });
   win.on('page-title-updated', (e, t) => { e.preventDefault(); win.setTitle(t); });
+  win.on('close', e => { if (!forceClose) { e.preventDefault(); win.webContents.send('close-request'); } });
   win.loadURL('app://pdfstudio/index.html');
 }
 
@@ -93,6 +94,7 @@ ipcMain.handle('print', (_e, o = {}) => new Promise(res => {
 }));
 ipcMain.handle('printers', async () => (await win.webContents.getPrintersAsync()).map(p => ({name: p.name, displayName: p.displayName, isDefault: !!(p.isDefault || p.options?.['is-default'] === 'true' || p.options?.isDefault === 'true')})));
 ipcMain.handle('version', () => app.getVersion());
+ipcMain.handle('force-close', () => { forceClose = true; win?.close(); });
 
 /* ---- updates (GitHub releases) ---- */
 let updState = {state: 'idle'};
@@ -101,9 +103,10 @@ function setupUpdater() {
   if (!autoUpdater || !app.isPackaged) return;
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on('update-available', i => sendUpd({state: 'available', version: i.version, notes: typeof i.releaseNotes === 'string' ? i.releaseNotes.replace(/<[^>]+>/g, '') : ''}));
+  const notesOf = r => (Array.isArray(r) ? r.map(x => x.note || '').join('\n') : String(r || '')).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li|h\d)>/gi, '\n').replace(/<li>/gi, '• ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').trim();
+  autoUpdater.on('update-available', i => sendUpd({state: 'available', version: i.version, notes: notesOf(i.releaseNotes)}));
   autoUpdater.on('update-not-available', () => sendUpd({state: 'none'}));
-  autoUpdater.on('download-progress', p => sendUpd({state: 'downloading', percent: Math.round(p.percent), version: updState.version}));
+  autoUpdater.on('download-progress', p => sendUpd({state: 'downloading', percent: Math.round(p.percent), version: updState.version, notes: updState.notes}));
   autoUpdater.on('update-downloaded', i => sendUpd({state: 'ready', version: i.version}));
   autoUpdater.on('error', e => sendUpd({state: 'error', message: String(e?.message || e).split('\n')[0]}));
   const check = () => autoUpdater.checkForUpdates().catch(() => {});
@@ -115,5 +118,5 @@ ipcMain.handle('update', async (_e, op) => {
   if (op === 'state') return updState;
   if (op === 'check') { try { await autoUpdater.checkForUpdates(); } catch (e) { sendUpd({state: 'error', message: e.message}); } return updState; }
   if (op === 'download') { autoUpdater.downloadUpdate().catch(e => sendUpd({state: 'error', message: e.message})); return true; }
-  if (op === 'install') { setImmediate(() => autoUpdater.quitAndInstall(false, true)); return true; }
+  if (op === 'install') { forceClose = true; setImmediate(() => autoUpdater.quitAndInstall(true, true)); return true; }
 });

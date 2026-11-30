@@ -12,6 +12,8 @@ const desktop = {
     onOpenPath: cb => ipcRenderer.on('open-path', (_e, p) => cb(p.replace(/\\/g, '/'))),
     ready: () => inv('ready'),
     version: () => inv('version'),
+    forceClose: () => inv('force-close'),
+    onCloseRequest: cb => ipcRenderer.on('close-request', () => cb()),
     printers: () => inv('printers'),
     print: o => inv('print', o),
     update: {

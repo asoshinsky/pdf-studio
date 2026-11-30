@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "PDF Studio",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton",
@@ -61,7 +61,13 @@
       "shortcutName": "PDF Studio",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "artifactName": "PDF-Studio-Setup-${version}.${ext}"
+      "artifactName": "PDF-Studio-Setup-${version}.${ext}",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp",
+      "include": "build/installer.nsh",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
     },
     "publish": [
       {
@@ -70,7 +76,10 @@
         "repo": "pdf-studio",
         "releaseType": "release"
       }
-    ]
+    ],
+    "releaseInfo": {
+      "releaseNotes": "What's new in 1.0.4\n\n\u2022 Tabs: open several PDFs and switch between them at the top, like a browser. Ctrl+Tab switches, Ctrl+W closes, middle-click closes a tab.\n\u2022 Page strip: right-click pages for rotate, duplicate, insert blank or PDF, extract, move and delete. Ctrl- or Shift-click to select several pages and drag them together.\n\u2022 Page strip can be widened by dragging its edge; past a certain width it shows two columns.\n\u2022 Right-click on the drawing for copy, highlight, search, page and zoom actions, or to delete a markup.\n\u2022 Updates now install quietly in the background with a progress window, and the installer matches the app's look.\n\u2022 You'll be asked before closing with unsaved changes.\n\u2022 Fixed: saving a second time after edits now keeps the edits."
+    }
   },
   "repository": {
     "type": "git",
