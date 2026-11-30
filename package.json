@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "PDF Studio",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton",
@@ -78,7 +78,7 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.0.4\n\n\u2022 Tabs: open several PDFs and switch between them at the top, like a browser. Ctrl+Tab switches, Ctrl+W closes, middle-click closes a tab.\n\u2022 Page strip: right-click pages for rotate, duplicate, insert blank or PDF, extract, move and delete. Ctrl- or Shift-click to select several pages and drag them together.\n\u2022 Page strip can be widened by dragging its edge; past a certain width it shows two columns.\n\u2022 Right-click on the drawing for copy, highlight, search, page and zoom actions, or to delete a markup.\n\u2022 Updates now install quietly in the background with a progress window, and the installer matches the app's look.\n\u2022 You'll be asked before closing with unsaved changes.\n\u2022 Fixed: saving a second time after edits now keeps the edits."
+      "releaseNotes": "What's new in 1.0.5\n\n\u2022 Edit text: choose the Edit text tool (T with a pencil), click any line of text and type the new wording. The old text is covered with a white patch and the new text is written in the same place, size and angle in a matching standard font. Works best on white backgrounds such as title blocks and notes.\n\u2022 Search results list: click the list icon in the search box (or the Search tab in the side panel) to see every match grouped by page, with the drawing name from the bookmarks and a match count per page. Click any line to jump to it.\n\u2022 Search options: Match case, Whole word, and All open tabs to search every open PDF at once.\n\u2022 Copy list: copies the results as a table you can paste into Excel (file, page, sheet, number of matches, text)."
     }
   },
   "repository": {

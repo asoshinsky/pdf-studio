@@ -93,7 +93,11 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 #pages[data-tool=text] svg.ann{cursor:text}
 #pages[data-tool=erase] svg.ann{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M10 24h14' stroke='black' stroke-width='2' stroke-linecap='round'/><path d='M4 17L15 6l7 7-9 9H9z' fill='white' stroke='black' stroke-width='1.8' stroke-linejoin='round'/><path d='M4 17l5 5h4l3-3-7-7z' fill='%23e0306e' stroke='black' stroke-width='1.8' stroke-linejoin='round'/></svg>") 5 23,auto}
 .ann g.eh{opacity:.3}
-#pages[data-tool=hl] svg.ann{pointer-events:none}
+#pages[data-tool=hl] svg.ann,#pages[data-tool=edit] svg.ann{pointer-events:none}
+#pages[data-tool=edit] .textLayer{opacity:1}
+#pages[data-tool=edit] .textLayer span{cursor:text;border-radius:2px}
+#pages[data-tool=edit] .textLayer span:hover{background:rgb(31 154 214 / .16);box-shadow:0 0 0 1px rgb(31 154 214 / .6)}
+.tin.edit{background:#fff;color:#000;border:1px solid var(--cyan);box-shadow:0 0 0 3px rgb(31 154 214 / .25);min-width:60px;padding:0 3px}
 #pages[data-tool=hl] .textLayer{cursor:crosshair}
 #pages[data-tool=hl] .textLayer span{cursor:text}
 #pages[data-tool=hl] .textLayer ::selection{background:rgb(255 212 0)}
@@ -189,6 +193,26 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 #uOverlay canvas{width:80px;height:80px;margin-bottom:10px}
 #uOverlay h2{margin:0;font:600 26px "IBM Plex Sans Condensed",sans-serif}
 #uOverlay p{margin:0;color:#aeb4bf}
+/* search results panel */
+#results{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+#results[hidden]{display:none}
+.rhead{padding:10px;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.rhead p{margin:0;font-size:13px;line-height:1.4;color:var(--mute)}
+.rhead b{color:var(--ink)}
+.ropts{display:flex;flex-wrap:wrap;gap:2px 8px}
+.ropts .check{padding:0;font-size:12px}
+.ropts input{width:15px;height:15px}
+#resCopy{min-height:30px;justify-self:start;font-size:13px}
+#resList{overflow:auto;padding:4px 0 12px}
+#resList h4{margin:10px 10px 4px;font-size:12px;color:var(--mute)}
+.rg{padding:4px 0}
+.rgh{display:flex;justify-content:space-between;gap:6px;padding:4px 10px;font-size:12px;font-weight:600}
+.rgh span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc{background:var(--card);border-radius:10px;padding:0 7px;font-weight:500;flex:none}
+#resList button{display:block;width:100%;border:0;background:none;text-align:start;padding:4px 10px 4px 18px;font-size:12px;line-height:1.35;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#resList button b{color:var(--ink);background:rgb(255 200 0 / .45);border-radius:2px;font-weight:600}
+#resList button:hover,#resList button.on{background:var(--card);color:var(--ink)}
+.stabs button{font-size:12px;padding:0 2px}
 /* combine */
 .wrap{overflow:auto;padding:16px 20px 40px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
@@ -306,7 +330,7 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
       <label class="check"><input type="checkbox" id="vAll"> All pages</label>
       <span class="sep"></span>
       <span class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sInput" type="search" placeholder="Search text" aria-label="Search text"><span id="sCount"></span>
-        <button class="tb" id="sPrev" title="Previous match (Shift+Enter)"><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="tb" id="sNext" title="Next match (Enter)"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></span>
+        <button class="tb" id="sPrev" title="Previous match (Shift+Enter)"><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="tb" id="sNext" title="Next match (Enter)"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="tb" id="sList" title="List every match (with page numbers)"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button></span>
     </div>
     <div class="bar edit">
       <span class="grp" id="eTools" role="group" aria-label="Markup tools">
@@ -317,6 +341,7 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
         <button class="tb" data-t="cloud" aria-pressed="false" title="Revision cloud"><svg class="i" viewBox="0 0 24 24"><path d="M5 9a2 2 0 0 1 4-1 2 2 0 0 1 4 0 2 2 0 0 1 4 0 2 2 0 0 1 2 4 2 2 0 0 1-2 4 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4-1 2 2 0 0 1 0-6z"/></svg><span class="lb">Cloud</span></button>
         <button class="tb" data-t="arrow" aria-pressed="false" title="Arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg><span class="lb">Arrow</span></button>
         <button class="tb" data-t="text" aria-pressed="false" title="Add text"><svg class="i" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span class="lb">Text</span></button>
+        <button class="tb" data-t="edit" aria-pressed="false" title="Edit existing text: click a line of text to change it"><svg class="i" viewBox="0 0 24 24"><path d="M4 7V5h10v2M9 5v12M7 17h4"/><path d="M14 20l1-3 5-5 2 2-5 5z"/></svg><span class="lb">Edit text</span></button>
         <button class="tb" data-t="stamp" aria-pressed="false" title="Stamp (click to place)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M9 14v-3a3 3 0 1 1 6 0v3"/></svg><span class="lb">Stamp</span></button>
         <button class="tb" data-t="dim" aria-pressed="false" title="Measure a distance"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span class="lb">Measure</span></button>
         <button class="tb" data-t="area" aria-pressed="false" title="Measure an area: click corners, double-click or Enter to finish"><svg class="i" viewBox="0 0 24 24"><path d="M4 6l10-2 6 8-5 8-11-3z"/></svg><span class="lb">Area</span></button>
@@ -346,7 +371,7 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
     </div>
     </div>
     <div class="vbody" id="vbody">
-      <aside id="side"><div class="sgrip" id="sGrip" title="Drag to resize"></div><div class="stabs" role="tablist"><button data-s="thumbs" aria-selected="true">Pages</button><button data-s="bm" id="sideBm" aria-selected="false">Bookmarks</button></div><div id="thumbs" aria-label="Pages"></div><div id="bmarks" hidden></div></aside>
+      <aside id="side"><div class="sgrip" id="sGrip" title="Drag to resize"></div><div class="stabs" role="tablist"><button data-s="thumbs" aria-selected="true">Pages</button><button data-s="bm" id="sideBm" aria-selected="false">Bookmarks</button><button data-s="res" id="sideRes" aria-selected="false">Search</button></div><div id="thumbs" aria-label="Pages"></div><div id="bmarks" hidden></div><div id="results" hidden><div class="rhead"><p id="resHead">Type in the search box above to list every match here.</p><div class="ropts"><label class="check"><input type="checkbox" id="soCase"> Match case</label><label class="check"><input type="checkbox" id="soWord"> Whole word</label><label class="check"><input type="checkbox" id="soAll"> All open tabs</label></div><button class="tb out" id="resCopy" disabled title="Copy the list as a table for Excel">Copy list</button></div><div id="resList"></div></div></aside>
       <div id="scroller">
         <div class="empty" id="vEmpty" style="align-content:center;gap:22px"><label class="drop" for="vPick"><strong>Open a PDF</strong><span>Drop a file anywhere in this window, or click to choose one.</span><span class="sub">Ctrl+F search · Ctrl+P print · Ctrl+S save · Ctrl + wheel zoom · middle button pans</span></label><div id="recent" hidden><h4>Recent</h4><div id="recentList"></div></div></div>
         <div id="pages" data-tool="hand" hidden></div>
@@ -791,7 +816,7 @@ const DOCKEYS = ['docs', 'pages', 'orig', 'name', 'path', 'f', 'mode', 'cur', 'h
 let tabs = [], active = null, tabSeq = 0;
 function parkActive() {
   if (!active) return;
-  cancelDraft(); clearSearch();
+  cancelDraft();
   DOCKEYS.forEach(k => { active[k] = V[k]; }); active.sx = scroller.scrollLeft; active.sy = scroller.scrollTop;
   for (const pg of V.pages) { dropPage(pg, true); io.unobserve(pg.el); tio.unobserve(pg.th); }
   visible.clear(); selPages.clear();
@@ -830,6 +855,7 @@ async function closeTab(t) {
     if (a === 0 && !(await saveCurrent())) return false;
   }
   const i = tabs.indexOf(t);
+  if (V.search.hits.some(h => h.tab === t)) clearSearch();
   if (t === active) { parkActive(); active = null; }
   t.docs.forEach(d => d.pdf.destroy());
   for (const pg of t.pages) { dropPage(pg); }
@@ -1088,6 +1114,10 @@ function annSvg(a, pg) {
     case 'cloud': return `<path d="${path(cloudPts(a), true)}" ${st}/>`;
     case 'arrow': return `<path d="${path([[a.x1, a.y1], [a.x2, a.y2]])}" ${st}/><path d="${path(headPts(a), true)}" fill="${a.c}"/>`;
     case 'text': { const [x, y] = P(a.x, a.y), ang = (rotOf(pg) - a.rot + 360) % 360; return `<text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family="Helvetica, Arial, sans-serif" transform="rotate(${ang} ${x} ${y})">${esc(a.s)}</text>`; }
+    case 'edit': {
+      const [x, y] = P(a.x, a.y), ang = -(a.ang - rotOf(pg));
+      return `<path d="${path(editGeom(a), true)}" fill="#fff"/><text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family='${FAM[a.fam]}' transform="rotate(${ang} ${x} ${y})" style="white-space:pre">${esc(a.s)}</text>`;
+    }
     case 'stamp': {
       const [x, y] = P(a.x, a.y), ang = (rotOf(pg) - a.rot + 360) % 360, L = stampLayout(a);
       return `<g transform="translate(${x} ${y}) rotate(${ang})" fill="${a.c}" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle"><rect x="${-L.bw / 2}" y="${-L.bh / 2}" width="${L.bw}" height="${L.bh}" rx="${a.size * 0.15}" fill="#ffffff" fill-opacity=".6" stroke="${a.c}" stroke-width="${L.lw}"/><text y="${-L.bh / 2 + L.pad + a.size * 0.72}" font-size="${a.size}">${esc(a.s)}</text><text y="${-L.bh / 2 + L.pad + a.size * 1.42}" font-size="${a.size * 0.55}" font-weight="400">${esc(a.date)}</text></g>`;
@@ -1129,6 +1159,12 @@ function dimTicks(a) {
   const ang = Math.atan2(a.y2 - a.y1, a.x2 - a.x1) + Math.PI / 4, L = 2 + a.w * 2.5, dx = Math.cos(ang) * L, dy = Math.sin(ang) * L;
   return [[[a.x1 - dx, a.y1 - dy], [a.x1 + dx, a.y1 + dy]], [[a.x2 - dx, a.y2 - dy], [a.x2 + dx, a.y2 + dy]]];
 }
+const FAM = {sans: 'Helvetica, Arial, sans-serif', serif: '"Times New Roman", Times, serif', mono: '"Courier New", Courier, monospace'};
+function editGeom(a) {
+  const r = a.ang * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), P = (u, v) => [a.x + u * c - v * sn, a.y + u * sn + v * c];
+  const w = a.ow + a.size * 0.06;
+  return [P(-a.size * 0.04, -a.size * 0.26), P(w, -a.size * 0.26), P(w, a.size * 0.95), P(-a.size * 0.04, a.size * 0.95)];
+}
 function wmGeom(pg) {
   const [x0, y0, x1, y1] = pg.p.view, [dw, dh] = dims(pg), diag = Math.hypot(dw, dh);
   const th = rotOf(pg) + Math.atan2(dh, dw) * 180 / Math.PI;
@@ -1145,6 +1181,7 @@ function hitAnn(pg, p) {
     const a = pg.annots[k];
     if (a.t === 'pen') { for (let i = 1; i < a.pts.length; i++) if (segDist(p, a.pts[i - 1], a.pts[i]) < tol + a.w) return k; if (a.pts.length === 1 && Math.hypot(p[0] - a.pts[0][0], p[1] - a.pts[0][1]) < tol) return k; }
     else if (a.t === 'arrow' || a.t === 'dim') { if (segDist(p, [a.x1, a.y1], [a.x2, a.y2]) < tol + a.w + (a.size || 0)) return k; }
+    else if (a.t === 'edit') { const r = a.ang * Math.PI / 180, dx = p[0] - a.x, dy = p[1] - a.y, u = dx * Math.cos(r) + dy * Math.sin(r), v = -dx * Math.sin(r) + dy * Math.cos(r); if (u > -tol && u < Math.max(a.ow, textW(a.s, a.size)) + tol && v > -a.size * 0.3 - tol && v < a.size + tol) return k; }
     else if (a.t === 'hl' && a.rects) { if (a.rects.some(r => p[0] > Math.min(r[0], r[2]) - tol && p[0] < Math.max(r[0], r[2]) + tol && p[1] > Math.min(r[1], r[3]) - tol && p[1] < Math.max(r[1], r[3]) + tol)) return k; }
     else if (a.t === 'area') { const xs = a.pts.map(q => q[0]), ys = a.pts.map(q => q[1]); if (p[0] > Math.min(...xs) - tol && p[0] < Math.max(...xs) + tol && p[1] > Math.min(...ys) - tol && p[1] < Math.max(...ys) + tol) return k; }
     else if (a.t === 'stamp') { const L = stampLayout(a), r = Math.max(L.bw, L.bh) / 2; if (Math.abs(p[0] - a.x) < r + tol && Math.abs(p[1] - a.y) < r + tol) return k; }
@@ -1158,6 +1195,7 @@ pagesEl.addEventListener('pointerdown', e => {
   if (e.button === 0) e.target.closest('.textLayer')?.querySelector('.endOfContent')?.classList.add('active');
   if (V.tool === 'hand' || e.button !== 0) return;
   if (V.tool === 'hl' && e.target.closest('.textLayer span')) return;          // let the text be selected
+  if (V.tool === 'edit') { e.preventDefault(); const sp = e.target.closest('.textLayer span'); if (sp) editText(sp.closest('.pg')._pg, sp); else toast('Click on a line of text to edit it. Scanned pages have no editable text.'); return; }
   const pgEl = e.target.closest('.pg'); if (!pgEl) return;
   const pg = pgEl._pg, svg = pg.svg, p = toPdf(pg, e);
   e.preventDefault();
@@ -1256,6 +1294,32 @@ function textInput(pg, e, p) {
     if (!ok || !s) return;
     const b = vp.convertToPdfPoint(vx, vy + size * 0.82);
     snap(); pg.annots.push({t: 'text', x: b[0], y: b[1], s, c: V.color, size, rot: rotOf(pg)}); drawAnn(pg);
+  };
+  inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') commit(true); if (ev.key === 'Escape') commit(false); });
+  inp.addEventListener('blur', () => commit(true));
+}
+function editText(pg, span) {
+  const k = pg.tlDivs ? pg.tlDivs.indexOf(span) : -1; if (k < 0) return;
+  const it = pg.tc.items[k]; if (!it || !it.str.trim()) return;
+  const [a, b, c, d, e, f] = it.transform, size = Math.hypot(c, d) || Math.hypot(a, b), ang = Math.atan2(b, a) * 180 / Math.PI;
+  const famRaw = (pg.tc.styles[it.fontName]?.fontFamily || '').toLowerCase(), fam = famRaw.includes('mono') ? 'mono' : famRaw.includes('serif') && !famRaw.includes('sans') ? 'serif' : 'sans';
+  const ex = pg.annots.findIndex(x => x.t === 'edit' && x.k === k);
+  const cur = ex >= 0 ? pg.annots[ex].s : it.str;
+  const r = span.getBoundingClientRect(), pr = pg.el.getBoundingClientRect(), k2 = pr.width / vp1(pg).width;
+  const inp = document.createElement('input'); inp.className = 'tin edit'; inp.value = cur;
+  inp.style.left = (r.left - pr.left - 3) + 'px'; inp.style.top = (r.top - pr.top - 2) + 'px';
+  inp.style.fontSize = Math.max(11, size * k2) + 'px'; inp.style.width = Math.max(r.width, r.height) + 60 + 'px'; inp.style.fontFamily = FAM[fam];
+  pg.el.appendChild(inp); setTimeout(() => { inp.focus(); inp.select(); }, 0);
+  let done = false;
+  const commit = ok => {
+    if (done) return; done = true;
+    const v = inp.value.replace(/[^\x20-\x7E -ÿ€]/g, ''); inp.remove();
+    if (!ok || v === cur) return;
+    snap();
+    if (v === it.str && ex >= 0) pg.annots.splice(ex, 1);
+    else if (ex >= 0) pg.annots[ex] = {...pg.annots[ex], s: v};
+    else pg.annots.push({t: 'edit', k, x: e, y: f, size, ang, ow: it.width, s: v, fam, c: '#000000'});
+    drawAnn(pg);
   };
   inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') commit(true); if (ev.key === 'Escape') commit(false); });
   inp.addEventListener('blur', () => commit(true));
@@ -1375,7 +1439,7 @@ $('bmarks').addEventListener('click', e => { const b = e.target.closest('button'
 $('side').querySelector('.stabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   for (const x of b.parentNode.children) x.setAttribute('aria-selected', x === b);
-  $('thumbs').hidden = b.dataset.s !== 'thumbs'; $('bmarks').hidden = b.dataset.s !== 'bm';
+  $('thumbs').hidden = b.dataset.s !== 'thumbs'; $('bmarks').hidden = b.dataset.s !== 'bm'; $('results').hidden = b.dataset.s !== 'res';
 });
 $('insPick').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1422,7 +1486,7 @@ $('rGo').onclick = async () => {
 async function buildBytes(list = V.pages) {
   if (list === V.pages && !V.mod) return V.orig;
   const {PDFDocument, degrees, rgb, StandardFonts, BlendMode, LineCapStyle} = PDFLib;
-  const out = await PDFDocument.create(), font = await out.embedFont(StandardFonts.Helvetica), bold = await out.embedFont(StandardFonts.HelveticaBold);
+  const out = await PDFDocument.create(), font = await out.embedFont(StandardFonts.Helvetica), bold = await out.embedFont(StandardFonts.HelveticaBold), times = await out.embedFont(StandardFonts.TimesRoman), courier = await out.embedFont(StandardFonts.Courier);
   const libs = new Map(), copied = new Map(), used = new Set();
   const lib = async d => { if (!libs.has(d)) libs.set(d, await PDFDocument.load(d.bytes, {ignoreEncryption: true})); return libs.get(d); };
   for (const d of V.docs) {
@@ -1445,6 +1509,10 @@ async function buildBytes(list = V.pages) {
         else cp.drawRectangle({...o, color: col, opacity: 0.35, blendMode: BlendMode.Multiply, borderWidth: 0});
       }
       else if (a.t === 'text') cp.drawText(a.s, {x: a.x, y: a.y, size: a.size, font, color: col, rotate: degrees(a.rot)});
+      else if (a.t === 'edit') {
+        cp.drawSvgPath(sp(editGeom(a)) + ' Z', {x: 0, y: 0, color: rgb(1, 1, 1), borderWidth: 0});
+        if (a.s) cp.drawText(a.s, {x: a.x, y: a.y, size: a.size, font: a.fam === 'serif' ? times : a.fam === 'mono' ? courier : font, color: col, rotate: degrees(a.ang)});
+      }
       else if (a.t === 'stamp') {
         const L = stampLayout(a), r = a.rot * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r), vx = -uy, vy = ux;
         const at = (du, dv) => ({x: a.x + ux * du + vx * dv, y: a.y + uy * du + vy * dv});
@@ -1641,10 +1709,12 @@ async function doPrint(list, o, run) {
   finally { setTimeout(() => { area.innerHTML = ''; urls.forEach(u => URL.revokeObjectURL(u)); }, 3000); }
 }
 
-/* --- search --- */
+/* --- search (one search across the current document or all open tabs) --- */
+const SO = {case: false, word: false, all: false};
 function clearSearch() {
-  const S = V.search; for (const pg of new Set(S.hits.map(h => h.pg))) { S.hits = S.hits.filter(h => h.pg !== pg); applyHl(pg); }
-  V.search = {q: '', hits: [], i: -1}; $('sCount').textContent = '';
+  const S = V.search; V.search = {q: '', hits: [], i: -1};
+  for (const pg of new Set(S.hits.map(h => h.pg))) applyHl(pg);
+  $('sCount').textContent = ''; renderResults();
 }
 function applyHl(pg) {
   if (!pg.tlDivs || !pg.tc) return;
@@ -1659,33 +1729,77 @@ function applyHl(pg) {
     div.innerHTML = html + esc(str.slice(pos)); pg.hlK.add(k);
   }
 }
+const tabPages = t => t === active ? V.pages : t.pages;
+const tabName = t => t === active ? V.name : t.name;
+function sheetOf(t, pg) {   // nearest top-level bookmark at or before this page
+  const pages = tabPages(t), outline = t === active ? V.outline : t.outline, i = pages.indexOf(pg); let best = null, bi = -1;
+  for (const o of outline || []) { if (o.depth || !o.pg) continue; const j = pages.indexOf(o.pg); if (j >= 0 && j <= i && j > bi) { bi = j; best = o.title; } }
+  return best;
+}
 let sTok = 0;
 async function runSearch(q) {
   const tok = ++sTok; clearSearch(); q = q.trim(); if (!q || !V.pages.length) return;
-  const ql = q.toLowerCase(), hits = [];
+  const re = new RegExp((SO.word ? '(?<![\\p{L}\\p{N}])' : '') + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (SO.word ? '(?![\\p{L}\\p{N}])' : ''), 'gu' + (SO.case ? '' : 'i'));
+  const hits = [], list = SO.all ? tabs : [active];
   $('sCount').textContent = 'Searching…';
-  for (const pg of V.pages) {
+  for (const t of list) for (const pg of tabPages(t)) {
     if (!pg.tc) { try { pg.tc = await pg.p.getTextContent(); } catch (e) { continue; } }
     if (tok !== sTok) return;
-    pg.tc.items.forEach((it, k) => { const s = (it.str || '').toLowerCase(); let j = 0; while ((j = s.indexOf(ql, j)) >= 0) { hits.push({pg, k, j, len: ql.length}); j += ql.length; } });
+    pg.tc.items.forEach((it, k) => { const s = it.str || ''; re.lastIndex = 0; let m; while ((m = re.exec(s))) { hits.push({tab: t, pg, k, j: m.index, len: m[0].length}); if (!m[0].length) re.lastIndex++; } });
   }
   V.search = {q, hits, i: -1};
+  renderResults();
   if (!hits.length) { $('sCount').textContent = 'No matches'; return; }
-  const start = hits.findIndex(h => V.pages.indexOf(h.pg) >= V.cur - 1);
+  const start = hits.findIndex(h => h.tab === active && V.pages.indexOf(h.pg) >= V.cur - 1);
   showHit(start < 0 ? 0 : start);
 }
 async function showHit(i) {
   const S = V.search; if (!S.hits.length) return;
   const prev = S.hits[S.i]; S.i = (i + S.hits.length) % S.hits.length;
   const h = S.hits[S.i]; $('sCount').textContent = `${S.i + 1} of ${S.hits.length}`;
+  if (h.tab !== active) { showTab(h.tab); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); }
   if (prev && prev.pg !== h.pg) applyHl(prev.pg);
+  if (!V.pages.includes(h.pg)) return;
   const n = V.pages.indexOf(h.pg) + 1;
   const er = h.pg.el.getBoundingClientRect(), sr = scroller.getBoundingClientRect();
   if (er.bottom < sr.top || er.top > sr.bottom) goTo(n);
   visible.add(h.pg);
   await renderText(h.pg); applyHl(h.pg);
   h.pg.el.querySelector('.highlight.selected')?.scrollIntoView({block: 'center', inline: 'center'});
+  for (const b of $('resList').querySelectorAll('.on')) b.classList.remove('on');
+  const rb = $('resList').querySelector(`[data-h="${S.i}"]`); if (rb) { rb.classList.add('on'); if (!$('results').hidden) rb.scrollIntoView({block: 'nearest'}); }
 }
+function snippet(h) {
+  const s = h.pg.tc.items[h.k].str, a = Math.max(0, h.j - 12), b = Math.min(s.length, h.j + h.len + 48);
+  return (a ? '…' : '') + esc(s.slice(a, h.j)) + '<b>' + esc(s.slice(h.j, h.j + h.len)) + '</b>' + esc(s.slice(h.j + h.len, b)) + (b < s.length ? '…' : '');
+}
+function groups() {   // [{tab, pg, page, sheet, hits:[[hit, index]]}]
+  const out = [], map = new Map();
+  V.search.hits.forEach((h, n) => { const key = h.pg; if (!map.has(key)) { const g = {tab: h.tab, pg: h.pg, page: tabPages(h.tab).indexOf(h.pg) + 1, sheet: sheetOf(h.tab, h.pg), hits: []}; map.set(key, g); out.push(g); } map.get(key).hits.push([h, n]); });
+  return out;
+}
+function renderResults() {
+  const S = V.search, G = groups(), multi = SO.all && new Set(S.hits.map(h => h.tab)).size > 1;
+  $('sideRes').classList.toggle('has', S.hits.length > 0);
+  $('resHead').innerHTML = !S.q ? 'Type in the search box above to list every match here.' : S.hits.length ? `<b>${S.hits.length}</b> match${S.hits.length > 1 ? 'es' : ''} for “${esc(S.q)}” on <b>${G.length}</b> page${G.length > 1 ? 's' : ''}${SO.all ? ` in ${new Set(S.hits.map(h => h.tab)).size} file${new Set(S.hits.map(h => h.tab)).size > 1 ? 's' : ''}` : ''}` : `No matches for “${esc(S.q)}”.`;
+  $('resCopy').disabled = !S.hits.length;
+  let html = '', lastTab = null;
+  for (const g of G) {
+    if (multi && g.tab !== lastTab) { html += `<h4>${esc(tabName(g.tab))}.pdf</h4>`; lastTab = g.tab; }
+    html += `<div class="rg"><div class="rgh"><span>p.${g.page}${g.sheet ? ' · ' + esc(g.sheet) : ''}</span><span class="rc">${g.hits.length}</span></div>` + g.hits.map(([h, n]) => `<button data-h="${n}">${snippet(h)}</button>`).join('') + '</div>';
+  }
+  $('resList').innerHTML = html;
+}
+$('resList').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (b) showHit(+b.dataset.h); });
+$('resCopy').onclick = () => {
+  const rows = [['File', 'Page', 'Sheet', 'Matches', 'Text']];
+  for (const g of groups()) rows.push([tabName(g.tab) + '.pdf', g.page, g.sheet || '', g.hits.length, g.hits.map(([h]) => h.pg.tc.items[h.k].str.trim()).join(' | ')]);
+  const tsv = rows.map(r => r.map(c => String(c).replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+  (navigator.clipboard?.writeText(tsv) || Promise.reject()).then(() => toast('List copied. Paste it into Excel or an email.'), () => toast('Could not copy.'));
+};
+for (const id of ['soCase', 'soWord', 'soAll']) $(id).addEventListener('change', e => { SO[{soCase: 'case', soWord: 'word', soAll: 'all'}[id]] = e.target.checked; if ($('sInput').value.trim()) runSearch($('sInput').value); });
+function openResults() { $('side').hidden && $('vThumbs').click(); $('side').querySelector('[data-s=res]').click(); }
+$('sList').onclick = () => { openResults(); if ($('sInput').value.trim() && V.search.q !== $('sInput').value.trim()) runSearch($('sInput').value); };
 let sTimer;
 $('sInput').addEventListener('input', e => { clearTimeout(sTimer); sTimer = setTimeout(() => runSearch(e.target.value), 250); });
 $('sInput').addEventListener('keydown', e => {
@@ -1799,7 +1913,7 @@ function setSideW(w, save) {
   if (save) lsSet('pdfstudio.sideW', w);
   if (V.pages.length) layout();
 }
-setSideW(lsGet('pdfstudio.sideW', 184));
+setSideW(lsGet('pdfstudio.sideW', 210));
 $('sGrip').addEventListener('pointerdown', e => {
   e.preventDefault(); const g = $('sGrip'), x0 = e.clientX, w0 = $('side').getBoundingClientRect().width;
   g.setPointerCapture(e.pointerId); g.classList.add('on');
@@ -1807,7 +1921,7 @@ $('sGrip').addEventListener('pointerdown', e => {
   const upH = ev => { g.classList.remove('on'); g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', upH); setSideW(w0 + ev.clientX - x0, true); };
   g.addEventListener('pointermove', mv); g.addEventListener('pointerup', upH);
 });
-$('sGrip').addEventListener('dblclick', () => setSideW(184, true));
+$('sGrip').addEventListener('dblclick', () => setSideW(210, true));
 
 /* --- toolbar --- */
 $('vOpen').onclick = async () => {
