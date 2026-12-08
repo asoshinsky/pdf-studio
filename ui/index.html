@@ -80,6 +80,15 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 .bar.edit .tb[aria-pressed=true]{background:var(--bg)}
 .sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);background:var(--c);margin:0 2px;box-shadow:0 0 0 1px var(--line)}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.sw.more{position:relative}
+.sw.more[data-cur]::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--cur);border:2px solid #fff}
+#colPop{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px -8px #0006;padding:10px;width:236px}
+#colPop .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#colPop .grid button{width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);background:var(--c);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+#colPop .grid button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+#colPop h4{margin:10px 0 6px;font-size:12px;font-weight:600;color:var(--mute)}
+#colPop label{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer}
+#colPop input[type=color]{width:34px;height:26px;border:1px solid var(--line);border-radius:6px;padding:0;background:none;cursor:pointer}
 .sel{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
 .search{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:0 2px 0 8px;background:var(--bg)}
 .search input{border:0;background:none;min-height:34px;width:130px;outline:none}
@@ -325,8 +334,8 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
     <span class="sp"></span>
     <span class="fname" id="vName"></span>
     <span class="hbtns" id="vHead">
-      <button class="tb out" id="vPrint" title="Print (Ctrl+P)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7"/></svg>Print</button>
-      <button class="tb pri" id="vSave" title="Save as (Ctrl+S)" disabled>Save as…</button>
+      <button class="tb out" id="vPrint" title="Print (Ctrl+P)" disabled style="display:none"><svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7"/></svg>Print</button>
+      <button class="tb pri" id="vSave" title="Save as (Ctrl+S)" disabled style="display:none">Save as…</button>
     </span>
     <button id="helpBtn" class="ver" title="Keyboard shortcuts and tools (? or F1)" style="font-size:16px;font-weight:600">?</button>
     <button id="updBtn" class="upd" hidden></button>
@@ -376,7 +385,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
         <button class="tb" data-t="erase" aria-pressed="false" title="Remove a markup (click it)"><svg class="i" viewBox="0 0 24 24"><path d="M8 20h12M5 15l9-9 5 5-7 7H8z"/></svg><span class="lb">Erase</span></button>
       </span>
       <span class="grp" id="eColors" role="group" aria-label="Colour">
-        <button class="sw" data-c="#e0306e" aria-pressed="true" style="--c:#e0306e" title="Red"></button><button class="sw" data-c="#1f6fd6" aria-pressed="false" style="--c:#1f6fd6" title="Blue"></button><button class="sw" data-c="#1f9a4a" aria-pressed="false" style="--c:#1f9a4a" title="Green"></button><button class="sw" data-c="#16181d" aria-pressed="false" style="--c:#16181d" title="Black"></button>
+        <button class="sw" data-c="#e0306e" aria-pressed="true" style="--c:#e0306e" title="Red"></button><button class="sw" data-c="#1f6fd6" aria-pressed="false" style="--c:#1f6fd6" title="Blue"></button><button class="sw" data-c="#1f9a4a" aria-pressed="false" style="--c:#1f9a4a" title="Green"></button><button class="sw" data-c="#16181d" aria-pressed="false" style="--c:#16181d" title="Black"></button><button class="sw more" id="colMore" aria-pressed="false" aria-haspopup="true" style="--c:conic-gradient(#e0306e,#f08c1a,#f2c200,#1f9a4a,#18a3b8,#1f6fd6,#7a4fd6,#e0306e)" title="More colours"></button>
       </span>
       <select id="eWidth" aria-label="Line weight and text size" title="Line weight and text size" class="sel"><option value="0.75">Thin</option><option value="1.5" selected>Medium</option><option value="3">Thick</option></select>
       <span class="grp ctx" id="ctxText" hidden><select id="eFont" class="sel" aria-label="Font" title="Font"></select><input id="eSize" type="number" min="3" max="300" step="0.5" class="sel" style="width:66px" title="Text size (pt)" aria-label="Text size"><button class="tb" id="eBold" aria-pressed="false" title="Bold"><b>B</b></button><button class="tb" id="eItal" aria-pressed="false" title="Italic"><i style="font-family:Georgia,serif">I</i></button></span>
@@ -820,7 +829,30 @@ const V = {docs: [], pages: [], orig: null, name: '', f: 1, mode: 'page', cur: 1
 const scroller = $('scroller'), pagesEl = $('pages');
 const css = 4 / 3;   // CSS px per PDF point at 100%
 
-async function loadDoc(bytes) { const pdf = await pdfjsLib.getDocument({data: bytes.slice()}).promise; const d = {pdf, bytes}; V.docs.push(d); return d; }
+const isEncrypted = bytes => { const u = new Uint8Array(bytes.buffer || bytes); let s = ''; for (let i = 0; i < u.length; i += 65536) s += String.fromCharCode.apply(null, u.subarray(i, i + 65536)); return /\/Encrypt\s*\d+\s+\d+\s+R|\/Encrypt\s*<</.test(s); };
+async function loadDoc(bytes, name) {
+  let pdf, password;
+  for (let tries = 0; ; tries++) {
+    try { pdf = await pdfjsLib.getDocument({data: bytes.slice(), password}).promise; break; }
+    catch (e) {
+      if (e?.name !== 'PasswordException') throw e;
+      password = await ask(tries ? 'Wrong password' : 'Password needed', tries ? 'That password didn’t work. Try again:' : `${name || 'This PDF'} is password-protected. Enter the password to open it:`, '', true);
+      if (password == null) { const x = new Error('cancelled'); x.name = 'PasswordCancelled'; throw x; }
+    }
+  }
+  const d = {pdf, bytes, password, enc: isEncrypted(bytes)}; V.docs.push(d); return d;
+}
+async function unlockForSave(d) {   // pdf-lib can't read encrypted files, so Ghostscript writes an unlocked copy once
+  if (d.plain) return d.plain;
+  startEngine(); if (engineOk === false) throw new Error('The engine needed to save protected PDFs could not start.');
+  toast('Unlocking the protected PDF so your changes can be saved…');
+  const out = await new Promise((resolve, reject) => {
+    const id = ++kSeq; pending.set(id, {resolve, reject, progress: () => {}});
+    const copy = new Uint8Array(d.bytes).slice().buffer;
+    worker.postMessage({id, bytes: copy, args: ['-sDEVICE=pdfwrite', '-dCompatibilityLevel=1.7', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-dAutoRotatePages=/None', '-dDownsampleColorImages=false', '-dDownsampleGrayImages=false', '-dDownsampleMonoImages=false', ...(d.password ? ['-sPDFPassword=' + d.password] : [])]}, [copy]);
+  });
+  d.plain = out; return out;
+}
 async function makePages(d) {
   const out = [];
   for (let i = 0; i < d.pdf.numPages; i++) {
@@ -932,8 +964,8 @@ async function openBytes(bytes, name, path) {
   if (path) { const ex = tabs.find(t => t.path && norm(t.path) === norm(path)); if (ex) { showTab(ex); return; } }
   let d;
   const keep = V.docs;
-  try { V.docs = []; d = await loadDoc(bytes); }
-  catch (e) { V.docs = keep; toast(e?.name === 'PasswordException' ? name + ' is password-protected.' : 'Could not open ' + name + '.'); return; }
+  try { V.docs = []; d = await loadDoc(bytes, name); }
+  catch (e) { V.docs = keep; if (e?.name !== 'PasswordCancelled') toast('Could not open ' + name + '.'); return; }
   const docs = V.docs; V.docs = keep;
   parkActive();
   const t = {id: ++tabSeq}; tabs.push(t); active = t;
@@ -1364,7 +1396,7 @@ function annSvg(a, pg) {
     case 'ellipse': { const E = []; for (let i = 0; i < 72; i++) { const t = i / 72 * 2 * Math.PI; E.push([a.cx + a.rx * Math.cos(t), a.cy + a.ry * Math.sin(t)]); } return `<path d="${path(E, true)}" ${st}/>`; }
     case 'edit': {
       const [x, y] = P(a.x, a.y), ang = -(a.ang - rotOf(pg));
-      return `<path d="${path(editGeom(a), true)}" fill="#fff"/><text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family='${FAM[a.fam]}' transform="rotate(${ang} ${x} ${y})" style="white-space:pre">${esc(a.s)}</text>`;
+      return `<path d="${path(editGeom(a), true)}" fill="${a.bg || '#fff'}"/>` + (a._editing ? '' : `<text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family='${esc(fontCss(editFam(a)))}' font-weight="${a.b ? 700 : 400}" font-style="${a.i ? 'italic' : 'normal'}" transform="rotate(${ang} ${x} ${y})" style="white-space:pre">${esc(a.s)}</text>`);
     }
     case 'stamp': {
       const [x, y] = P(a.x, a.y), ang = (rotOf(pg) - a.rot + 360) % 360, L = stampLayout(a);
@@ -1422,8 +1454,8 @@ function dimTicks(a) {
 const FAM = {sans: 'Helvetica, Arial, sans-serif', serif: '"Times New Roman", Times, serif', mono: '"Courier New", Courier, monospace'};
 function editGeom(a) {
   const r = a.ang * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), P = (u, v) => [a.x + u * c - v * sn, a.y + u * sn + v * c];
-  const w = a.ow + a.size * 0.06;
-  return [P(-a.size * 0.04, -a.size * 0.26), P(w, -a.size * 0.26), P(w, a.size * 0.95), P(-a.size * 0.04, a.size * 0.95)];
+  const z = a.osize || a.size, w = a.ow + z * 0.06;
+  return [P(-z * 0.04, -z * 0.26), P(w, -z * 0.26), P(w, z * 0.95), P(-z * 0.04, z * 0.95)];
 }
 function wmGeom(pg) {
   const [x0, y0, x1, y1] = pg.p.view, [dw, dh] = dims(pg), diag = Math.hypot(dw, dh);
@@ -1454,6 +1486,7 @@ function hitAnn(pg, p) {
 }
 let drag = null;
 pagesEl.addEventListener('pointerdown', e => {
+  if (e.target.closest('.tin')) return;          // typing box: let the mouse select text inside it
   if (e.button === 0) e.target.closest('.textLayer')?.querySelector('.endOfContent')?.classList.add('active');
   if (e.button !== 0) return;
   if (document.activeElement?.closest?.('.bar')) document.activeElement.blur();
@@ -1604,31 +1637,75 @@ function textInput(pg, e, p) {
   inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') commit(true); if (ev.key === 'Escape') commit(false); });
   inp.addEventListener('blur', () => commit(true));
 }
+const editFam = a => ({sans: 'Helvetica', serif: 'Times', mono: 'Courier'})[a.fam] || a.fam || 'Helvetica';
+const normFont = n => String(n).toLowerCase().replace(/^[a-z]{6}\+/, '').replace(/(ps)?mt$|ps$/, '').replace(/[^a-z0-9]/g, '');
+function pdfTextStyle(pg, it, span) {   // the original text's font, weight, colour and background
+  let raw = '';
+  try { const fo = pg.p.commonObjs.has(it.fontName) ? pg.p.commonObjs.get(it.fontName) : null; raw = fo?.name || ''; var fb = fo?.bold, fi = fo?.italic; } catch (e) {}
+  if (!raw) raw = pg.tc.styles[it.fontName]?.fontFamily || '';
+  const clean = raw.replace(/^[A-Z]{6}\+/, ''), [base0, sty = ''] = clean.split(/[-,]/), full = clean.toLowerCase();
+  const b = !!fb || /bold|black|heavy|semibold|demi/.test(full), i = !!fi || /italic|oblique/.test(full);
+  const strip = x => normFont(x).replace(/(bold|italic|oblique|regular|roman|book|normal)/g, '');
+  let f = FONTS.find(F => normFont(F.fam) === strip(clean)) || FONTS.find(F => normFont(F.fam) === strip(base0));
+  let missing = '';
+  if (!f) {
+    missing = base0 || '';
+    const g = /times|serif|roman|georgia|garamond/i.test(raw) && !/sans/i.test(raw) ? 'Times' : /courier|mono|consol/i.test(raw) ? 'Courier' : FONTS.some(F => F.fam === 'Arial') ? 'Arial' : 'Helvetica';
+    f = FONTS.find(F => F.fam === g) || STD_FONTS[0];
+    if (/^[a-z]+$/i.test(missing) && /^(sans|serif|monospace|sansserif|g_d\d)/i.test(missing)) missing = '';
+  }
+  let c = '#000000', bg = '#ffffff';
+  try {   // sample the rendered page under the text
+    const cv = pg.canvas, pr = pg.el.getBoundingClientRect(), r = span.getBoundingClientRect(), k = cv.width / pr.width;
+    const x = Math.max(0, Math.floor((r.left - pr.left) * k)), y = Math.max(0, Math.floor((r.top - pr.top) * k));
+    const w = Math.min(cv.width - x, Math.ceil(r.width * k)), h = Math.min(cv.height - y, Math.ceil(r.height * k));
+    if (w > 0 && h > 0) {
+      const d = cv.getContext('2d').getImageData(x, y, w, h).data, cnt = new Map();
+      for (let j = 0; j < d.length; j += 4) { const q = (d[j] >> 3) << 10 | (d[j + 1] >> 3) << 5 | d[j + 2] >> 3; cnt.set(q, (cnt.get(q) || 0) + 1); }
+      let m = 0, mq = 0; for (const [q, n] of cnt) if (n > m) { m = n; mq = q; }
+      const B = [(mq >> 10 & 31) * 8 + 4, (mq >> 5 & 31) * 8 + 4, (mq & 31) * 8 + 4], px = [];
+      for (let j = 0; j < d.length; j += 4) { const dd = Math.abs(d[j] - B[0]) + Math.abs(d[j + 1] - B[1]) + Math.abs(d[j + 2] - B[2]); px.push([dd, j]); }
+      px.sort((p, q) => q[0] - p[0]);
+      const hex = v => '#' + v.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+      bg = B.every(v => v > 235) ? '#ffffff' : hex(B);
+      if (px.length && px[0][0] > 60) {
+        const top = px.slice(0, Math.max(1, Math.ceil(px.length * 0.08))).filter(p => p[0] > px[0][0] * 0.7), A = [0, 0, 0];
+        for (const [, j] of top) { A[0] += d[j]; A[1] += d[j + 1]; A[2] += d[j + 2]; }
+        const C = A.map(v => v / top.length);
+        c = C.every(v => v < 60) ? '#000000' : hex(C);
+      }
+    }
+  } catch (e) {}
+  return {fam: f.fam, b, i, c, bg, missing};
+}
 function editText(pg, span) {
   const k = pg.tlDivs ? pg.tlDivs.indexOf(span) : -1; if (k < 0) return;
   const it = pg.tc.items[k]; if (!it || !it.str.trim()) return;
-  const [a, b, c, d, e, f] = it.transform, size = Math.hypot(c, d) || Math.hypot(a, b), ang = Math.atan2(b, a) * 180 / Math.PI;
-  const famRaw = (pg.tc.styles[it.fontName]?.fontFamily || '').toLowerCase(), fam = famRaw.includes('mono') ? 'mono' : famRaw.includes('serif') && !famRaw.includes('sans') ? 'serif' : 'sans';
-  const ex = pg.annots.findIndex(x => x.t === 'edit' && x.k === k);
-  const cur = ex >= 0 ? pg.annots[ex].s : it.str;
+  const [a, b, c, d, e, f] = it.transform, osize = Math.hypot(c, d) || Math.hypot(a, b), ang = Math.atan2(b, a) * 180 / Math.PI;
+  const ex = pg.annots.findIndex(x => x.t === 'edit' && x.k === k), prev = ex >= 0 ? pg.annots[ex] : null;
+  const st = prev ? {fam: editFam(prev), b: !!prev.b, i: !!prev.i, c: prev.c, bg: prev.bg || '#ffffff', size: prev.size} : {...pdfTextStyle(pg, it, span), size: Math.round(osize * 10) / 10};
+  if (!prev && st.missing) toast(`The original font (${st.missing}) isn't installed on this PC, so ${st.fam} is used. Pick another in the font list.`);
+  const cur = prev ? prev.s : it.str;
   const r = span.getBoundingClientRect(), pr = pg.el.getBoundingClientRect(), k2 = pr.width / vp1(pg).width;
   const inp = document.createElement('input'); inp.className = 'tin edit'; inp.value = cur;
-  inp.style.left = (r.left - pr.left - 3) + 'px'; inp.style.top = (r.top - pr.top - 2) + 'px';
-  inp.style.fontSize = Math.max(11, size * k2) + 'px'; inp.style.width = Math.max(r.width, r.height) + 60 + 'px'; inp.style.fontFamily = FAM[fam];
+  Object.assign(inp.style, {left: (r.left - pr.left - 3) + 'px', top: (r.top - pr.top - 2) + 'px', fontSize: Math.max(11, st.size * k2) + 'px', width: Math.max(r.width, r.height) + 60 + 'px', fontFamily: fontCss(st.fam), fontWeight: st.b ? 700 : 400, fontStyle: st.i ? 'italic' : 'normal', color: st.c, background: st.bg});
   pg.el.appendChild(inp); setTimeout(() => { inp.focus(); inp.select(); }, 0);
+  $('ctxText').hidden = false; syncTextUi(st);
+  if (prev) { prev._editing = true; drawAnn(pg); }
   let done = false;
-  const commit = ok => {
-    if (done) return; done = true;
-    const v = inp.value.replace(/[^\x20-\x7E -ÿ€]/g, ''); inp.remove();
-    if (!ok || v === cur) return;
+  const commit = (ok, keep) => {
+    if (done) return; done = true; textEd = null;
+    if (prev) delete prev._editing;
+    const v = inp.value; inp.remove();
+    if (!ok || (v === cur && !keep)) { drawAnn(pg); if (!prev) $('ctxText').hidden = !(V.tool === 'text' || selected()?.t === 'text'); return; }
     snap();
-    if (v === it.str && ex >= 0) pg.annots.splice(ex, 1);
-    else if (ex >= 0) pg.annots[ex] = {...pg.annots[ex], s: v};
-    else pg.annots.push({t: 'edit', k, x: e, y: f, size, ang, ow: it.width, s: v, fam, c: '#000000'});
-    drawAnn(pg);
+    const nA = {...(prev || {}), t: 'edit', k, x: e, y: f, osize, ang, ow: it.width, s: v, fam: st.fam, b: st.b, i: st.i, c: st.c, bg: st.bg, size: st.size};
+    let idx = ex; if (ex >= 0) pg.annots[ex] = nA; else { pg.annots.push(nA); idx = pg.annots.length - 1; }
+    selectAnn(pg, idx);   // so the font, size and colour controls now restyle it
   };
   inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') commit(true); if (ev.key === 'Escape') commit(false); });
-  inp.addEventListener('blur', () => commit(true));
+  inp.addEventListener('blur', ev => commit(true, !!ev.relatedTarget?.closest?.('.bar, #colPop')));
+  textEd = {pg, a: prev, commit: ok => commit(ok)};
 }
 function setTool(t) {
   if (t !== 'area') cancelDraft();
@@ -1640,7 +1717,7 @@ function setTool(t) {
   $('ctxStamp').hidden = t !== 'stamp';
   $('ctxScale').hidden = !['dim', 'area', 'cal'].includes(t);
   $('ctxCloud').hidden = t !== 'cloud';
-  $('ctxText').hidden = !(t === 'text' || selected()?.t === 'text');
+  $('ctxText').hidden = !(t === 'text' || ['text', 'edit'].includes(selected()?.t));
   if (SNAPTOOLS.has(t)) for (const pg of visible) scaleInfo(pg).then(() => {}, () => {});
   if (!$('ctxScale').hidden) syncScale();
 }
@@ -1733,8 +1810,8 @@ function selectAnn(pg, k) {
   const old = V.selA?.pg; V.selA = k == null ? null : {pg, k};
   if (old && old !== pg) drawAnn(old); if (pg) drawAnn(pg);
   const a = selected();
-  $('ctxText').hidden = !(V.tool === 'text' || a?.t === 'text');
-  if (a?.t === 'text') syncTextUi(a); else syncTextUi();
+  $('ctxText').hidden = !(V.tool === 'text' || a?.t === 'text' || a?.t === 'edit');
+  if (a?.t === 'text') syncTextUi(a); else if (a?.t === 'edit') syncTextUi({...a, fam: editFam(a)}); else syncTextUi();
 }
 function annBox(a, pg) {   // corner points of a markup in PDF space (for the selection frame)
   if (a.t === 'text') return textBox(a).corners;
@@ -1903,7 +1980,7 @@ function openAppMenu() {
     ...(recent.length && desktop?.fs ? [{head: 'Recent'}, ...recent.map(p => ({label: p.split('/').pop(), title: p, act: async () => { if (await ensureFs()) openPath(p); }}))] : []),
     '-',
     {label: 'Save as…', key: 'Ctrl+S', disabled: !has, act: () => saveCurrent()},
-    {label: 'Print…', key: 'Ctrl+P', disabled: !has, act: () => $('vPrint').click()},
+    {label: 'Print…', key: 'Ctrl+P', disabled: !has, act: () => openPrint()},
     {label: 'Close tab', key: 'Ctrl+W', disabled: !active, act: () => closeTab(active)},
     {label: 'Close all tabs', disabled: tabs.length < 2, act: () => closeAll()},
     '-',
@@ -1972,8 +2049,8 @@ $('eStamp').onchange = async e => {
 };
 /* --- small prompt dialog --- */
 let askDone = null;
-function ask(title, label, value) {
-  $('pTitle').textContent = title; $('pLabel').textContent = label; $('pInput').value = value || ''; $('pDlg').hidden = false;
+function ask(title, label, value, secret) {
+  $('pTitle').textContent = title; $('pLabel').textContent = label; $('pInput').type = secret ? 'password' : 'text'; $('pInput').value = value || ''; $('pDlg').hidden = false;
   setTimeout(() => { $('pInput').focus(); $('pInput').select(); }, 0);
   return new Promise(r => { askDone = r; });
 }
@@ -1982,13 +2059,40 @@ $('pOk').onclick = () => askClose($('pInput').value);
 $('pCancel').onclick = () => askClose(null);
 $('pDlg').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('pOk').click(); if (e.key === 'Escape') $('pCancel').click(); });
 $('eTools').onclick = e => { const b = e.target.closest('button'); if (b) setTool(b.dataset.t); };
-$('eColors').onclick = e => { const b = e.target.closest('button'); if (!b) return; V.color = b.dataset.c; for (const x of $('eColors').children) x.setAttribute('aria-pressed', x === b); applyStyle(a => a.t === 'edit' || a.t === 'hl' ? null : (a.c = V.color, a)); };
+const PALETTE = [['#e0306e','Red'],['#c0392b','Dark red'],['#f08c1a','Orange'],['#f2c200','Yellow'],['#8a5a2b','Brown'],['#ff5fa8','Pink'],
+  ['#1f9a4a','Green'],['#0b6b3a','Dark green'],['#7cc242','Lime'],['#18a3b8','Teal'],['#1f6fd6','Blue'],['#0b2e8a','Navy'],
+  ['#7a4fd6','Purple'],['#b04fc8','Magenta'],['#16181d','Black'],['#6b7280','Grey'],['#b8bec8','Light grey'],['#ffffff','White']];
+let recentCols = lsGet('pdfstudio.cols', []);
+function setColor(c, fromPop) {
+  c = c.toLowerCase();
+  const a = selected();
+  if (a?.t !== 'edit') V.color = c;
+  const quick = [...$('eColors').querySelectorAll('.sw[data-c]')], hit = quick.find(x => x.dataset.c === c);
+  for (const x of quick) x.setAttribute('aria-pressed', x === hit);
+  const m = $('colMore'); m.setAttribute('aria-pressed', !hit);
+  if (hit) m.removeAttribute('data-cur'); else { m.dataset.cur = c; m.style.setProperty('--cur', c); }
+  if (fromPop && !PALETTE.some(p => p[0] === c)) { recentCols = [c, ...recentCols.filter(x => x !== c)].slice(0, 6); lsSet('pdfstudio.cols', recentCols); }
+  applyStyle(x => x.t === 'hl' ? null : (x.c = c, x));
+}
+$('eColors').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'colMore') { openColPop(b); return; } setColor(b.dataset.c); };
+function openColPop(btn) {
+  let p = $('colPop');
+  if (!p) { p = document.createElement('div'); p.id = 'colPop'; document.body.appendChild(p); document.addEventListener('pointerdown', e => { if (!e.target.closest('#colPop,#colMore')) p.hidden = true; }, true); document.addEventListener('keydown', e => { if (e.key === 'Escape') p.hidden = true; }); }
+  if (!p.hidden && p.dataset.open) { p.hidden = true; delete p.dataset.open; return; }
+  const cur = selected()?.c || V.color, sw = ([c, n]) => `<button data-c="${c}" style="--c:${c}" title="${n}" aria-pressed="${c === cur}"></button>`;
+  p.innerHTML = `<div class="grid">${PALETTE.map(sw).join('')}</div>` + (recentCols.length ? `<h4>Your colours</h4><div class="grid">${recentCols.map(c => sw([c, c])).join('')}</div>` : '') + `<label><input type="color" value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#e0306e'}"> Custom colour…</label>`;
+  p.querySelectorAll('.grid button').forEach(b => b.onclick = () => { setColor(b.dataset.c, true); p.hidden = true; delete p.dataset.open; });
+  const inp = p.querySelector('input'); inp.oninput = () => setColor(inp.value); inp.onchange = () => { setColor(inp.value, true); p.hidden = true; delete p.dataset.open; };
+  const r = btn.getBoundingClientRect(); p.hidden = false; p.dataset.open = 1;
+  p.style.left = Math.min(innerWidth - 248, Math.max(8, r.left - 100)) + 'px'; p.style.top = r.bottom + 8 + 'px';
+}
 const saveTxt = () => lsSet('pdfstudio.text2', V.txt);
-$('eFont').onchange = e => { e.target.blur(); V.txt.fam = e.target.value; saveTxt(); applyStyle(a => a.t === 'text' ? (a.fam = V.txt.fam, a) : null); };
+const isTxt = a => a && (a.t === 'text' || a.t === 'edit'), editSel = () => selected()?.t === 'edit';
+$('eFont').onchange = e => { e.target.blur(); const v = e.target.value; if (!editSel()) { V.txt.fam = v; saveTxt(); } applyStyle(a => isTxt(a) ? (a.fam = v, a) : null); };
 $('eSize').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('eSize').onchange = e => { const v = Math.max(3, Math.min(300, +e.target.value || 10)); V.txt.size = v; saveTxt(); applyStyle(a => a.t === 'text' ? (a.size = v, a) : null); };
-$('eBold').onclick = () => { const a = selected(); const v = !(a?.t === 'text' ? a.b : V.txt.b); V.txt.b = v; saveTxt(); $('eBold').setAttribute('aria-pressed', v); applyStyle(x => x.t === 'text' ? (x.b = v, x) : null); };
-$('eItal').onclick = () => { const a = selected(); const v = !(a?.t === 'text' ? a.i : V.txt.i); V.txt.i = v; saveTxt(); $('eItal').setAttribute('aria-pressed', v); applyStyle(x => x.t === 'text' ? (x.i = v, x) : null); };
+$('eSize').onchange = e => { const v = Math.max(3, Math.min(300, +e.target.value || 10)); if (!editSel()) { V.txt.size = v; saveTxt(); } applyStyle(a => isTxt(a) ? (a.size = v, a) : null); };
+$('eBold').onclick = () => { const a = selected(); const v = !(isTxt(a) ? a.b : V.txt.b); if (!editSel()) { V.txt.b = v; saveTxt(); } $('eBold').setAttribute('aria-pressed', v); applyStyle(x => isTxt(x) ? (x.b = v, x) : null); };
+$('eItal').onclick = () => { const a = selected(); const v = !(isTxt(a) ? a.i : V.txt.i); if (!editSel()) { V.txt.i = v; saveTxt(); } $('eItal').setAttribute('aria-pressed', v); applyStyle(x => isTxt(x) ? (x.i = v, x) : null); };
 $('eWidth').onchange = e => { V.width = +e.target.value; applyStyle(a => a.w != null && a.t !== 'hl' && a.t !== 'text' && a.t !== 'edit' ? (a.w = V.width, a) : null); };
 $('eUndo').onclick = vUndo;
 
@@ -2054,7 +2158,7 @@ $('side').querySelector('.stabs').addEventListener('click', e => {
 $('insPick').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
-    const d = await loadDoc(new Uint8Array(await f.arrayBuffer())), np = await makePages(d);
+    const d = await loadDoc(new Uint8Array(await f.arrayBuffer()), f.name), np = await makePages(d);
     snap(); const at = insertAfter && V.pages.includes(insertAfter) ? V.pages.indexOf(insertAfter) + 1 : V.cur; insertAfter = null; V.pages.splice(at, 0, ...np); afterPageChange(np[0]);
     toast(`Inserted ${np.length} page${np.length > 1 ? 's' : ''} from ${f.name}`);
   } catch (err) { toast('Could not open ' + f.name); }
@@ -2099,7 +2203,7 @@ async function buildBytes(list = V.pages) {
   pdfFontCache = new Map();
   const out = await PDFDocument.create(), font = await out.embedFont(StandardFonts.Helvetica), bold = await out.embedFont(StandardFonts.HelveticaBold), times = await out.embedFont(StandardFonts.TimesRoman), courier = await out.embedFont(StandardFonts.Courier);
   const libs = new Map(), copied = new Map(), used = new Set();
-  const lib = async d => { if (!libs.has(d)) libs.set(d, await PDFDocument.load(d.bytes, {ignoreEncryption: true})); return libs.get(d); };
+  const lib = async d => { if (!libs.has(d)) libs.set(d, await PDFDocument.load(d.enc ? await unlockForSave(d) : d.bytes, {ignoreEncryption: true})); return libs.get(d); };
   for (const d of V.docs) {
     const idxs = [...new Set(list.filter(pg => pg.d === d).map(pg => pg.idx))]; if (!idxs.length) continue;
     const cps = await out.copyPages(await lib(d), idxs); idxs.forEach((ix, j) => copied.set(V.docs.indexOf(d) + ':' + ix, cps[j]));
@@ -2108,6 +2212,8 @@ async function buildBytes(list = V.pages) {
     const k = V.docs.indexOf(pg.d) + ':' + pg.idx;
     let cp = copied.get(k); if (used.has(k)) [cp] = await out.copyPages(await lib(pg.d), [pg.idx]); used.add(k);
     cp.setRotation(degrees(rotOf(pg))); out.addPage(cp);
+    const mb = cp.getMediaBox(), ox = mb.x - pg.p.view[0], oy = mb.y - pg.p.view[1], shift = (pg.annots.length || V.wm) && (Math.abs(ox) > 0.01 || Math.abs(oy) > 0.01);
+    if (shift) cp.pushOperators(PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(1, 0, 0, 1, ox, oy));   // page origin moved (unlocked copy)
     for (const a of pg.annots) {
       const col = rgb(...hexRgb(a.c)), sp = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2)).join(' ');
       if (a.t === 'pen') cp.drawSvgPath(sp(a.pts), {x: 0, y: 0, borderColor: col, borderWidth: a.w, borderLineCap: LineCapStyle.Round});
@@ -2123,8 +2229,8 @@ async function buildBytes(list = V.pages) {
       else if (a.t === 'line') cp.drawLine({start: {x: a.x1, y: a.y1}, end: {x: a.x2, y: a.y2}, thickness: a.w, color: col, lineCap: LineCapStyle.Round});
       else if (a.t === 'ellipse') cp.drawEllipse({x: a.cx, y: a.cy, xScale: a.rx, yScale: a.ry, borderColor: col, borderWidth: a.w});
       else if (a.t === 'edit') {
-        cp.drawSvgPath(sp(editGeom(a)) + ' Z', {x: 0, y: 0, color: rgb(1, 1, 1), borderWidth: 0});
-        if (a.s) cp.drawText(a.s, {x: a.x, y: a.y, size: a.size, font: a.fam === 'serif' ? times : a.fam === 'mono' ? courier : font, color: col, rotate: degrees(a.ang)});
+        cp.drawSvgPath(sp(editGeom(a)) + ' Z', {x: 0, y: 0, color: rgb(...hexRgb(a.bg || '#ffffff')), borderWidth: 0});
+        if (a.s) { const F = await pdfFont(out, editFam(a), a.b, a.i); const s2 = F.std ? String(a.s).replace(/[^\x20-\x7E\u00A0-\u00FF€]/g, '') : String(a.s); cp.drawText(s2, {x: a.x, y: a.y, size: a.size, font: F.font, color: col, rotate: degrees(a.ang)}); }
       }
       else if (a.t === 'stamp') {
         const L = stampLayout(a), r = a.rot * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r), vx = -uy, vy = ux;
@@ -2150,6 +2256,7 @@ async function buildBytes(list = V.pages) {
       const W = wmGeom(pg), r = W.th * Math.PI / 180, tw = bold.widthOfTextAtSize(V.wm.s, W.size), hh = W.size * 0.36;
       cp.drawText(V.wm.s, {x: W.cx - Math.cos(r) * tw / 2 + Math.sin(r) * hh, y: W.cy - Math.sin(r) * tw / 2 - Math.cos(r) * hh, size: W.size, font: bold, color: rgb(...hexRgb(V.wm.c)), opacity: V.wm.op, rotate: degrees(W.th)});
     }
+    if (shift) cp.pushOperators(PDFLib.popGraphicsState());
   }
   if (list === V.pages) addOutline(out, V.outline.filter(o => !o.depth && o.pg && list.includes(o.pg)).map(o => ({title: o.title, page: list.indexOf(o.pg)})));
   return out.save();
@@ -2790,7 +2897,7 @@ $('kList').addEventListener('click', e => {
 loadFonts();
 if (!SET.thumbs) $('vThumbs').click();
 cRender();
-if (/[?&]test/.test(location.search)) window.__ps = {V, scaleInfo, autoScaleAt, pageGeo, toRatio, snapPoint};
+if (/[?&]test/.test(location.search)) window.__ps = {V, scaleInfo, autoScaleAt, pageGeo, toRatio, snapPoint, buildBytes};
 }
 </script>
 </body>

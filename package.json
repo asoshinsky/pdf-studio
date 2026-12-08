@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "PDF Studio",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton",
@@ -78,7 +78,7 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.1.0\n\nMeasuring\n\u2022 Automatic scale: Measure and Area read the dimensions printed next to where you measure, so plans and details at different scales on one sheet are each measured correctly. Falls back to the \"1:N\" note in the title block. Choose a fixed scale or Calibrate (K) to override.\n\u2022 Click to start, click to finish (dragging still works). Esc cancels.\n\u2022 Snapping to line ends, corners and intersections, with a marker showing what it snapped to. Shift locks 0/45/90\u00b0, Alt turns snapping off. Lengths are rounded to 5 mm (change in Settings).\n\nText and markups\n\u2022 Text: choose font, size, bold and italic. DINPro is the default when it's installed; fonts are embedded in saved PDFs. Enter makes a new line, Ctrl+Enter or clicking away finishes.\n\u2022 Select tool: click any markup to select it, drag to move, double-click text to edit, Delete removes, Ctrl+C / Ctrl+V copies. Colour, line weight and font changes apply to the selected markup.\n\u2022 Original PDF text: right-click it \u2192 Edit this text (the Edit text button is gone).\n\u2022 Revision cloud: Rectangle or Polygon (click corners like Area).\n\u2022 Pen: hold still for 1 second at the end of a stroke to turn it into a straight line, circle/ellipse or rectangle.\n\nEverything else\n\u2022 Fixed: selectable text on rotated sheets (e.g. A1 sheets from Revit) was in the wrong place, which broke highlighting and text editing.\n\u2022 Single-key tools: V P H B C A T S M Q K E. Press ? or F1 for all tools and shortcuts. Rotate page is now Ctrl+R.\n\u2022 New menu under the PDF Studio logo: open, recent files, save as, print, close, Settings, shortcuts, updates.\n\u2022 Settings: default font and size, length rounding, default scale, snapping, opening zoom, page strip.\n\u2022 Default PDF app: PDF Studio now appears in Windows Default apps, and a banner offers to make it the default if PDFs from browsers, Teams or email open elsewhere."
+      "releaseNotes": "What's new in 1.1.1\n\n\u2022 Text boxes: you can now drag inside a text box to select words while typing.\n\u2022 Editing the PDF's own text (right-click \u2192 Edit this text) keeps the original font, size, colour and background. The font, size, bold, italic and colour controls appear while you edit and work on that text. If the original font isn't installed on this PC, PDF Studio tells you and uses the closest one.\n\u2022 More colours: the rainbow button next to the four quick colours opens 18 colours plus Custom colour\u2026; custom colours you use are remembered.\n\u2022 Print and Save as have moved into the menu under the PDF Studio logo (Ctrl+P and Ctrl+S still work).\n\u2022 Password-protected PDFs: PDF Studio asks for the password and opens them. When you save changes, the new copy is saved without a password."
     }
   },
   "repository": {
