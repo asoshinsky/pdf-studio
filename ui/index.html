@@ -1983,14 +1983,16 @@ async function refreshDefault() {
 async function makeDefault() { await desktop?.native?.defaultApp('open'); toast('In Windows Settings, choose PDF Studio for .pdf files.'); }
 $('stDefBtn').onclick = makeDefault;
 async function defaultBanner() {
-  const st = await refreshDefault(); if (!st || st.isDefault) { $('defBanner').hidden = true; return; }
-  const ask = lsGet('pdfstudio.defAsk', 0); if (ask === 'never' || (typeof ask === 'number' && Date.now() < ask)) return;
-  $('defTxt').textContent = `PDFs you open from your browser, Teams or email go to ${st.name || 'another app'}, because PDF Studio isn’t your default PDF app.`;
+  const st = await refreshDefault(); if (!st) return;
+  if (st.isDefault) { lsSet('pdfstudio.wasDefault', true); $('defBanner').hidden = true; return; }
+  const lost = lsGet('pdfstudio.wasDefault', false);   // it was the default, and something (e.g. Windows or another app) switched it back
+  const ask = lsGet('pdfstudio.defAsk', 0); if (!lost && (ask === 'never' || (typeof ask === 'number' && Date.now() < ask))) return;
+  $('defTxt').textContent = lost ? `PDF Studio is no longer your default PDF app — Windows or another program switched PDFs back to ${st.name || 'another app'}.` : `PDFs you open from your browser, Teams or email go to ${st.name || 'another app'}, because PDF Studio isn’t your default PDF app.`;
   $('defBanner').hidden = false;
 }
 $('defMake').onclick = async () => { await makeDefault(); $('defBanner').hidden = true; };
-$('defLater').onclick = () => { lsSet('pdfstudio.defAsk', Date.now() + 7 * 864e5); $('defBanner').hidden = true; };
-$('defNever').onclick = () => { lsSet('pdfstudio.defAsk', 'never'); $('defBanner').hidden = true; };
+$('defLater').onclick = () => { lsSet('pdfstudio.defAsk', Date.now() + 7 * 864e5); lsSet('pdfstudio.wasDefault', false); $('defBanner').hidden = true; };
+$('defNever').onclick = () => { lsSet('pdfstudio.defAsk', 'never'); lsSet('pdfstudio.wasDefault', false); $('defBanner').hidden = true; };
 window.addEventListener('focus', () => { if (!$('defBanner').hidden) setTimeout(defaultBanner, 800); });
 
 /* --- app menu (top left) --- */

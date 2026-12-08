@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "PDF Studio",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton",
@@ -41,16 +41,7 @@
         }
       ],
       "icon": "build/icon.ico",
-      "signAndEditExecutable": true,
-      "fileAssociations": [
-        {
-          "ext": "pdf",
-          "name": "PDF Document",
-          "description": "PDF Document",
-          "role": "Viewer",
-          "icon": "build/pdf.ico"
-        }
-      ]
+      "signAndEditExecutable": true
     },
     "nsis": {
       "oneClick": false,
@@ -78,8 +69,14 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.1.2\n\n\u2022 Pen shapes: when the Pen is selected, choose Freehand, Line, Rectangle or Circle in the bar. The separate Box tool is gone \u2014 Rectangle under the Pen replaces it. Shift makes squares, circles and 0/45/90\u00b0 lines.\n\u2022 Click to start, click to finish now also works for Arrow, Revision cloud (rectangle) and the Pen shapes, like Measure. Dragging still works, Esc cancels.\n\u2022 Clearer toolbar icons: highlighter pen for Highlight, a proper revision cloud, a dashed text box for Text, a rubber stamp for Stamp, m\u00b2 for Area and a ruler for Calibrate."
-    }
+      "releaseNotes": "What's new in 1.1.3\n\n\u2022 Fixed: updating PDF Studio could make Windows forget that it's your default PDF app. From this version on, updates leave the PDF file association alone; only a real uninstall removes it.\n\u2022 If PDF Studio was your default and something switches PDFs back to another app, a banner now says so and offers Make default again \u2014 one click in Windows Settings.\n\u2022 Note: this one update can still reset the default one last time, because the fix only takes effect for future updates. If that happens, use the banner's Make default button."
+    },
+    "extraResources": [
+      {
+        "from": "build/pdf.ico",
+        "to": "pdf.ico"
+      }
+    ]
   },
   "repository": {
     "type": "git",
