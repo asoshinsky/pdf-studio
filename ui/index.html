@@ -102,7 +102,10 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 #pages[data-tool=hl] .textLayer span{cursor:text}
 #pages[data-tool=hl] .textLayer ::selection{background:rgb(255 212 0)}
 .tin{position:absolute;z-index:4;border:1px dashed currentColor;background:#ffffffcc;font-family:Helvetica,Arial,sans-serif;padding:0 2px;min-width:140px;line-height:1.1;outline:none}
-.textLayer{position:absolute;text-align:initial;inset:0;overflow:hidden;opacity:.25;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2}
+.textLayer{position:absolute;text-align:initial;left:0;top:0;overflow:hidden;opacity:.25;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2}
+.textLayer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)}
+.textLayer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)}
+.textLayer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
 .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
 .textLayer span.markedContent{top:0;height:0}
 .textLayer .highlight{margin:-1px;padding:1px;background-color:rgb(255 200 0);border-radius:3px}
@@ -213,6 +216,30 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 #resList button b{color:var(--ink);background:rgb(255 200 0 / .45);border-radius:2px;font-weight:600}
 #resList button:hover,#resList button.on{background:var(--card);color:var(--ink)}
 .stabs button{font-size:12px;padding:0 2px}
+.scsrc{font-size:12px;color:var(--mute);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.tin.txt{resize:none;overflow:hidden;white-space:pre;border:1px dashed var(--cyan);background:#ffffffd9;padding:1px 2px;min-height:1em}
+.pg.annhover,.pg.annhover *{cursor:move!important}
+/* app menu, help, settings, default-app banner */
+.brand{background:none;border:0;color:inherit;display:flex;align-items:center;gap:10px;font:600 18px "IBM Plex Sans Condensed",sans-serif;white-space:nowrap;border-radius:8px;padding:4px 8px 4px 4px;app-region:no-drag}
+.brand:hover,.brand[aria-expanded=true]{background:#ffffff14}
+.appm{left:0;right:auto;min-width:280px;color:var(--ink)}
+.appm button{display:flex;justify-content:space-between;gap:16px}
+.appm button small{color:var(--mute)}
+.appm h4{margin:6px 12px 2px;font-size:11px;color:var(--mute);font-weight:600;text-transform:none}
+.box.help{width:min(760px,100%);grid-template-rows:auto minmax(0,1fr) auto}
+#hBody{overflow:auto;padding-right:6px}
+#hBody h3{font:600 16px "IBM Plex Sans Condensed",sans-serif;margin:8px 0 6px}
+.ktab{border-collapse:collapse;width:100%;font-size:14px}
+.ktab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ktab td:first-child{width:170px;white-space:nowrap}
+.ktab span{color:var(--mute);font-size:13px}
+kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 7px}
+.box.sets{width:min(520px,100%);grid-template-rows:none}
+.box.sets fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px 12px;display:grid;gap:8px;margin:0}
+.box.sets legend{font-size:13px;color:var(--mute);padding:0 4px}
+.defban{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:color-mix(in srgb,var(--cyan) 12%,var(--bg));border-bottom:1px solid var(--line);font-size:14px}
+.defban span{flex:1;min-width:240px}
+.defban[hidden]{display:none}
 /* combine */
 .wrap{overflow:auto;padding:16px 20px 40px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
@@ -289,7 +316,7 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 <body>
 <div id="app">
   <header class="top">
-    <div class="brand"><canvas id="logo" width="52" height="52"></canvas>PDF Studio</div>
+    <span class="menuwrap"><button class="brand" id="appBtn" aria-haspopup="menu" title="Menu"><canvas id="logo" width="52" height="52"></canvas>PDF Studio<svg class="i" viewBox="0 0 24 24" style="width:14px;opacity:.6"><path d="M6 9l6 6 6-6"/></svg></button><div id="appMenu" class="menu appm" role="menu" hidden></div></span>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="view" aria-selected="true">View</button>
       <button role="tab" data-tab="combine" aria-selected="false">Combine</button>
@@ -301,6 +328,7 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
       <button class="tb out" id="vPrint" title="Print (Ctrl+P)" disabled><svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="7" y="14" width="10" height="7"/></svg>Print</button>
       <button class="tb pri" id="vSave" title="Save as (Ctrl+S)" disabled>Save as…</button>
     </span>
+    <button id="helpBtn" class="ver" title="Keyboard shortcuts and tools (? or F1)" style="font-size:16px;font-weight:600">?</button>
     <button id="updBtn" class="upd" hidden></button>
     <button id="verBtn" class="ver" hidden title="Check for updates"></button>
     <button id="installBtn" hidden>Install as app</button>
@@ -309,6 +337,7 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
   <!-- VIEW -->
   <section class="pane" id="p-view">
     <div>
+    <div class="defban" id="defBanner" hidden><span id="defTxt"></span><button class="tb pri" id="defMake">Make default</button><button class="tb" id="defLater">Not now</button><button class="tb" id="defNever">Don’t ask again</button></div>
     <div class="dtabs" id="docTabs" hidden><div id="docTabList" role="tablist"></div><button class="dnew" id="docNew" title="Open another PDF (Ctrl+O)">+</button></div>
     <div class="bar">
       <button class="tb out" id="vOpen" title="Open (Ctrl+O)"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open</button>
@@ -341,7 +370,6 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
         <button class="tb" data-t="cloud" aria-pressed="false" title="Revision cloud"><svg class="i" viewBox="0 0 24 24"><path d="M5 9a2 2 0 0 1 4-1 2 2 0 0 1 4 0 2 2 0 0 1 4 0 2 2 0 0 1 2 4 2 2 0 0 1-2 4 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4-1 2 2 0 0 1 0-6z"/></svg><span class="lb">Cloud</span></button>
         <button class="tb" data-t="arrow" aria-pressed="false" title="Arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg><span class="lb">Arrow</span></button>
         <button class="tb" data-t="text" aria-pressed="false" title="Add text"><svg class="i" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span class="lb">Text</span></button>
-        <button class="tb" data-t="edit" aria-pressed="false" title="Edit existing text: click a line of text to change it"><svg class="i" viewBox="0 0 24 24"><path d="M4 7V5h10v2M9 5v12M7 17h4"/><path d="M14 20l1-3 5-5 2 2-5 5z"/></svg><span class="lb">Edit text</span></button>
         <button class="tb" data-t="stamp" aria-pressed="false" title="Stamp (click to place)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M9 14v-3a3 3 0 1 1 6 0v3"/></svg><span class="lb">Stamp</span></button>
         <button class="tb" data-t="dim" aria-pressed="false" title="Measure a distance"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span class="lb">Measure</span></button>
         <button class="tb" data-t="area" aria-pressed="false" title="Measure an area: click corners, double-click or Enter to finish"><svg class="i" viewBox="0 0 24 24"><path d="M4 6l10-2 6 8-5 8-11-3z"/></svg><span class="lb">Area</span></button>
@@ -351,12 +379,16 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
         <button class="sw" data-c="#e0306e" aria-pressed="true" style="--c:#e0306e" title="Red"></button><button class="sw" data-c="#1f6fd6" aria-pressed="false" style="--c:#1f6fd6" title="Blue"></button><button class="sw" data-c="#1f9a4a" aria-pressed="false" style="--c:#1f9a4a" title="Green"></button><button class="sw" data-c="#16181d" aria-pressed="false" style="--c:#16181d" title="Black"></button>
       </span>
       <select id="eWidth" aria-label="Line weight and text size" title="Line weight and text size" class="sel"><option value="0.75">Thin</option><option value="1.5" selected>Medium</option><option value="3">Thick</option></select>
+      <span class="grp ctx" id="ctxText" hidden><select id="eFont" class="sel" aria-label="Font" title="Font"></select><input id="eSize" type="number" min="3" max="300" step="0.5" class="sel" style="width:66px" title="Text size (pt)" aria-label="Text size"><button class="tb" id="eBold" aria-pressed="false" title="Bold"><b>B</b></button><button class="tb" id="eItal" aria-pressed="false" title="Italic"><i style="font-family:Georgia,serif">I</i></button></span>
       <span class="grp ctx" id="ctxStamp" hidden><select id="eStamp" class="sel" aria-label="Stamp"><option>APPROVED</option><option>APPROVED AS NOTED</option><option>FOR COMMENT</option><option>REVIEWED</option><option>PRELIMINARY</option><option>FOR INFORMATION</option><option>FOR CONSTRUCTION</option><option>NOT FOR CONSTRUCTION</option><option>SUPERSEDED</option><option value="__custom">Custom…</option></select></span>
       <span class="grp ctx" id="ctxScale" hidden>
-        <select id="eScale" class="sel" aria-label="Drawing scale" title="Scale of this page"><option value="1">1:1</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="100" selected>1:100</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option><option value="1000">1:1000</option><option value="1250">1:1250</option><option value="2500">1:2500</option><option value="cal" hidden>Calibrated</option></select>
+        <select id="eScale" class="sel" aria-label="Drawing scale" title="Scale of this page"><option value="auto">Auto scale</option><option value="1">1:1</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option><option value="1000">1:1000</option><option value="1250">1:1250</option><option value="2500">1:2500</option><option value="cal" hidden>Calibrated</option></select>
         <button class="tb" id="eCal" title="Draw along a known dimension to set the scale">Calibrate</button>
-        <button class="tb" id="eScaleAll" title="Use this page’s scale on every page">All pages</button>
+        <button class="tb" id="eScaleAll" title="Use this page’s scale setting on every page">All pages</button>
+        <span class="scsrc" id="scaleSrc"></span>
+        <label class="check" title="Snap to line ends, corners and intersections (hold Alt to switch off while drawing; Shift locks 0/45/90°)"><input type="checkbox" id="eSnap" checked> Snap</label>
       </span>
+      <span class="grp ctx" id="ctxCloud" hidden><span class="segs" id="eCloudMode"><button data-v="rect" aria-pressed="true">Rectangle</button><button data-v="poly" aria-pressed="false">Polygon</button></span></span>
       <button class="tb" id="eUndo" disabled title="Undo (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
       <span class="sp"></span>
       <span class="menuwrap"><button class="tb out" id="ePages" disabled aria-haspopup="menu"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="16" rx="1"/><path d="M8 21h12V7"/></svg>Pages ▾</button>
@@ -485,6 +517,16 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
   <div class="ubar" id="uBar" hidden><i id="uFill"></i></div><p class="sub" id="uMsg" style="margin:0"></p>
   <div class="dfoot"><button class="tb out" id="uLater">Not now</button><button class="tb pri" id="uGo">Download and install</button></div></div></div>
 <div id="uOverlay" hidden><canvas id="uLogo2" width="160" height="160"></canvas><h2>Installing PDF Studio <span id="uOvVer"></span></h2><p>The app will reopen by itself in a few seconds.</p></div>
+<div id="hDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="hTitle"><div class="box help"><h2 id="hTitle">Tools and shortcuts</h2><div id="hBody"></div><div class="dfoot"><button class="tb pri" id="hClose">Close</button></div></div></div>
+<div id="stDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="box small sets"><h2 id="stTitle">Settings</h2>
+  <fieldset><legend>Text</legend><div class="prow"><label>Default font <select id="stFont" class="sel"></select></label><label>Size (pt) <input id="stSize" type="number" min="3" max="300" step="0.5" class="sel" style="width:80px"></label></div></fieldset>
+  <fieldset><legend>Measuring</legend><div class="prow"><label>Round lengths to <select id="stPrec" class="sel"><option value="1">1 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></label>
+    <label>If no scale is found <select id="stScale" class="sel"><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option></select></label></div>
+    <label class="check"><input type="checkbox" id="stSnap"> Snap to corners and lines</label></fieldset>
+  <fieldset><legend>Viewing</legend><div class="prow"><label>Open files at <select id="stFit" class="sel"><option value="page">Fit page</option><option value="width">Fit width</option></select></label></div>
+    <label class="check"><input type="checkbox" id="stThumbs"> Show the page strip</label></fieldset>
+  <fieldset id="stDefRow" hidden><legend>Default PDF app</legend><p class="sub" id="stDefTxt" style="margin:0"></p><button class="tb out" id="stDefBtn" hidden>Make PDF Studio the default…</button></fieldset>
+  <div class="dfoot"><button class="tb out" id="stCancel">Cancel</button><button class="tb pri" id="stOk">Save</button></div></div></div>
 <div id="cDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="box small"><h2 id="cTitle"></h2><p id="cText" class="sub" style="margin:0;font-size:14px"></p><div class="dfoot" id="cBtns"></div></div></div>
 <div id="ctx" class="menu ctxm" role="menu" hidden></div>
 <div id="pDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle"><div class="box small"><h2 id="pTitle"></h2><label><span id="pLabel"></span><input type="text" id="pInput"></label><div class="dfoot"><button class="tb out" id="pCancel">Cancel</button><button class="tb pri" id="pOk">OK</button></div></div></div>
@@ -508,6 +550,7 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 <script src="pdf-lib.min.js"></script>
 <script src="Sortable.min.js"></script>
 <script src="jszip.min.js"></script>
+<script src="fontkit.umd.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -548,7 +591,7 @@ let desktop = null, downloads = null;
       desktop.app.dock.setIcon(drawIcon(256).toDataURL('image/png')).catch(() => {});
       desktop.window.setOptions({width: 1320, height: 860, minWidth: 900, minHeight: 600}).catch(() => {});
       renderRecent();
-      if (desktop.native) nativeInit();
+      if (desktop.native) nativeInit(); else loadFonts();
     } else if ((await desktop?.install?.state()) === 'available') {
       const b = $('installBtn'); b.hidden = false;
       b.onclick = () => desktop.install.request().then(r => { if (r === 'installed') toast('Installing PDF Studio…'); }).catch(() => {});
@@ -557,6 +600,7 @@ let desktop = null, downloads = null;
 })();
 
 async function nativeInit() {
+  loadFonts(); setTimeout(defaultBanner, 1500);
   const n = desktop.native, ver = await n.version();
   $('verBtn').hidden = false; $('verBtn').textContent = 'v' + ver;
   n.onOpenPath(p => openPath(p));
@@ -772,7 +816,7 @@ window.addEventListener('drop', e => {
 /* ---------- VIEWER ---------- */
 const SVGNS = 'http://www.w3.org/2000/svg';
 const V = {docs: [], pages: [], orig: null, name: '', f: 1, mode: 'page', cur: 1, timer: 0, dirty: false, two: false,
-  tool: 'hand', color: '#e0306e', width: 1.5, hist: [], search: {q: '', hits: [], i: -1}, path: null, outline: [], wm: null, defScale: 100 * 25.4 / 72, stamp: 'APPROVED'};
+  snapOn: true, cloudMode: 'rect', tool: 'hand', color: '#e0306e', width: 1.5, hist: [], search: {q: '', hits: [], i: -1}, path: null, outline: [], wm: null, defScale: 100 * 25.4 / 72, stamp: 'APPROVED'};
 const scroller = $('scroller'), pagesEl = $('pages');
 const css = 4 / 3;   // CSS px per PDF point at 100%
 
@@ -894,7 +938,7 @@ async function openBytes(bytes, name, path) {
   parkActive();
   const t = {id: ++tabSeq}; tabs.push(t); active = t;
   V.docs = docs;
-  V.orig = bytes; V.name = name; V.path = path || null; V.cur = 1; V.mode = 'page'; V.hist = []; V.dirty = V.mod = false; V.wm = null; V.defScale = 100 * 25.4 / 72; clearSearch();
+  V.orig = bytes; V.name = name; V.path = path || null; V.cur = 1; V.mode = SET.fit || 'page'; V.hist = []; V.dirty = V.mod = false; V.wm = null; V.defScale = 100 * 25.4 / 72; clearSearch();
   V.pages = await makePages(d);
   V.outline = (await resolveOutline(d)).map(o => ({...o, pg: o.idx === null ? null : V.pages[o.idx]}));
   renderBookmarks();
@@ -923,6 +967,7 @@ function snap() {
   V.dirty = true; V.mod = true; updateDirty();
 }
 function vUndo() {
+  if (V.selA) { const p0 = V.selA.pg; V.selA = null; drawAnn(p0); }
   const s = V.hist.pop(); if (!s) return;
   const sameOrder = s.length === V.pages.length && s.every((x, i) => x.pg === V.pages[i]);
   if (sameOrder && s.every(x => x.pg.rot === x.rot) && s.wm === V.wm) {   // only markups changed: redraw just those pages
@@ -1078,9 +1123,206 @@ function rotate(d) {
   layout(true); goTo(cur);
 }
 
+/* --- drawing geometry: lines from the PDF for snapping and scale detection --- */
+const GCELL = 16;
+function pageGeo(pg) {
+  const P = pg.p; if (P._geoP) return P._geoP;
+  return P._geoP = (async () => {
+    const O = pdfjsLib.OPS, ol = await P.getOperatorList();
+    let ctm = [1, 0, 0, 1, 0, 0]; const stack = [];
+    const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+    let segs = new Float32Array(1 << 16), n = 0;
+    const push = (x1, y1, x2, y2) => {
+      const ax = ctm[0] * x1 + ctm[2] * y1 + ctm[4], ay = ctm[1] * x1 + ctm[3] * y1 + ctm[5], bx = ctm[0] * x2 + ctm[2] * y2 + ctm[4], by = ctm[1] * x2 + ctm[3] * y2 + ctm[5];
+      if (Math.abs(ax - bx) + Math.abs(ay - by) < 0.05) return;
+      if (n * 4 + 4 > segs.length) { const s2 = new Float32Array(segs.length * 2); s2.set(segs); segs = s2; }
+      segs[n * 4] = ax; segs[n * 4 + 1] = ay; segs[n * 4 + 2] = bx; segs[n * 4 + 3] = by; n++;
+    };
+    for (let i = 0; i < ol.fnArray.length; i++) {
+      const fn = ol.fnArray[i], args = ol.argsArray[i];
+      if (fn === O.save) stack.push(ctm);
+      else if (fn === O.restore) ctm = stack.pop() || ctm;
+      else if (fn === O.transform) ctm = mul(ctm, args);
+      else if (fn === O.paintFormXObjectBegin) { stack.push(ctm); if (Array.isArray(args[0]) && args[0].length === 6) ctm = mul(ctm, args[0]); }
+      else if (fn === O.paintFormXObjectEnd) ctm = stack.pop() || ctm;
+      else if (fn === O.constructPath) {
+        const ops = args[0], c = args[1]; let j = 0, cx = 0, cy = 0, sx = 0, sy = 0;
+        for (const op of ops) {
+          if (op === O.moveTo) { cx = sx = c[j++]; cy = sy = c[j++]; }
+          else if (op === O.lineTo) { const x = c[j++], y = c[j++]; push(cx, cy, x, y); cx = x; cy = y; }
+          else if (op === O.curveTo) { const x = c[j + 4], y = c[j + 5]; j += 6; push(cx, cy, x, y); cx = x; cy = y; }
+          else if (op === O.curveTo2 || op === O.curveTo3) { const x = c[j + 2], y = c[j + 3]; j += 4; push(cx, cy, x, y); cx = x; cy = y; }
+          else if (op === O.closePath) { push(cx, cy, sx, sy); cx = sx; cy = sy; }
+          else if (op === O.rectangle) { const x = c[j++], y = c[j++], w = c[j++], h = c[j++]; push(x, y, x + w, y); push(x + w, y, x + w, y + h); push(x + w, y + h, x, y + h); push(x, y + h, x, y); cx = sx = x; cy = sy = y; }
+        }
+      }
+    }
+    segs = segs.subarray(0, n * 4);
+    const grid = new Map(), key = (i, j) => i * 100003 + j;
+    for (let s = 0; s < n; s++) {
+      const x1 = segs[s * 4], y1 = segs[s * 4 + 1], x2 = segs[s * 4 + 2], y2 = segs[s * 4 + 3], L = Math.hypot(x2 - x1, y2 - y1), steps = Math.max(1, Math.ceil(L / (GCELL / 2)));
+      let last = null;
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps, ci = Math.floor((x1 + (x2 - x1) * t) / GCELL), cj = Math.floor((y1 + (y2 - y1) * t) / GCELL), kk = key(ci, cj);
+        if (kk === last) continue; last = kk;
+        let a = grid.get(kk); if (!a) grid.set(kk, a = []); if (a[a.length - 1] !== s) a.push(s);
+      }
+    }
+    return {segs, n, grid, near(x, y, r) {
+      const out = new Set(), i0 = Math.floor((x - r) / GCELL), i1 = Math.floor((x + r) / GCELL), j0 = Math.floor((y - r) / GCELL), j1 = Math.floor((y + r) / GCELL);
+      for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const a = grid.get(key(i, j)); if (a) for (const s of a) out.add(s); }
+      return out;
+    }};
+  })();
+}
+function segAt(G, s) { return [G.segs[s * 4], G.segs[s * 4 + 1], G.segs[s * 4 + 2], G.segs[s * 4 + 3]]; }
+function lineX(a, b) {   // intersection of segments a,b (with small tolerance) or null
+  const [x1, y1, x2, y2] = a, [x3, y3, x4, y4] = b, d = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+  if (Math.abs(d) < 1e-9) return null;
+  const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / d, u = -((x1 - x2) * (y1 - y3) - (y1 - y2) * (x1 - x3)) / d;
+  const ea = 0.5 / Math.hypot(x2 - x1, y2 - y1), eb = 0.5 / Math.hypot(x4 - x3, y4 - y3);
+  if (t < -ea || t > 1 + ea || u < -eb || u > 1 + eb) return null;
+  return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)];
+}
+/* snapping: ends/corners > intersections > nearest point on a line */
+function snapPoint(pg, p, anchor, ev) {
+  let q = p, kind = null;
+  const G = pg.p._geo;
+  if (V.snapOn && !ev?.altKey && G) {
+    const r = 10 / (V.f * css), cand = [...G.near(p[0], p[1], r)].slice(0, 400), segs = cand.map(s => segAt(G, s));
+    const through = q => { let n = 0; for (const g of segs) { const dx = g[2] - g[0], dy = g[3] - g[1], l = dx * dx + dy * dy; let t = ((q[0] - g[0]) * dx + (q[1] - g[1]) * dy) / l; t = Math.max(0, Math.min(1, t)); if (Math.hypot(g[0] + t * dx - q[0], g[1] + t * dy - q[1]) < 0.35) n++; } return n; };
+    const pts = [];   // corners, line ends and intersections within reach
+    for (const g of segs) for (const e of [[g[0], g[1]], [g[2], g[3]]]) if (Math.hypot(e[0] - p[0], e[1] - p[1]) < r) pts.push({q: e, k: 'end'});
+    for (const a of pg.annots) for (const e of annPoints(a)) if (Math.hypot(e[0] - p[0], e[1] - p[1]) < r) pts.push({q: e, k: 'end', n: 3});
+    if (segs.length <= 220) for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) { const x = lineX(segs[i], segs[j]); if (x && Math.hypot(x[0] - p[0], x[1] - p[1]) < r) pts.push({q: x, k: 'int'}); }
+    let best = null, bs = Infinity;
+    for (const o of pts) { const n = o.n ?? through(o.q), sc = Math.hypot(o.q[0] - p[0], o.q[1] - p[1]) / (1 + 0.9 * Math.min(n - 1, 3)); if (sc < bs) { bs = sc; best = o; } }
+    if (best) { q = best.q; kind = best.k; }
+    else {
+      let bd = r * 0.6;
+      for (const g of segs) {
+        const [x1, y1, x2, y2] = g, dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy; let t = ((p[0] - x1) * dx + (p[1] - y1) * dy) / l; t = Math.max(0, Math.min(1, t));
+        const x = x1 + t * dx, y = y1 + t * dy, d = Math.hypot(x - p[0], y - p[1]); if (d < bd) { bd = d; q = [x, y]; kind = 'on'; }
+      }
+    }
+  }
+  if (anchor && ev?.shiftKey) {   // lock to 0 / 45 / 90 degrees from the previous point
+    const dx = q[0] - anchor[0], dy = q[1] - anchor[1], ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4, L = dx * Math.cos(ang) + dy * Math.sin(ang);
+    q = [anchor[0] + Math.cos(ang) * L, anchor[1] + Math.sin(ang) * L]; kind = kind ? kind : 'ortho';
+  }
+  setSnapMark(kind ? {pg, x: q[0], y: q[1], kind} : null);
+  return q;
+}
+function annPoints(a) {
+  if (a.t === 'dim' || a.t === 'arrow' || a.t === 'line') return [[a.x1, a.y1], [a.x2, a.y2]];
+  if ((a.t === 'area' || a.t === 'cloud') && a.pts && !a.open) return a.pts;
+  return [];
+}
+let snapMark = null;
+function setSnapMark(m) {
+  const old = snapMark?.pg; snapMark = m;
+  if (old && old !== m?.pg) drawAnn(old);
+}
+function snapSvg(pg) {
+  if (!snapMark || snapMark.pg !== pg) return '';
+  const [x, y] = vp1(pg).convertToViewportPoint(snapMark.x, snapMark.y), s = 6 / (V.f * css), w = 1.6 / (V.f * css), k = snapMark.kind;
+  const st = `stroke="#1f9ad6" stroke-width="${w}" fill="none"`;
+  if (k === 'end') return `<rect x="${x - s}" y="${y - s}" width="${2 * s}" height="${2 * s}" ${st}/>`;
+  if (k === 'int') return `<path d="M${x - s} ${y - s}L${x + s} ${y + s}M${x - s} ${y + s}L${x + s} ${y - s}" ${st}/>`;
+  if (k === 'on') return `<path d="M${x - s} ${y + s}L${x + s} ${y + s}M${x} ${y + s}L${x} ${y - s}" ${st}/><circle cx="${x}" cy="${y}" r="${s * 0.35}" fill="#1f9ad6"/>`;
+  return `<circle cx="${x}" cy="${y}" r="${s * 0.6}" ${st}/>`;
+}
+
+/* --- automatic scale from dimension strings --- */
+const STD_SCALES = [1, 2, 5, 10, 20, 25, 50, 75, 100, 125, 200, 250, 500, 1000, 1250, 2500];
+const toRatio = mmPerPt => mmPerPt * 72 / 25.4, fromRatio = N => N * 25.4 / 72;
+function niceRatio(N) { const s = STD_SCALES.find(x => Math.abs(x - N) / x < 0.025); return s || N; }
+function scaleInfo(pg) {
+  const P = pg.p; if (P._scaleP) return P._scaleP;
+  return P._scaleP = (async () => {
+    const G = await pageGeo(pg); P._geo = G;
+    const tc = pg.tc || (pg.tc = await P.getTextContent()), cands = [], notes = [];
+    for (const it of tc.items) {
+      const raw = (it.str || '').trim();
+      const nm = raw.match(/\b1\s*:\s*(\d{1,4})\b/); if (nm) notes.push({N: +nm[1], s: raw});
+      if (!/^(\d{1,3}([ ,.]\d{3})+|\d{2,6})$/.test(raw)) continue;
+      const v = +raw.replace(/[ ,.]/g, ''); if (v < 20) continue;
+      const [a, b, c, d, e, f] = it.transform, fs = Math.hypot(c, d) || Math.hypot(a, b), th = Math.atan2(b, a), ux = Math.cos(th), uy = Math.sin(th);
+      const w = it.width || fs * raw.length * 0.55, cx = e + ux * w / 2 - uy * fs * 0.35, cy = f + uy * w / 2 + ux * fs * 0.35;
+      // the dimension line: parallel to the text, close to it, running past both ends of the text
+      let D = null, dd = fs * 2.6;
+      for (const s of G.near(cx, cy, fs * 3)) {
+        const g = segAt(G, s), L = Math.hypot(g[2] - g[0], g[3] - g[1]); if (L < w * 1.05) continue;
+        const sx = (g[2] - g[0]) / L, sy = (g[3] - g[1]) / L; if (Math.abs(sx * uy - sy * ux) > 0.035) continue;
+        const t = (cx - g[0]) * sx + (cy - g[1]) * sy; if (t < 0 || t > L) continue;
+        const dist = Math.abs(-(cx - g[0]) * sy + (cy - g[1]) * sx); if (dist < dd) { dd = dist; D = {g, L, sx, sy, t}; }
+      }
+      if (!D) continue;
+      // witness lines and ticks that cross the dimension line, either side of the text
+      const ts = [];
+      const near = new Set(); for (let t = 0; t <= D.L; t += GCELL / 2) for (const s of G.near(D.g[0] + D.sx * t, D.g[1] + D.sy * t, 2)) near.add(s);
+      for (const s of near) {
+        const h = segAt(G, s), L2 = Math.hypot(h[2] - h[0], h[3] - h[1]); if (L2 < 0.3) continue;
+        const hx = (h[2] - h[0]) / L2, hy = (h[3] - h[1]) / L2; if (Math.abs(hx * D.sy - hy * D.sx) < 0.4) continue;
+        const x = lineX([D.g[0] - D.sx, D.g[1] - D.sy, D.g[2] + D.sx, D.g[3] + D.sy], [h[0] - hx, h[1] - hy, h[2] + hx, h[3] + hy]); if (!x) continue;
+        ts.push((x[0] - D.g[0]) * D.sx + (x[1] - D.g[1]) * D.sy);
+      }
+      ts.push(0, D.L);   // a dimension line usually ends at its witness lines
+      let tl = -Infinity, tr = Infinity; const half = w / 2 + fs * 0.25;   // ignore the white box behind the text
+      for (const t of ts) { if (t < D.t - half && t > tl) tl = t; if (t > D.t + half && t < tr) tr = t; }
+      if (!isFinite(tl) || !isFinite(tr)) continue;
+      const span = tr - tl; if (span < w * 0.7 || span > w * 60) continue;
+      cands.push({r: v / span, x: cx, y: cy, v, raw, g: D.g, sx: D.sx, sy: D.sy, tl, tr});
+    }
+    const cluster = list => {   // largest group of ratios agreeing within 1.5 %
+      let best = null;
+      for (const c of list) { const m = list.filter(o => Math.abs(Math.log(o.r / c.r)) < 0.015); if (!best || m.length > best.length) best = m; }
+      if (!best) return null;
+      const rs = best.map(o => o.r).sort((a, b) => a - b), med = rs[rs.length >> 1];
+      return {r: fromRatio(niceRatio(toRatio(med))), count: best.length};
+    };
+    const global = cands.length ? cluster(cands) : null;
+    // scale note in the title block, corrected for the actual paper size
+    let note = null;
+    if (notes.length) {
+      const byN = new Map(); notes.forEach(o => byN.set(o.N, (byN.get(o.N) || 0) + 1));
+      const N = [...byN.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      const paperNote = tc.items.map(i => i.str).join(' ').match(/@\s*A([0-4])\b/i);
+      const ISO = [1189, 841, 594, 420, 297], longMm = Math.max(pg.w, pg.h) * 25.4 / 72;
+      const k = paperNote ? ISO[+paperNote[1]] / longMm : 1;
+      note = {r: fromRatio(niceRatio(N * k)), N, paper: paperNote ? 'A' + paperNote[1] : null};
+    }
+    return P._scale = {cands, global, note, cluster};
+  })();
+}
+function autoScaleAt(info, x, y) {
+  if (info.cands.length) {
+    const near = info.cands.map(c => ({...c, d: Math.hypot(c.x - x, c.y - y)})).sort((a, b) => a.d - b.d).slice(0, 10);
+    const loc = info.cluster(near);
+    const g = info.global;
+    if (loc && (loc.count >= 3 || (g && Math.abs(Math.log(loc.r / g.r)) < 0.02 && loc.count >= 2))) return {r: loc.r, src: `${loc.count} nearby dimensions`};
+    if (g && g.count >= 3) return {r: g.r, src: `${g.count} dimensions on the sheet`};
+    if (loc && loc.count >= 2) return {r: loc.r, src: `${loc.count} nearby dimensions`};
+  }
+  if (info.note) return {r: info.note.r, src: `scale note 1:${info.note.N}${info.note.paper ? ' @ ' + info.note.paper : ''}`};
+  return null;
+}
+
 /* --- markup --- */
 const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 function cloudPts(a) {
+  if (a.pts) {
+    let P = a.pts.slice(); if (P.length < 3) return P;
+    let sa = 0; for (let i = 0; i < P.length; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length]; sa += x1 * y2 - x2 * y1; }
+    if (sa < 0) P.reverse();
+    const r0 = Math.max(4, a.w * 6), out = [];
+    for (let e = 0; e < P.length; e++) {
+      const [ax, ay] = P[e], [bx, by] = P[(e + 1) % P.length], L = Math.hypot(bx - ax, by - ay); if (L < 0.5) continue;
+      const n = Math.max(1, Math.round(L / (2 * r0))), ux = (bx - ax) / L, uy = (by - ay) / L, ox = uy, oy = -ux;
+      for (let k = 0; k < n; k++) { const rad = L / n / 2, mx = ax + ux * (L * k / n + rad), my = ay + uy * (L * k / n + rad); for (let j = 0; j <= 8; j++) { const t = Math.PI * j / 8; out.push([mx - ux * Math.cos(t) * rad + ox * Math.sin(t) * rad, my - uy * Math.cos(t) * rad + oy * Math.sin(t) * rad]); } }
+    }
+    return out;
+  }
   const x1 = Math.min(a.x1, a.x2), x2 = Math.max(a.x1, a.x2), y1 = Math.min(a.y1, a.y2), y2 = Math.max(a.y1, a.y2);
   const C = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]], pts = [];
   if (x2 - x1 < 1 || y2 - y1 < 1) return C;
@@ -1111,9 +1353,15 @@ function annSvg(a, pg) {
       return R.map(r => { const [ax, ay] = P(r[0], r[1]), [bx, by] = P(r[2], r[3]); return `<rect x="${Math.min(ax, bx)}" y="${Math.min(ay, by)}" width="${Math.abs(bx - ax)}" height="${Math.abs(by - ay)}" fill="${a.c}" fill-opacity=".4" style="mix-blend-mode:multiply"/>`; }).join('');
     }
     case 'rect': return `<rect ${box()} ${st}/>`;
-    case 'cloud': return `<path d="${path(cloudPts(a), true)}" ${st}/>`;
+    case 'cloud': return a.open ? `<path d="${path(a.pts)}" ${st} stroke-dasharray="${a.w * 3} ${a.w * 2}"/>` : `<path d="${path(cloudPts(a), true)}" ${st}/>`;
     case 'arrow': return `<path d="${path([[a.x1, a.y1], [a.x2, a.y2]])}" ${st}/><path d="${path(headPts(a), true)}" fill="${a.c}"/>`;
-    case 'text': { const [x, y] = P(a.x, a.y), ang = (rotOf(pg) - a.rot + 360) % 360; return `<text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family="Helvetica, Arial, sans-serif" transform="rotate(${ang} ${x} ${y})">${esc(a.s)}</text>`; }
+    case 'text': {
+      if (a._editing) return '';
+      const [x, y] = P(a.x, a.y), ang = (rotOf(pg) - (a.rot || 0) + 360) % 360, lh = a.size * 1.2;
+      return `<text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family='${fontCss(a.fam || 'Helvetica')}' font-weight="${a.b ? 700 : 400}" font-style="${a.i ? 'italic' : 'normal'}" transform="rotate(${ang} ${x} ${y})" style="white-space:pre">${String(a.s).split('\n').map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${esc(l) || ' '}</tspan>`).join('')}</text>`;
+    }
+    case 'line': return `<path d="${path([[a.x1, a.y1], [a.x2, a.y2]])}" ${st}/>`;
+    case 'ellipse': { const E = []; for (let i = 0; i < 72; i++) { const t = i / 72 * 2 * Math.PI; E.push([a.cx + a.rx * Math.cos(t), a.cy + a.ry * Math.sin(t)]); } return `<path d="${path(E, true)}" ${st}/>`; }
     case 'edit': {
       const [x, y] = P(a.x, a.y), ang = -(a.ang - rotOf(pg));
       return `<path d="${path(editGeom(a), true)}" fill="#fff"/><text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family='${FAM[a.fam]}' transform="rotate(${ang} ${x} ${y})" style="white-space:pre">${esc(a.s)}</text>`;
@@ -1123,12 +1371,12 @@ function annSvg(a, pg) {
       return `<g transform="translate(${x} ${y}) rotate(${ang})" fill="${a.c}" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle"><rect x="${-L.bw / 2}" y="${-L.bh / 2}" width="${L.bw}" height="${L.bh}" rx="${a.size * 0.15}" fill="#ffffff" fill-opacity=".6" stroke="${a.c}" stroke-width="${L.lw}"/><text y="${-L.bh / 2 + L.pad + a.size * 0.72}" font-size="${a.size}">${esc(a.s)}</text><text y="${-L.bh / 2 + L.pad + a.size * 1.42}" font-size="${a.size * 0.55}" font-weight="400">${esc(a.date)}</text></g>`;
     }
     case 'dim': case 'cal': {
-      const lab = a.t === 'cal' ? 'set length…' : fmtLen(Math.hypot(a.x2 - a.x1, a.y2 - a.y1) * scaleOf(pg)), G = labelGeom(pg, a.x1, a.y1, a.x2, a.y2, a);
+      const lab = a.t === 'cal' ? 'set length…' : fmtLen(Math.hypot(a.x2 - a.x1, a.y2 - a.y1) * annScale(pg, a)), G = labelGeom(pg, a.x1, a.y1, a.x2, a.y2, a);
       const [lx, ly] = P(G.ax, G.ay), tk = dimTicks(a).map(t => `<path d="${path(t)}" ${st}/>`).join('');
       return `<path d="${path([[a.x1, a.y1], [a.x2, a.y2]])}" ${st}${a.t === 'cal' ? ' stroke-dasharray="4 3"' : ''}/>${tk}<text x="${lx}" y="${ly}" font-size="${a.size}" fill="${a.c}" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" transform="rotate(${-(G.th - rotOf(pg))} ${lx} ${ly})" paint-order="stroke" stroke="#fff" stroke-width="${a.size * 0.25}">${esc(lab)}</text>`;
     }
     case 'area': {
-      const ar = polyArea(a.pts) * scaleOf(pg) ** 2 / 1e6, c = centroid(a.pts), [lx, ly] = P(c[0], c[1]);
+      const ar = polyArea(a.pts) * annScale(pg, a) ** 2 / 1e6, c = centroid(a.pts), [lx, ly] = P(c[0], c[1]);
       return `<path d="${path(a.pts, !a.open)}" ${st.replace('fill="none"', `fill="${a.c}" fill-opacity=".12"`)}/>${a.open ? '' : `<text x="${lx}" y="${ly}" font-size="${a.size}" fill="${a.c}" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="${a.size * 0.25}">${esc(ar.toFixed(2) + ' m²')}</text>`}`;
     }
   }
@@ -1139,14 +1387,26 @@ function drawAnn(pg) {
   pg.svg.setAttribute('viewBox', `0 0 ${vp.width} ${vp.height}`);
   let wm = '';
   if (V.wm) { const W = wmGeom(pg), [x, y] = vp.convertToViewportPoint(W.cx, W.cy); wm = `<text x="${x}" y="${y}" font-size="${W.size}" fill="${V.wm.c}" fill-opacity="${V.wm.op}" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central" transform="rotate(${-(W.th - rotOf(pg))} ${x} ${y})" pointer-events="none">${esc(V.wm.s)}</text>`; }
-  pg.svg.innerHTML = wm + pg.annots.map((a, k) => `<g data-k="${k}">${annSvg(a, pg)}</g>`).join('') + (pg.draft ? annSvg(pg.draft, pg) : '');
+  pg.svg.innerHTML = wm + pg.annots.map((a, k) => `<g data-k="${k}">${annSvg(a, pg)}</g>`).join('') + (pg.draft ? annSvg(pg.draft, pg) : '') + snapSvg(pg) + selSvg(pg);
 }
 /* geometry helpers for stamps, dimensions, areas, watermark */
 const mctx = document.createElement('canvas').getContext('2d');
 const textW = (s, size, bold) => { mctx.font = `${bold ? 'bold ' : ''}100px Arial, Helvetica, sans-serif`; return mctx.measureText(s).width * size / 100; };
 function stampLayout(a) { const pad = a.size * 0.4, bw = Math.max(textW(a.s, a.size, true), textW(a.date, a.size * 0.55)) + pad * 2.4; return {pad, bw, bh: pad * 2 + a.size * 1.42, lw: Math.max(1, a.size * 0.09)}; }
-const scaleOf = pg => pg.scale || V.defScale;
-function fmtLen(mm) { return mm >= 100000 ? (mm / 1000).toFixed(2) + ' m' : Math.round(mm).toLocaleString('en-IE') + ' mm'; }
+const scaleOf = pg => pg.scale || pg.p._scale?.global?.r || pg.p._scale?.note?.r || V.defScale;
+const annScale = (pg, a) => pg.scale || a.sc || (a.draftAuto ?? scaleOf(pg));
+let warnedScale = new WeakSet();
+function assignAutoScale(pg, a, x, y) {
+  if (pg.scale) return;
+  const set = info => {
+    const s = autoScaleAt(info, x, y);
+    if (s) { a.sc = s.r; a.scSrc = s.src; }
+    else if (!warnedScale.has(pg.p)) { warnedScale.add(pg.p); toast('No dimensions or scale note found on this page, so 1:100 is assumed. Choose the scale or use Calibrate.'); }
+    drawAnn(pg); showScaleSrc();
+  };
+  if (pg.p._scale) set(pg.p._scale); else scaleInfo(pg).then(set, () => {});
+}
+function fmtLen(mm) { const pr = V.prec || 5; mm = Math.round(mm / pr) * pr; return mm >= 100000 ? (mm / 1000).toFixed(2) + ' m' : mm.toLocaleString('en-IE') + ' mm'; }
 function polyArea(p) { let s = 0; for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length]; s += x1 * y2 - x2 * y1; } return Math.abs(s / 2); }
 function centroid(p) { let x = 0, y = 0; for (const q of p) { x += q[0]; y += q[1]; } return [x / p.length, y / p.length]; }
 function upright(th, R) { let d = ((th - R) % 360 + 540) % 360 - 180; if (d > 90) th -= 180; else if (d <= -90) th += 180; return th; }
@@ -1185,7 +1445,9 @@ function hitAnn(pg, p) {
     else if (a.t === 'hl' && a.rects) { if (a.rects.some(r => p[0] > Math.min(r[0], r[2]) - tol && p[0] < Math.max(r[0], r[2]) + tol && p[1] > Math.min(r[1], r[3]) - tol && p[1] < Math.max(r[1], r[3]) + tol)) return k; }
     else if (a.t === 'area') { const xs = a.pts.map(q => q[0]), ys = a.pts.map(q => q[1]); if (p[0] > Math.min(...xs) - tol && p[0] < Math.max(...xs) + tol && p[1] > Math.min(...ys) - tol && p[1] < Math.max(...ys) + tol) return k; }
     else if (a.t === 'stamp') { const L = stampLayout(a), r = Math.max(L.bw, L.bh) / 2; if (Math.abs(p[0] - a.x) < r + tol && Math.abs(p[1] - a.y) < r + tol) return k; }
-    else if (a.t === 'text') { const w = a.s.length * a.size * 0.55, x0 = a.x - tol, y0 = a.y - a.size * 0.3 - tol; if (a.rot % 180 === 0 ? (p[0] > x0 && p[0] < a.x + w + tol && p[1] > y0 && p[1] < a.y + a.size + tol) : Math.hypot(p[0] - a.x, p[1] - a.y) < w + tol) return k; }
+    else if (a.t === 'text') { const T = textBox(a), [u, v] = T.local(p[0], p[1]); if (u > -tol && u < T.w + tol && v > T.bot - tol && v < T.top + tol) return k; }
+    else if (a.t === 'line') { if (segDist(p, [a.x1, a.y1], [a.x2, a.y2]) < tol + a.w) return k; }
+    else if (a.t === 'ellipse') { if (Math.abs(Math.hypot((p[0] - a.cx) / a.rx, (p[1] - a.cy) / a.ry) - 1) * Math.min(a.rx, a.ry) < tol + a.w) return k; }
     else { const x1 = Math.min(a.x1, a.x2) - tol, x2 = Math.max(a.x1, a.x2) + tol, y1 = Math.min(a.y1, a.y2) - tol, y2 = Math.max(a.y1, a.y2) + tol; if (p[0] > x1 && p[0] < x2 && p[1] > y1 && p[1] < y2) return k; }
   }
   return -1;
@@ -1193,25 +1455,34 @@ function hitAnn(pg, p) {
 let drag = null;
 pagesEl.addEventListener('pointerdown', e => {
   if (e.button === 0) e.target.closest('.textLayer')?.querySelector('.endOfContent')?.classList.add('active');
-  if (V.tool === 'hand' || e.button !== 0) return;
+  if (e.button !== 0) return;
+  if (document.activeElement?.closest?.('.bar')) document.activeElement.blur();
+  if (V.tool === 'hand') { selectDown(e); return; }
   if (V.tool === 'hl' && e.target.closest('.textLayer span')) return;          // let the text be selected
-  if (V.tool === 'edit') { e.preventDefault(); const sp = e.target.closest('.textLayer span'); if (sp) editText(sp.closest('.pg')._pg, sp); else toast('Click on a line of text to edit it. Scanned pages have no editable text.'); return; }
   const pgEl = e.target.closest('.pg'); if (!pgEl) return;
   const pg = pgEl._pg, svg = pg.svg, p = toPdf(pg, e);
   e.preventDefault();
   if (V.tool === 'erase') { const k = hitAnn(pg, p); if (k >= 0) { snap(); pg.annots.splice(k, 1); drawAnn(pg); } return; }
-  if (V.tool === 'text') { textInput(pg, e, p); return; }
+  if (V.tool === 'text') { const k = hitAnn(pg, p); if (k >= 0 && pg.annots[k].t === 'text') openTextEditor(pg, pg.annots[k], false); else newTextAt(pg, e); return; }
   const lsz = {0.75: 7, 1.5: 9, 3: 12}[V.width] || 9;
   if (V.tool === 'stamp') {
     const size = {0.75: 12, 1.5: 16, 3: 24}[V.width] || 16;
     const date = new Date().toLocaleDateString('en-IE', {day: 'numeric', month: 'short', year: 'numeric'});
     snap(); pg.annots.push({t: 'stamp', x: p[0], y: p[1], s: V.stamp, date, c: V.color, size, rot: rotOf(pg)}); drawAnn(pg); return;
   }
-  if (V.tool === 'area') {
-    const a = pg.draft, prevDown = lastDown; lastDown = {t: performance.now(), x: e.clientX, y: e.clientY};
-    if (!a || a.t !== 'area') { if (areaPg && areaPg !== pg) { areaPg.draft = null; drawAnn(areaPg); } pg.draft = {t: 'area', pts: [p, p.slice()], c: V.color, w: V.width, size: lsz, open: true}; areaPg = pg; }
+  if (V.tool === 'dim' || V.tool === 'cal') {
+    if (lineD && lineD.pg === pg) { finishLine(snapPoint(pg, p, [lineD.a.x1, lineD.a.y1], e)); return; }
+    cancelDraft();
+    const q = snapPoint(pg, p, null, e);
+    pg.draft = {t: V.tool, x1: q[0], y1: q[1], x2: q[0], y2: q[1], c: V.color, w: V.width, size: lsz};
+    lineD = {pg, a: pg.draft, down: [e.clientX, e.clientY], dragged: false}; drawAnn(pg); return;
+  }
+  if (V.tool === 'area' || (V.tool === 'cloud' && V.cloudMode === 'poly')) {
+    const t = V.tool, a = pg.draft, prevDown = lastDown; lastDown = {t: performance.now(), x: e.clientX, y: e.clientY};
+    if (!a || a.t !== t || !a.open) { cancelDraft(); const q = snapPoint(pg, p, null, e); pg.draft = {t, pts: [q, q.slice()], c: V.color, w: V.width, size: lsz, open: true}; areaPg = pg; }
     else {
-      const f0 = a.pts[0], near = Math.hypot(p[0] - f0[0], p[1] - f0[1]) < 8 / V.f;
+      const prev = a.pts[a.pts.length - 2]; p.splice(0, 2, ...snapPoint(pg, p, prev, e));
+      const f0 = a.pts[0], near = Math.hypot(p[0] - f0[0], p[1] - f0[1]) < 8 / (V.f * css);
       const dbl = prevDown && performance.now() - prevDown.t < 450 && Math.hypot(e.clientX - prevDown.x, e.clientY - prevDown.y) < 8;
       if (near || dbl) finishArea(); else a.pts.push(p.slice());
     }
@@ -1219,36 +1490,71 @@ pagesEl.addEventListener('pointerdown', e => {
   }
   const w = V.tool === 'hl' ? 0 : V.width;
   pg.draft = V.tool === 'pen' ? {t: 'pen', pts: [p], c: V.color, w} : {t: V.tool, x1: p[0], y1: p[1], x2: p[0], y2: p[1], c: V.tool === 'hl' ? '#ffd400' : V.color, w, size: lsz};
-  drag = {pg, id: e.pointerId}; svg.setPointerCapture(e.pointerId); drawAnn(pg);
+  drag = {pg, id: e.pointerId}; svg.setPointerCapture(e.pointerId); penRest = null; clearTimeout(penT); drawAnn(pg);
 });
-let areaPg = null, lastDown = null;
+let areaPg = null, lastDown = null, lineD = null;
 function finishArea() {
   const pg = areaPg, a = pg?.draft; areaPg = null; if (!a) return;
-  pg.draft = null; a.pts.pop();
+  pg.draft = null; a.pts.pop(); setSnapMark(null);
   const pts = a.pts.filter((q, i) => !i || Math.hypot(q[0] - a.pts[i - 1][0], q[1] - a.pts[i - 1][1]) > 0.5);
-  if (pts.length >= 3) { a.pts = pts; a.open = false; snap(); pg.annots.push(a); }
+  if (pts.length >= 3) { a.pts = pts; a.open = false; if (a.t === 'area') { const c = centroid(pts); assignAutoScale(pg, a, c[0], c[1]); } snap(); pg.annots.push(a); }
   drawAnn(pg);
 }
+function finishLine(q) {
+  const {pg, a} = lineD; lineD = null; pg.draft = null; setSnapMark(null);
+  a.x2 = q[0]; a.y2 = q[1]; delete a.draftAuto;
+  const len = Math.hypot(a.x2 - a.x1, a.y2 - a.y1);
+  if (len < 1) { drawAnn(pg); return; }
+  if (a.t === 'cal') { drawAnn(pg); calibrate(pg, len); return; }
+  assignAutoScale(pg, a, (a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2); snap(); pg.annots.push(a); drawAnn(pg);
+}
 pagesEl.addEventListener('dblclick', e => { if (areaPg) { e.preventDefault(); finishArea(); } });
-function cancelDraft() { if (areaPg) { areaPg.draft = null; drawAnn(areaPg); areaPg = null; } }
+function cancelDraft() { if (areaPg) { areaPg.draft = null; drawAnn(areaPg); areaPg = null; } if (lineD) { lineD.pg.draft = null; drawAnn(lineD.pg); lineD = null; } setSnapMark(null); }
 let ehK = null;
 pagesEl.addEventListener('pointermove', e => {
+  if (V.tool === 'hand') {
+    if (mv) {
+      const p = toPdf(mv.pg, e), dx = p[0] - mv.p[0], dy = p[1] - mv.p[1];
+      if (!mv.moved && Math.hypot(dx, dy) * V.f * css < 3) return;
+      if (!mv.moved) { mv.moved = true; snap(); }
+      mv.pg.annots[mv.k] = moveAnn(mv.orig, dx, dy); drawAnn(mv.pg); return;
+    }
+    const pgEl = e.target.closest('.pg'); if (pgEl && !(e.buttons & 1)) pgEl.classList.toggle('annhover', hitAnn(pgEl._pg, toPdf(pgEl._pg, e)) >= 0);
+    return;
+  }
   if (V.tool === 'erase' && !drag) {
     const pgEl = e.target.closest('.pg'); if (ehK) { ehK.classList.remove('eh'); ehK = null; }
     if (pgEl) { const k = hitAnn(pgEl._pg, toPdf(pgEl._pg, e)); if (k >= 0) { ehK = pgEl._pg.svg.querySelector(`g[data-k="${k}"]`); ehK?.classList.add('eh'); } }
     return;
   }
-  if (areaPg && !drag) { const a = areaPg.draft, p = toPdf(areaPg, e); a.pts[a.pts.length - 1] = p; drawAnn(areaPg); return; }
+  if (lineD) {
+    const a = lineD.a, q = snapPoint(lineD.pg, toPdf(lineD.pg, e), [a.x1, a.y1], e); a.x2 = q[0]; a.y2 = q[1];
+    if ((e.buttons & 1) && Math.hypot(e.clientX - lineD.down[0], e.clientY - lineD.down[1]) > 6) lineD.dragged = true;
+    if (a.t === 'dim' && !lineD.pg.scale) { const info = lineD.pg.p._scale; const s2 = info && autoScaleAt(info, (a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2); a.draftAuto = s2 ? s2.r : undefined; }
+    drawAnn(lineD.pg); return;
+  }
+  if (areaPg && !drag) { const a = areaPg.draft, q = snapPoint(areaPg, toPdf(areaPg, e), a.pts[a.pts.length - 2], e); a.pts[a.pts.length - 1] = q; drawAnn(areaPg); return; }
+  if (!drag && SNAPTOOLS.has(V.tool) && !(V.tool === 'cloud' && V.cloudMode !== 'poly')) {
+    const pgEl = e.target.closest('.pg');
+    if (pgEl) { const pg = pgEl._pg; if (!pg.p._geo) pageGeo(pg).then(G => { pg.p._geo = G; }); snapPoint(pg, toPdf(pg, e), null, e); drawAnn(pg); }
+    return;
+  }
   if (!drag || e.pointerId !== drag.id) return;
   const pg = drag.pg, p = toPdf(pg, e), a = pg.draft;
-  if (a.t === 'pen') { const l = a.pts[a.pts.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.8 / V.f) a.pts.push(p); }
+  if (a.t === 'pen') { const l = a.pts[a.pts.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.8 / V.f) a.pts.push(p); penMoved(pg, e); }
+  else if (drag.shape && drag.shape !== 'line') return;
+  else if (drag.shape === 'line') { const q = e.shiftKey ? snapPoint(pg, p, [a.x1, a.y1], {shiftKey: true, altKey: true}) : p; a.x2 = q[0]; a.y2 = q[1]; setSnapMark(null); }
   else { a.x2 = p[0]; a.y2 = p[1]; }
   drawAnn(pg);
 });
+const SNAPTOOLS = new Set(['dim', 'cal', 'area', 'cloud']);
 const endDrag = e => {
+  if (mv) { mv = null; return; }
+  clearTimeout(penT);
+  if (lineD && lineD.dragged) { finishLine([lineD.a.x2, lineD.a.y2]); return; }
   if (!drag || e.pointerId !== drag.id) return;
   const pg = drag.pg, a = pg.draft; drag = null; pg.draft = null;
-  const big = a.t === 'pen' ? a.pts.length > 1 : Math.hypot(a.x2 - a.x1, a.y2 - a.y1) > 3;
+  const big = a.t === 'pen' ? a.pts.length > 1 : a.t === 'ellipse' ? true : Math.hypot(a.x2 - a.x1, a.y2 - a.y1) > 3;
   if (big && a.t === 'cal') { drawAnn(pg); calibrate(pg, Math.hypot(a.x2 - a.x1, a.y2 - a.y1)); return; }
   if (big) { snap(); pg.annots.push(a); }
   drawAnn(pg);
@@ -1326,37 +1632,335 @@ function editText(pg, span) {
 }
 function setTool(t) {
   if (t !== 'area') cancelDraft();
+  closeTextEditor();
+  if (t !== 'hand' && V.selA) selectAnn(null);
+  for (const x of pagesEl.querySelectorAll('.annhover')) x.classList.remove('annhover');
   V.tool = t; pagesEl.dataset.tool = t;
   for (const b of $('eTools').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.t === t);
   $('ctxStamp').hidden = t !== 'stamp';
   $('ctxScale').hidden = !['dim', 'area', 'cal'].includes(t);
+  $('ctxCloud').hidden = t !== 'cloud';
+  $('ctxText').hidden = !(t === 'text' || selected()?.t === 'text');
+  if (SNAPTOOLS.has(t)) for (const pg of visible) scaleInfo(pg).then(() => {}, () => {});
   if (!$('ctxScale').hidden) syncScale();
 }
+/* --- fonts --- */
+const STD_FONTS = [{fam: 'Helvetica', css: 'Helvetica, Arial, sans-serif'}, {fam: 'Times', css: '"Times New Roman", Times, serif'}, {fam: 'Courier', css: '"Courier New", Courier, monospace'}];
+let FONTS = STD_FONTS.slice();
+const fontCss = fam => (FONTS.find(f => f.fam === fam) || STD_FONTS.find(f => f.fam === fam) || {css: `"${fam}", Helvetica, Arial, sans-serif`}).css;
+V.txt = Object.assign({fam: 'Helvetica', size: 10, b: false, i: false}, lsGet('pdfstudio.text2', {}));
+async function loadFonts() {
+  if (desktop?.native?.fonts) {
+    try {
+      const list = await desktop.native.fonts();
+      FONTS = list.map(f => ({fam: f.fam, css: `"${f.fam}", Helvetica, Arial, sans-serif`, files: f.files})).concat(STD_FONTS.filter(s => !list.some(l => l.fam === s.fam)));
+      if (!lsGet('pdfstudio.text2', null)?.fam) V.txt.fam = FONTS.some(f => f.fam === 'DINPro') ? 'DINPro' : 'Arial';
+    } catch (e) {}
+  }
+  if (!FONTS.some(f => f.fam === V.txt.fam)) V.txt.fam = FONTS[0].fam;
+  $('eFont').innerHTML = FONTS.map(f => `<option value="${esc(f.fam)}" style="font-family:${esc(f.css)}">${esc(f.fam)}</option>`).join('');
+  syncTextUi();
+}
+function syncTextUi(a) {
+  const t = a || V.txt;
+  $('eFont').value = t.fam || 'Helvetica'; $('eSize').value = Math.round((t.size || 10) * 10) / 10;
+  $('eBold').setAttribute('aria-pressed', !!t.b); $('eItal').setAttribute('aria-pressed', !!t.i);
+}
+function textBox(a) {   // width/height of a text markup and its corners in PDF space
+  const lines = String(a.s).split('\n'), lh = a.size * 1.2;
+  mctx.font = `${a.i ? 'italic ' : ''}${a.b ? 'bold ' : ''}100px ${fontCss(a.fam || 'Helvetica')}`;
+  const w = Math.max(...lines.map(l => mctx.measureText(l).width)) * a.size / 100;
+  const r = (a.rot || 0) * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), P = (u, v) => [a.x + u * c - v * sn, a.y + u * sn + v * c];
+  const top = a.size * 0.9, bot = -(lines.length - 1) * lh - a.size * 0.28;
+  return {w, lines, lh, corners: [P(0, bot), P(w, bot), P(w, top), P(0, top)], local: (px, py) => { const dx = px - a.x, dy = py - a.y; return [dx * c + dy * sn, -dx * sn + dy * c]; }, top, bot};
+}
+let pdfFontCache = null;
+async function pdfFont(out, fam, b, i) {
+  const key = `${fam}|${b ? 1 : 0}|${i ? 1 : 0}`; if (pdfFontCache.has(key)) return pdfFontCache.get(key);
+  const {StandardFonts: SF} = PDFLib;
+  const std = {Helvetica: [SF.Helvetica, SF.HelveticaBold, SF.HelveticaOblique, SF.HelveticaBoldOblique], Times: [SF.TimesRoman, SF.TimesRomanBold, SF.TimesRomanItalic, SF.TimesRomanBoldItalic], Courier: [SF.Courier, SF.CourierBold, SF.CourierOblique, SF.CourierBoldOblique]};
+  const ix = (b ? 1 : 0) + (i ? 2 : 0);
+  let f = null;
+  const F = FONTS.find(x => x.fam === fam);
+  if (F?.files && desktop?.native?.fontBytes) {
+    const path = F.files[['r', 'b', 'i', 'bi'][ix]] || (b && F.files.b) || F.files.r;
+    try { if (!out._fk) { out.registerFontkit(window.fontkit); out._fk = 1; } const bytes = await desktop.native.fontBytes(path); f = {font: await out.embedFont(bytes, {subset: !/\.otf$/i.test(path)}), std: false}; } catch (e) { f = null; }
+  }
+  if (!f) f = {font: await out.embedFont((std[fam] || std.Helvetica)[ix]), std: true};
+  pdfFontCache.set(key, f); return f;
+}
+
+/* --- text boxes: create and edit --- */
+function openTextEditor(pg, a, isNew) {
+  closeTextEditor();
+  const vp = vp1(pg), r = pg.el.getBoundingClientRect(), k = r.width / vp.width;
+  const [bx, by] = vp.convertToViewportPoint(a.x, a.y);
+  const ta = document.createElement('textarea'); ta.className = 'tin txt'; ta.value = a.s || ''; ta.spellcheck = true;
+  const fz = a.size * k, css2 = fontCss(a.fam);
+  Object.assign(ta.style, {left: bx * k - 3 + 'px', top: by * k - a.size * 0.92 * k - 2 + 'px', fontSize: fz + 'px', lineHeight: '1.2', fontFamily: css2, fontWeight: a.b ? '700' : '400', fontStyle: a.i ? 'italic' : 'normal', color: a.c});
+  const fit = () => { mctx.font = `${a.i ? 'italic ' : ''}${a.b ? 'bold ' : ''}${fz}px ${css2}`; const lines = ta.value.split('\n'); ta.style.width = Math.max(120, ...lines.map(l => mctx.measureText(l).width + fz)) + 'px'; ta.style.height = lines.length * fz * 1.2 + 6 + 'px'; };
+  ta.addEventListener('input', fit); fit();
+  pg.el.appendChild(ta); setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
+  let done = false;
+  const commit = ok => {
+    if (done) return; done = true; textEd = null;
+    let s = ta.value.replace(/\r/g, '').replace(/\s+$/, ''); ta.remove();
+    if (!ok) { drawAnn(pg); return; }
+    const k2 = pg.annots.indexOf(a);
+    if (!s) { if (!isNew && k2 >= 0) { snap(); pg.annots.splice(k2, 1); } drawAnn(pg); return; }
+    if (s === a.s && !isNew) { drawAnn(pg); return; }
+    snap();
+    if (isNew) pg.annots.push({...a, s}); else if (k2 >= 0) pg.annots[k2] = {...a, s};
+    drawAnn(pg);
+  };
+  ta.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Escape') commit(false); if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); commit(true); } });
+  ta.addEventListener('blur', () => commit(true));
+  textEd = {pg, a, commit};
+  if (!isNew) { a._editing = true; drawAnn(pg); delete a._editing; }
+}
+let textEd = null;
+function closeTextEditor() { textEd?.commit(true); }
+function newTextAt(pg, e) {
+  const vp = vp1(pg), r = pg.svg.getBoundingClientRect(), k = vp.width / r.width, size = V.txt.size;
+  const vx = (e.clientX - r.left) * k, vy = (e.clientY - r.top) * k, b = vp.convertToPdfPoint(vx, vy + size * 0.9);
+  openTextEditor(pg, {t: 'text', x: b[0], y: b[1], s: '', c: V.color, size, rot: rotOf(pg), fam: V.txt.fam, b: V.txt.b, i: V.txt.i}, true);
+}
+
+/* --- selecting, moving and restyling markups with the Select tool --- */
+V.selA = null;
+function selected() { const s = V.selA; return s && V.pages.includes(s.pg) && s.pg.annots[s.k] ? s.pg.annots[s.k] : null; }
+function selectAnn(pg, k) {
+  const old = V.selA?.pg; V.selA = k == null ? null : {pg, k};
+  if (old && old !== pg) drawAnn(old); if (pg) drawAnn(pg);
+  const a = selected();
+  $('ctxText').hidden = !(V.tool === 'text' || a?.t === 'text');
+  if (a?.t === 'text') syncTextUi(a); else syncTextUi();
+}
+function annBox(a, pg) {   // corner points of a markup in PDF space (for the selection frame)
+  if (a.t === 'text') return textBox(a).corners;
+  if (a.t === 'stamp') { const L = stampLayout(a), r = a.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [a.x + u * L.bw / 2 * c - v * L.bh / 2 * s, a.y + u * L.bw / 2 * s + v * L.bh / 2 * c]); }
+  if (a.t === 'edit') return editGeom(a);
+  if (a.t === 'ellipse') return [[a.cx - a.rx, a.cy - a.ry], [a.cx + a.rx, a.cy + a.ry]];
+  if (a.pts) return a.pts;
+  if (a.rects) return a.rects.flatMap(r => [[r[0], r[1]], [r[2], r[3]]]);
+  if (a.x1 != null) return [[a.x1, a.y1], [a.x2, a.y2]];
+  return [[a.x, a.y]];
+}
+function selSvg(pg) {
+  const s = V.selA; if (!s || s.pg !== pg || !pg.annots[s.k]) return '';
+  const vp = vp1(pg), pts = annBox(pg.annots[s.k], pg).map(q => vp.convertToViewportPoint(q[0], q[1]));
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), m = 4 / (V.f * css);
+  const x = Math.min(...xs) - m, y = Math.min(...ys) - m, w = Math.max(...xs) - x + m, h = Math.max(...ys) - y + m;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#1f9ad6" stroke-width="${1.2 / (V.f * css)}" stroke-dasharray="${4 / (V.f * css)} ${3 / (V.f * css)}"/>`;
+}
+function moveAnn(a, dx, dy) {
+  if (a.t === 'edit') return a;
+  const b = JSON.parse(JSON.stringify(a));
+  for (const [kx, ky] of [['x', 'y'], ['x1', 'y1'], ['x2', 'y2'], ['cx', 'cy']]) if (b[kx] != null) { b[kx] += dx; b[ky] += dy; }
+  if (b.pts) b.pts = b.pts.map(q => [q[0] + dx, q[1] + dy]);
+  if (b.rects) b.rects = b.rects.map(r => [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]);
+  return b;
+}
+let mv = null, lastSelDown = null;
+function selectDown(e) {   // Select tool: returns true when a markup took the click
+  const pgEl = e.target.closest('.pg'); if (!pgEl) { selectAnn(null); return false; }
+  const pg = pgEl._pg, p = toPdf(pg, e), k = hitAnn(pg, p);
+  if (k < 0) { if (V.selA) selectAnn(null); return false; }
+  e.preventDefault(); getSelection().removeAllRanges();
+  const now = performance.now(), dbl = lastSelDown && lastSelDown.pg === pg && lastSelDown.k === k && now - lastSelDown.t < 450;
+  lastSelDown = {pg, k, t: now};
+  selectAnn(pg, k);
+  const a = pg.annots[k];
+  if (dbl) { lastSelDown = null; editAnn(pg, a); return true; }
+  mv = {pg, k, p, orig: a, moved: false};
+  return true;
+}
+async function editAnn(pg, a) {
+  if (a.t === 'text') openTextEditor(pg, a, false);
+  else if (a.t === 'stamp') { const v = (await ask('Stamp text', 'Text on the stamp', a.s) || '').trim().toUpperCase(); if (v && v !== a.s) { snap(); pg.annots[pg.annots.indexOf(a)] = {...a, s: v}; drawAnn(pg); } }
+  else if (a.t === 'edit') { await renderText(pg); const sp = pg.tlDivs?.[a.k]; if (sp) editText(pg, sp); }
+}
+function applyStyle(fn) {   // restyle the selected markup from the toolbar
+  const a = selected(); if (!a) return;
+  const b = fn({...a}); if (!b) return;
+  snap(); V.selA.pg.annots[V.selA.k] = b; drawAnn(V.selA.pg);
+}
+
+/* --- pen: hold still for 1 s to straighten into a line, circle/ellipse or rectangle --- */
+function recogShape(pts) {
+  if (pts.length < 6) return null;
+  const [x0, y0] = pts[0], [x1, y1] = pts[pts.length - 1], L = Math.hypot(x1 - x0, y1 - y0);
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys), diag = Math.hypot(bx1 - bx0, by1 - by0);
+  if (diag < 6) return null;
+  if (L > diag * 0.75) {
+    const dev = Math.max(...pts.map(([x, y]) => Math.abs((x1 - x0) * (y0 - y) - (x0 - x) * (y1 - y0)) / L));
+    if (dev < Math.max(0.06 * L, 1.5)) return {t: 'line', x1: x0, y1: y0, x2: x1, y2: y1};
+  }
+  if (L < diag * 0.3) {
+    const cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2, rx = (bx1 - bx0) / 2, ry = (by1 - by0) / 2;
+    if (rx < 2 || ry < 2) return null;
+    const ell = pts.reduce((s, [x, y]) => s + Math.abs(Math.hypot((x - cx) / rx, (y - cy) / ry) - 1), 0) / pts.length;
+    const rect = pts.reduce((s, [x, y]) => s + Math.min(Math.abs(x - bx0), Math.abs(x - bx1), Math.abs(y - by0), Math.abs(y - by1)), 0) / pts.length / Math.max(rx, ry);
+    if (rect < 0.07 && rect < ell * 0.8) return {t: 'rect', x1: bx0, y1: by0, x2: bx1, y2: by1};
+    if (ell < 0.16) { if (Math.abs(rx - ry) / Math.max(rx, ry) < 0.15) { const r = (rx + ry) / 2; return {t: 'ellipse', cx, cy, rx: r, ry: r}; } return {t: 'ellipse', cx, cy, rx, ry}; }
+  }
+  return null;
+}
+let penT = null, penRest = null;
+function penMoved(pg, e) {
+  if (drag?.shape === 'line') return;
+  if (penRest && Math.hypot(e.clientX - penRest[0], e.clientY - penRest[1]) < 3) return;
+  penRest = [e.clientX, e.clientY]; clearTimeout(penT);
+  penT = setTimeout(() => {
+    if (!drag || drag.pg !== pg || pg.draft?.t !== 'pen') return;
+    const sh = recogShape(pg.draft.pts); if (!sh) return;
+    pg.draft = {...sh, c: pg.draft.c, w: pg.draft.w}; drag.shape = sh.t; drawAnn(pg);
+  }, 1000);
+}
+
+/* --- tools: names, keys and descriptions (tooltips + help panel) --- */
+const TOOLDEF = [
+  ['hand', 'V', 'Select', 'Select text to copy, or click a markup to select it. Drag to move, double-click text to edit, Delete removes it, Ctrl+C / Ctrl+V copies it.'],
+  ['pen', 'P', 'Pen', 'Draw freehand. Hold still for 1 second at the end to turn the stroke into a straight line, circle, ellipse or rectangle.'],
+  ['hl', 'H', 'Highlight', 'Drag across text to highlight it line by line, or drag over an empty area for a highlighted box.'],
+  ['rect', 'B', 'Box', 'Drag to draw a rectangle.'],
+  ['cloud', 'C', 'Revision cloud', 'Rectangle: drag. Polygon: click the corners, then double-click or press Enter.'],
+  ['arrow', 'A', 'Arrow', 'Drag from the tail to the point.'],
+  ['text', 'T', 'Text', 'Click to type. Enter starts a new line, Ctrl+Enter or clicking away finishes. Choose font, size, bold and italic in the bar. Click existing text to edit it.'],
+  ['stamp', 'S', 'Stamp', 'Pick a stamp in the bar and click to place it; today’s date is added.'],
+  ['dim', 'M', 'Measure', 'Click the start, then click the end. Snaps to corners and lines; Shift locks 0/45/90°, Alt turns snapping off, Esc cancels.'],
+  ['area', 'Q', 'Area', 'Click each corner, then double-click or press Enter. Shows m² using the page scale.'],
+  ['cal', 'K', 'Calibrate', 'Click both ends of a known dimension and type its real length to set the scale for this page.'],
+  ['erase', 'E', 'Erase', 'Click a markup to remove it.']
+];
+const TOOLKEY = Object.fromEntries(TOOLDEF.map(t => [t[1].toLowerCase(), t[0]]));
+for (const [t, k, name, desc] of TOOLDEF) { const b = $('eTools').querySelector(`[data-t="${t}"]`); if (b) b.title = `${name} (${k}) – ${desc}`; }
+$('eCal').title = 'Calibrate (K) – click both ends of a known dimension, then type its real length';
+$('vRotR').title = 'Rotate right (Ctrl+R)'; $('vRotL').title = 'Rotate left (Ctrl+Shift+R)';
+const KEYS = [
+  ['Ctrl+O', 'Open'], ['Ctrl+S', 'Save as'], ['Ctrl+P', 'Print'], ['Ctrl+W', 'Close tab'], ['Ctrl+Tab', 'Next tab'],
+  ['Ctrl+F', 'Search'], ['Ctrl+Z', 'Undo'], ['Ctrl+C / Ctrl+V', 'Copy / paste the selected markup'], ['Delete', 'Delete the selected markup (or selected pages in the side panel)'],
+  ['Ctrl + mouse wheel', 'Zoom at the cursor'], ['Ctrl + / Ctrl −', 'Zoom in / out'], ['Ctrl+0', 'Fit page'], ['Middle button drag', 'Pan'],
+  ['Ctrl+R / Ctrl+Shift+R', 'Rotate page right / left'], ['Page Up / Page Down', 'Previous / next page'], ['Home / End', 'First / last page'],
+  ['Esc', 'Cancel the current drawing, clear the selection, back to Select'], ['? or F1', 'This help']
+];
+function openHelp() {
+  $('hBody').innerHTML = `<h3>Tools</h3><table class="ktab">${TOOLDEF.map(([t, k, n, d]) => `<tr><td><kbd>${k}</kbd></td><td><b>${esc(n)}</b><br><span>${esc(d)}</span></td></tr>`).join('')}</table>
+    <h3>Keyboard</h3><table class="ktab">${KEYS.map(([k, d]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(d)}</td></tr>`).join('')}</table>`;
+  $('hDlg').hidden = false; $('hClose').focus();
+}
+$('hClose').onclick = () => { $('hDlg').hidden = true; };
+$('hDlg').addEventListener('keydown', e => { if (e.key === 'Escape') $('hDlg').hidden = true; });
+$('helpBtn').onclick = openHelp;
+
+/* --- settings --- */
+const SET = Object.assign({prec: 5, defScale: 100, snap: true, fit: 'page', thumbs: true}, lsGet('pdfstudio.settings', {}));
+function applySettings() {
+  V.prec = SET.prec; V.defScale = SET.defScale * 25.4 / 72; V.snapOn = SET.snap; $('eSnap').checked = SET.snap;
+}
+applySettings();
+function openSettings() {
+  $('stFont').innerHTML = $('eFont').innerHTML; $('stFont').value = V.txt.fam; $('stSize').value = V.txt.size;
+  $('stPrec').value = String(SET.prec); $('stScale').value = String(SET.defScale); $('stSnap').checked = SET.snap; $('stFit').value = SET.fit; $('stThumbs').checked = SET.thumbs;
+  $('stDefRow').hidden = !desktop?.native?.defaultApp; refreshDefault();
+  $('stDlg').hidden = false;
+}
+$('stCancel').onclick = () => { $('stDlg').hidden = true; };
+$('stDlg').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') $('stCancel').click(); });
+$('stOk').onclick = () => {
+  Object.assign(SET, {prec: +$('stPrec').value, defScale: +$('stScale').value, snap: $('stSnap').checked, fit: $('stFit').value, thumbs: $('stThumbs').checked});
+  lsSet('pdfstudio.settings', SET); applySettings();
+  V.txt.fam = $('stFont').value; V.txt.size = Math.max(3, +$('stSize').value || 10); lsSet('pdfstudio.text2', V.txt); syncTextUi();
+  V.pages.forEach(drawAnn); $('stDlg').hidden = true; toast('Settings saved.');
+};
+
+/* --- default PDF app (installed version) --- */
+async function refreshDefault() {
+  const n = desktop?.native; if (!n?.defaultApp) return null;
+  const st = await n.defaultApp('status').catch(() => null);
+  $('stDefTxt').textContent = !st ? '' : st.isDefault ? 'PDF Studio is your default PDF app.' : `PDFs currently open in ${st.name || 'another app'} when opened from browsers, Teams or email.`;
+  $('stDefBtn').hidden = !st || st.isDefault;
+  return st;
+}
+async function makeDefault() { await desktop?.native?.defaultApp('open'); toast('In Windows Settings, choose PDF Studio for .pdf files.'); }
+$('stDefBtn').onclick = makeDefault;
+async function defaultBanner() {
+  const st = await refreshDefault(); if (!st || st.isDefault) { $('defBanner').hidden = true; return; }
+  const ask = lsGet('pdfstudio.defAsk', 0); if (ask === 'never' || (typeof ask === 'number' && Date.now() < ask)) return;
+  $('defTxt').textContent = `PDFs you open from your browser, Teams or email go to ${st.name || 'another app'}, because PDF Studio isn’t your default PDF app.`;
+  $('defBanner').hidden = false;
+}
+$('defMake').onclick = async () => { await makeDefault(); $('defBanner').hidden = true; };
+$('defLater').onclick = () => { lsSet('pdfstudio.defAsk', Date.now() + 7 * 864e5); $('defBanner').hidden = true; };
+$('defNever').onclick = () => { lsSet('pdfstudio.defAsk', 'never'); $('defBanner').hidden = true; };
+window.addEventListener('focus', () => { if (!$('defBanner').hidden) setTimeout(defaultBanner, 800); });
+
+/* --- app menu (top left) --- */
+function openAppMenu() {
+  const recent = lsGet('pdfstudio.recent', []).slice(0, 8), has = V.pages.length > 0, nat = desktop?.native;
+  const items = [
+    {label: 'Open…', key: 'Ctrl+O', act: () => { setTab('view'); $('vOpen').click(); }},
+    ...(recent.length && desktop?.fs ? [{head: 'Recent'}, ...recent.map(p => ({label: p.split('/').pop(), title: p, act: async () => { if (await ensureFs()) openPath(p); }}))] : []),
+    '-',
+    {label: 'Save as…', key: 'Ctrl+S', disabled: !has, act: () => saveCurrent()},
+    {label: 'Print…', key: 'Ctrl+P', disabled: !has, act: () => $('vPrint').click()},
+    {label: 'Close tab', key: 'Ctrl+W', disabled: !active, act: () => closeTab(active)},
+    {label: 'Close all tabs', disabled: tabs.length < 2, act: () => closeAll()},
+    '-',
+    {label: 'Settings…', act: openSettings},
+    ...(nat?.defaultApp ? [{label: 'Make PDF Studio the default PDF app…', act: makeDefault}] : []),
+    '-',
+    {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp},
+    ...(nat ? [{label: 'Check for updates', act: () => $('verBtn').click()}] : []),
+    {label: 'About PDF Studio', act: () => choose('PDF Studio' + (nat ? ' ' + $('verBtn').textContent : ''), 'View, mark up, measure, combine, compress and print PDFs. Built with Claude. Source and releases: github.com/asoshinsky/pdf-studio. Uses PDF.js, pdf-lib and Ghostscript.', ['OK'])}
+  ];
+  const m = $('appMenu');
+  m.innerHTML = items.map((it, i) => it === '-' ? '<hr>' : it.head ? `<h4>${esc(it.head)}</h4>` : `<button data-i="${i}" role="menuitem"${it.disabled ? ' disabled' : ''}${it.title ? ` title="${esc(it.title)}"` : ''}><span>${esc(it.label)}</span>${it.key ? `<small>${esc(it.key)}</small>` : ''}</button>`).join('');
+  m.hidden = false;
+  m.onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; m.hidden = true; items[+b.dataset.i].act(); };
+}
+$('appBtn').onclick = e => { e.stopPropagation(); $('appMenu').hidden ? openAppMenu() : ($('appMenu').hidden = true); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#appMenu,#appBtn')) $('appMenu').hidden = true; }, true);
+
 /* --- scale / calibrate --- */
 function syncScale() {
   const pg = V.pages[V.cur - 1]; if (!pg) return;
-  const s = scaleOf(pg), ratio = s * 72 / 25.4, sel = $('eScale');
-  const match = [...sel.options].find(o => o.value !== 'cal' && Math.abs(+o.value - ratio) < 1e-6);
+  const sel = $('eScale');
+  if (!pg.scale) { sel.querySelector('[value=cal]').hidden = true; sel.value = 'auto'; showScaleSrc(); return; }
+  const ratio = pg.scale * 72 / 25.4, match = [...sel.options].find(o => !['cal', 'auto'].includes(o.value) && Math.abs(+o.value - ratio) < 1e-6);
   sel.querySelector('[value=cal]').hidden = !!match;
   sel.value = match ? match.value : 'cal';
+  showScaleSrc();
+}
+function showScaleSrc() {
+  const pg = V.pages[V.cur - 1], el = $('scaleSrc'); if (!pg || !el) return;
+  if (pg.scale) { el.textContent = ''; return; }
+  const info = pg.p._scale;
+  if (!info) { el.textContent = 'Reading dimensions…'; scaleInfo(pg).then(() => showScaleSrc(), () => { el.textContent = ''; }); return; }
+  const g = info.global, n = info.note;
+  el.textContent = g ? `Found ${g.count} dimension${g.count > 1 ? 's' : ''} · mostly 1:${Math.round(toRatio(g.r))}` : n ? `From note 1:${n.N}${n.paper ? ' @ ' + n.paper : ''} → 1:${Math.round(toRatio(n.r))} on this paper` : 'No dimensions found · 1:100 assumed';
+  el.title = 'Auto scale checks the dimensions next to each measurement, so details and plans at different scales on one sheet are each measured correctly.';
 }
 $('eScale').onchange = e => {
   const pg = V.pages[V.cur - 1]; if (!pg || e.target.value === 'cal') return;
-  pg.scale = +e.target.value * 25.4 / 72; drawAnn(pg);
-  toast(`Scale 1:${e.target.value} set for page ${V.cur}.`);
+  if (e.target.value === 'auto') { delete pg.scale; toast(`Page ${V.cur} uses the automatic scale.`); }
+  else { pg.scale = +e.target.value * 25.4 / 72; toast(`Scale 1:${e.target.value} set for page ${V.cur}.`); }
+  drawAnn(pg); showScaleSrc();
 };
 $('eScaleAll').onclick = () => {
-  const pg = V.pages[V.cur - 1]; if (!pg) return; const s = scaleOf(pg);
-  V.defScale = s; for (const q of V.pages) { q.scale = s; drawAnn(q); }
-  toast('This page’s scale now applies to all pages.');
+  const pg = V.pages[V.cur - 1]; if (!pg) return;
+  for (const q of V.pages) { if (pg.scale) q.scale = pg.scale; else delete q.scale; drawAnn(q); }
+  toast(pg.scale ? `1:${Math.round(toRatio(pg.scale))} now applies to all pages.` : 'All pages now use the automatic scale.');
 };
+$('eSnap').onchange = e => { V.snapOn = e.target.checked; if (!V.snapOn) setSnapMark(null); };
+$('eCloudMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; V.cloudMode = b.dataset.v; for (const x of $('eCloudMode').children) x.setAttribute('aria-pressed', x === b); cancelDraft(); };
 $('eCal').onclick = () => setTool('cal');
 async function calibrate(pg, lenPt) {
   const v = await ask('Calibrate scale', 'Real length of the line you drew, in mm', '');
   pg.draft = null; drawAnn(pg);
   const mm = parseFloat(String(v || '').replace(/[, ]/g, ''));
   if (!mm || mm <= 0) { setTool('dim'); return; }
-  pg.scale = mm / lenPt; syncScale(); V.pages.forEach(drawAnn);
+  pg.scale = mm / lenPt; syncScale(); V.pages.forEach(drawAnn); showScaleSrc();
   toast(`Scale calibrated for page ${V.pages.indexOf(pg) + 1} (about 1:${Math.round(pg.scale * 72 / 25.4)}).`);
   setTool('dim');
 }
@@ -1378,8 +1982,14 @@ $('pOk').onclick = () => askClose($('pInput').value);
 $('pCancel').onclick = () => askClose(null);
 $('pDlg').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') $('pOk').click(); if (e.key === 'Escape') $('pCancel').click(); });
 $('eTools').onclick = e => { const b = e.target.closest('button'); if (b) setTool(b.dataset.t); };
-$('eColors').onclick = e => { const b = e.target.closest('button'); if (!b) return; V.color = b.dataset.c; for (const x of $('eColors').children) x.setAttribute('aria-pressed', x === b); };
-$('eWidth').onchange = e => { V.width = +e.target.value; };
+$('eColors').onclick = e => { const b = e.target.closest('button'); if (!b) return; V.color = b.dataset.c; for (const x of $('eColors').children) x.setAttribute('aria-pressed', x === b); applyStyle(a => a.t === 'edit' || a.t === 'hl' ? null : (a.c = V.color, a)); };
+const saveTxt = () => lsSet('pdfstudio.text2', V.txt);
+$('eFont').onchange = e => { e.target.blur(); V.txt.fam = e.target.value; saveTxt(); applyStyle(a => a.t === 'text' ? (a.fam = V.txt.fam, a) : null); };
+$('eSize').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('eSize').onchange = e => { const v = Math.max(3, Math.min(300, +e.target.value || 10)); V.txt.size = v; saveTxt(); applyStyle(a => a.t === 'text' ? (a.size = v, a) : null); };
+$('eBold').onclick = () => { const a = selected(); const v = !(a?.t === 'text' ? a.b : V.txt.b); V.txt.b = v; saveTxt(); $('eBold').setAttribute('aria-pressed', v); applyStyle(x => x.t === 'text' ? (x.b = v, x) : null); };
+$('eItal').onclick = () => { const a = selected(); const v = !(a?.t === 'text' ? a.i : V.txt.i); V.txt.i = v; saveTxt(); $('eItal').setAttribute('aria-pressed', v); applyStyle(x => x.t === 'text' ? (x.i = v, x) : null); };
+$('eWidth').onchange = e => { V.width = +e.target.value; applyStyle(a => a.w != null && a.t !== 'hl' && a.t !== 'text' && a.t !== 'edit' ? (a.w = V.width, a) : null); };
 $('eUndo').onclick = vUndo;
 
 /* --- page tools (Pages menu) --- */
@@ -1486,6 +2096,7 @@ $('rGo').onclick = async () => {
 async function buildBytes(list = V.pages) {
   if (list === V.pages && !V.mod) return V.orig;
   const {PDFDocument, degrees, rgb, StandardFonts, BlendMode, LineCapStyle} = PDFLib;
+  pdfFontCache = new Map();
   const out = await PDFDocument.create(), font = await out.embedFont(StandardFonts.Helvetica), bold = await out.embedFont(StandardFonts.HelveticaBold), times = await out.embedFont(StandardFonts.TimesRoman), courier = await out.embedFont(StandardFonts.Courier);
   const libs = new Map(), copied = new Map(), used = new Set();
   const lib = async d => { if (!libs.has(d)) libs.set(d, await PDFDocument.load(d.bytes, {ignoreEncryption: true})); return libs.get(d); };
@@ -1508,7 +2119,9 @@ async function buildBytes(list = V.pages) {
         if (a.t === 'rect') cp.drawRectangle({...o, borderColor: col, borderWidth: a.w});
         else cp.drawRectangle({...o, color: col, opacity: 0.35, blendMode: BlendMode.Multiply, borderWidth: 0});
       }
-      else if (a.t === 'text') cp.drawText(a.s, {x: a.x, y: a.y, size: a.size, font, color: col, rotate: degrees(a.rot)});
+      else if (a.t === 'text') { const F = await pdfFont(out, a.fam || 'Helvetica', a.b, a.i); const s2 = F.std ? String(a.s).replace(/[^\n\x20-\x7E\u00A0-\u00FF€]/g, '') : String(a.s); cp.drawText(s2, {x: a.x, y: a.y, size: a.size, font: F.font, color: col, rotate: degrees(a.rot || 0), lineHeight: a.size * 1.2}); }
+      else if (a.t === 'line') cp.drawLine({start: {x: a.x1, y: a.y1}, end: {x: a.x2, y: a.y2}, thickness: a.w, color: col, lineCap: LineCapStyle.Round});
+      else if (a.t === 'ellipse') cp.drawEllipse({x: a.cx, y: a.cy, xScale: a.rx, yScale: a.ry, borderColor: col, borderWidth: a.w});
       else if (a.t === 'edit') {
         cp.drawSvgPath(sp(editGeom(a)) + ' Z', {x: 0, y: 0, color: rgb(1, 1, 1), borderWidth: 0});
         if (a.s) cp.drawText(a.s, {x: a.x, y: a.y, size: a.size, font: a.fam === 'serif' ? times : a.fam === 'mono' ? courier : font, color: col, rotate: degrees(a.ang)});
@@ -1524,12 +2137,12 @@ async function buildBytes(list = V.pages) {
       else if (a.t === 'dim') {
         cp.drawLine({start: {x: a.x1, y: a.y1}, end: {x: a.x2, y: a.y2}, thickness: a.w, color: col});
         for (const t of dimTicks(a)) cp.drawLine({start: {x: t[0][0], y: t[0][1]}, end: {x: t[1][0], y: t[1][1]}, thickness: a.w, color: col});
-        const G = labelGeom(pg, a.x1, a.y1, a.x2, a.y2, a), lab = fmtLen(Math.hypot(a.x2 - a.x1, a.y2 - a.y1) * scaleOf(pg)), tw = font.widthOfTextAtSize(lab, a.size);
+        const G = labelGeom(pg, a.x1, a.y1, a.x2, a.y2, a), lab = fmtLen(Math.hypot(a.x2 - a.x1, a.y2 - a.y1) * annScale(pg, a)), tw = font.widthOfTextAtSize(lab, a.size);
         cp.drawText(lab, {x: G.ax - G.ux * tw / 2, y: G.ay - G.uy * tw / 2, size: a.size, font, color: col, rotate: degrees(G.th)});
       }
       else if (a.t === 'area') {
         cp.drawSvgPath(sp(a.pts) + ' Z', {x: 0, y: 0, color: col, opacity: 0.12, borderColor: col, borderWidth: a.w, borderOpacity: 1});
-        const c = centroid(a.pts), lab = (polyArea(a.pts) * scaleOf(pg) ** 2 / 1e6).toFixed(2) + ' m²', R = rotOf(pg) * Math.PI / 180, tw = bold.widthOfTextAtSize(lab, a.size);
+        const c = centroid(a.pts), lab = (polyArea(a.pts) * annScale(pg, a) ** 2 / 1e6).toFixed(2) + ' m²', R = rotOf(pg) * Math.PI / 180, tw = bold.widthOfTextAtSize(lab, a.size);
         cp.drawText(lab, {x: c[0] - Math.cos(R) * tw / 2 + Math.sin(R) * a.size * 0.35, y: c[1] - Math.sin(R) * tw / 2 - Math.cos(R) * a.size * 0.35, size: a.size, font: bold, color: col, rotate: degrees(rotOf(pg))});
       }
     }
@@ -1880,6 +2493,10 @@ pagesEl.addEventListener('contextmenu', e => {
   const pg = pgEl._pg, n = V.pages.indexOf(pg) + 1, txt = getSelection().toString().trim();
   const k = hitAnn(pg, toPdf(pg, e)), sr = scroller.getBoundingClientRect();
   const items = [];
+  const span = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.matches?.('.textLayer span') && pg.tlDivs?.includes(el));
+  if (k >= 0 && ['text', 'stamp', 'edit'].includes(pg.annots[k].t)) items.push({label: pg.annots[k].t === 'text' ? 'Edit this text box' : pg.annots[k].t === 'stamp' ? 'Change stamp text' : 'Edit this text', act: () => editAnn(pg, pg.annots[k])});
+  else if (span && span.textContent.trim()) items.push({label: 'Edit this text', act: () => editText(pg, span)});
+  if (items.length) items.push('-');
   if (txt) {
     const short = txt.length > 24 ? txt.slice(0, 22) + '…' : txt;
     items.push({label: 'Copy', key: 'Ctrl+C', act: () => (navigator.clipboard?.writeText(txt) || Promise.reject()).then(() => toast('Copied.'), () => document.execCommand('copy'))},
@@ -1888,8 +2505,8 @@ pagesEl.addEventListener('contextmenu', e => {
   }
   if (k >= 0) items.push({label: 'Delete this markup', danger: true, act: () => { snap(); pg.annots.splice(k, 1); drawAnn(pg); }}, '-');
   items.push(
-    {label: 'Rotate page right', key: 'R', act: () => rotatePages([pg], 90)},
-    {label: 'Rotate page left', key: 'Shift+R', act: () => rotatePages([pg], -90)},
+    {label: 'Rotate page right', key: 'Ctrl+R', act: () => rotatePages([pg], 90)},
+    {label: 'Rotate page left', key: 'Ctrl+Shift+R', act: () => rotatePages([pg], -90)},
     {label: 'Insert blank page after', act: () => insertBlank(pg)},
     {label: 'Insert PDF after…', act: () => insertPdfAfter(pg)},
     {label: 'Extract this page…', act: () => saveFile(() => buildBytes([pg]), V.name + ' p' + n)},
@@ -1949,19 +2566,24 @@ document.addEventListener('keydown', e => {
   if (modal) return;
   if (mod && key === 'o') { e.preventDefault(); (tab === 'view' ? $('vOpen') : tab === 'combine' ? $('cPick') : $('kPick')).click(); return; }
   if (mod && key === 's') { e.preventDefault(); if (tab === 'view') $('vSave').click(); else if (tab === 'combine') $('cSave').click(); return; }
+  if ((e.key === '?' || e.key === 'F1') && !typing) { e.preventDefault(); openHelp(); return; }
   if (mod && key === 'w' && tab === 'view') { e.preventDefault(); closeTab(active); return; }
   if (e.ctrlKey && e.key === 'Tab' && tabs.length > 1) { e.preventDefault(); const i = tabs.indexOf(active); showTab(tabs[(i + (e.shiftKey ? -1 : 1) + tabs.length) % tabs.length]); return; }
   if (mod && key === 'p' && tab === 'view') { e.preventDefault(); if (V.pages.length) $('vPrint').click(); return; }
   if (mod && key === 'f' && tab === 'view') { e.preventDefault(); $('sInput').focus(); $('sInput').select(); return; }
   if (typing) return;
+  if (tab === 'view' && selected() && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); const {pg, k} = V.selA; snap(); pg.annots.splice(k, 1); V.selA = null; drawAnn(pg); return; }
+  if (tab === 'view' && mod && key === 'c' && selected() && !getSelection().toString()) { V.clip = JSON.parse(JSON.stringify(selected())); toast('Markup copied. Ctrl+V pastes it.'); return; }
+  if (tab === 'view' && mod && key === 'v' && V.clip && V.pages.length) { e.preventDefault(); const pg = V.pages[V.cur - 1], b = moveAnn(V.clip, 12, -12); V.clip = b; snap(); pg.annots.push(b); setTool('hand'); selectAnn(pg, pg.annots.length - 1); return; }
   if (mod && key === 'z') { e.preventDefault(); tab === 'combine' ? cUndo() : vUndo(); return; }
   if (tab !== 'view' || !V.pages.length) return;
   if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); setZoom(V.f * 1.25); }
   else if (mod && e.key === '-') { e.preventDefault(); setZoom(V.f / 1.25); }
   else if (mod && e.key === '0') { e.preventDefault(); $('vFitP').click(); }
-  else if (e.key === 'Escape') { if (areaPg) cancelDraft(); else setTool('hand'); }
+  else if (e.key === 'Escape') { if (areaPg || lineD) cancelDraft(); else if (V.selA) selectAnn(null); else setTool('hand'); }
   else if (e.key === 'Enter' && areaPg) finishArea();
-  else if (!mod && key === 'r') rotate(e.shiftKey ? -90 : 90);
+  else if (mod && key === 'r') { e.preventDefault(); rotate(e.shiftKey ? -90 : 90); }
+  else if (!mod && !e.altKey && TOOLKEY[key] && !e.repeat) { e.preventDefault(); setTool(TOOLKEY[key]); }
   else if (e.key === 'PageDown' || (e.key === 'ArrowRight' && !mod)) { e.preventDefault(); $('vNext').click(); }
   else if (e.key === 'PageUp' || (e.key === 'ArrowLeft' && !mod)) { e.preventDefault(); $('vPrev').click(); }
   else if (e.key === 'Home') { e.preventDefault(); goTo(1); }
@@ -2165,7 +2787,10 @@ $('kList').addEventListener('click', e => {
   else { kJobs.splice(kJobs.indexOf(job), 1); const qi = kQueue.indexOf(job); if (qi >= 0) kQueue.splice(qi, 1); $(key).remove(); $('kEmpty').hidden = kJobs.length > 0; }
 });
 
+loadFonts();
+if (!SET.thumbs) $('vThumbs').click();
 cRender();
+if (/[?&]test/.test(location.search)) window.__ps = {V, scaleInfo, autoScaleAt, pageGeo, toRatio, snapPoint};
 }
 </script>
 </body>

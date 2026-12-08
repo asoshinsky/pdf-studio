@@ -94,6 +94,49 @@ ipcMain.handle('print', (_e, o = {}) => new Promise(res => {
 }));
 ipcMain.handle('printers', async () => (await win.webContents.getPrintersAsync()).map(p => ({name: p.name, displayName: p.displayName, isDefault: !!(p.isDefault || p.options?.['is-default'] === 'true' || p.options?.isDefault === 'true')})));
 ipcMain.handle('version', () => app.getVersion());
+
+/* ---- fonts installed on this PC (for text markups; embedded into saved PDFs) ---- */
+const FAMILIES = [
+  ['DINPro', /^dinpro([-_ ]?regular)?[-_ 0-9]*\.(otf|ttf)$/i, /^dinpro[-_ ]?bold[-_ 0-9]*\.(otf|ttf)$/i, /^dinpro[-_ ]?italic[-_ 0-9]*\.(otf|ttf)$/i, /^dinpro[-_ ]?bold[-_ ]?italic[-_ 0-9]*\.(otf|ttf)$/i],
+  ['DINPro Medium', /^dinpro[-_ ]?medium[-_ 0-9]*\.(otf|ttf)$/i, null, /^dinpro[-_ ]?medium[-_ ]?italic[-_ 0-9]*\.(otf|ttf)$/i, null],
+  ['Arial', /^arial\.ttf$/i, /^arialbd\.ttf$/i, /^ariali\.ttf$/i, /^arialbi\.ttf$/i],
+  ['Arial Narrow', /^arialn\.ttf$/i, /^arialnb\.ttf$/i, /^arialni\.ttf$/i, /^arialnbi\.ttf$/i],
+  ['Calibri', /^calibri\.ttf$/i, /^calibrib\.ttf$/i, /^calibrii\.ttf$/i, /^calibriz\.ttf$/i],
+  ['Century Gothic', /^gothic\.ttf$/i, /^gothicb\.ttf$/i, /^gothici\.ttf$/i, /^gothicbi\.ttf$/i],
+  ['Segoe UI', /^segoeui\.ttf$/i, /^segoeuib\.ttf$/i, /^segoeuii\.ttf$/i, /^segoeuiz\.ttf$/i],
+  ['ISOCPEUR', /^isocpeur\.ttf$/i, null, /^isocpeui\.ttf$/i, null],
+  ['Times New Roman', /^times\.ttf$/i, /^timesbd\.ttf$/i, /^timesi\.ttf$/i, /^timesbi\.ttf$/i],
+  ['Courier New', /^cour\.ttf$/i, /^courbd\.ttf$/i, /^couri\.ttf$/i, /^courbi\.ttf$/i]
+];
+let fontList = null;
+ipcMain.handle('fonts', async () => {
+  if (fontList) return fontList;
+  const dirs = [path.join(process.env.WINDIR || 'C:\\Windows', 'Fonts'), path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Windows', 'Fonts')];
+  const files = [];
+  for (const d of dirs) { try { for (const f of await fs.readdir(d)) files.push(path.join(d, f)); } catch (e) {} }
+  const find = re => re && files.find(f => re.test(path.basename(f)));
+  fontList = [];
+  for (const [fam, r, b, i, bi] of FAMILIES) { const rf = find(r); if (rf) fontList.push({fam, files: {r: rf, b: find(b) || null, i: find(i) || null, bi: find(bi) || null}}); }
+  return fontList;
+});
+ipcMain.handle('font-bytes', async (_e, p) => {
+  if (!fontList?.some(f => Object.values(f.files).includes(p))) throw new Error('EPERM: not a listed font');
+  return new Uint8Array(await fs.readFile(p));
+});
+
+/* ---- default PDF app (Windows) ---- */
+const {execFile} = require('child_process');
+const regGet = (key, val) => new Promise(res => execFile('reg', ['query', key, '/v', val], {windowsHide: true}, (err, out) => { const m2 = !err && String(out).match(new RegExp(val + '\\s+REG_\\w+\\s+(.*)')); res(m2 ? m2[1].trim() : null); }));
+const PROG_NAMES = {'Acrobat.Document.DC': 'Adobe Acrobat', 'AcroExch.Document.DC': 'Adobe Acrobat', 'MSEdgePDF': 'Microsoft Edge', 'ChromePDF': 'Google Chrome', 'ChromeHTML': 'Google Chrome', 'FirefoxPDF': 'Firefox', 'Bluebeam.Revu.pdf': 'Bluebeam Revu'};
+ipcMain.handle('default-app', async (_e, op) => {
+  if (process.platform !== 'win32') return null;
+  if (op === 'open') { try { await shell.openExternal('ms-settings:defaultapps?registeredAppUser=PDF%20Studio'); } catch (e) { await shell.openExternal('ms-settings:defaultapps'); } return true; }
+  const base = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.pdf\\';
+  const prog = (await regGet(base + 'UserChoiceLatest', 'ProgId')) || (await regGet(base + 'UserChoice', 'ProgId'));
+  const ours = !!prog && (prog === 'PDF Document' || /PDF Studio/i.test(prog));
+  const name = prog ? (PROG_NAMES[prog] || Object.entries(PROG_NAMES).find(([k]) => prog.startsWith(k.split('.')[0]))?.[1] || prog.replace(/^Applications\\/, '').replace(/\.exe$/i, '')) : null;
+  return {isDefault: ours, prog, name};
+});
 ipcMain.handle('force-close', () => { forceClose = true; win?.close(); });
 
 /* ---- updates (GitHub releases) ---- */

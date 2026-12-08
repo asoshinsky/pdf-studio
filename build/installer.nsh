@@ -9,3 +9,18 @@
   !endif
   !define MUI_TEXTCOLOR "F3F4F6"
 !macroend
+
+; List PDF Studio by name in Windows Settings > Default apps and in "Open with"
+!macro customInstall
+  WriteRegStr HKCU "Software\PDF Studio\Capabilities" "ApplicationName" "PDF Studio"
+  WriteRegStr HKCU "Software\PDF Studio\Capabilities" "ApplicationDescription" "View, mark up, measure, combine and compress PDFs"
+  WriteRegStr HKCU "Software\PDF Studio\Capabilities\FileAssociations" ".pdf" "PDF Document"
+  WriteRegStr HKCU "Software\RegisteredApplications" "PDF Studio" "Software\PDF Studio\Capabilities"
+  WriteRegStr HKCU "Software\Classes\.pdf\OpenWithProgids" "PDF Document" ""
+!macroend
+
+!macro customUnInstall
+  DeleteRegValue HKCU "Software\RegisteredApplications" "PDF Studio"
+  DeleteRegKey HKCU "Software\PDF Studio\Capabilities"
+  DeleteRegValue HKCU "Software\Classes\.pdf\OpenWithProgids" "PDF Document"
+!macroend
