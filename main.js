@@ -92,6 +92,57 @@ ipcMain.handle('print', (_e, o = {}) => new Promise(res => {
   if (o.pageSize) opts.pageSize = o.pageSize;
   win.webContents.print(opts, (ok, reason) => res({ok, reason}));
 }));
+// --- printer's own settings (driver "Printing Preferences") and printing with them, via a small PowerShell/C# helper ---
+const HELPER_VER = 1;
+async function helperFiles() {
+  const dir = path.join(app.getPath('userData'), 'print-helper');
+  await fs.mkdir(dir, {recursive: true});
+  const cs = path.join(dir, `PdfStudioPrint-${HELPER_VER}.cs`), ps1 = path.join(dir, `print-${HELPER_VER}.ps1`);
+  for (const [src, dst] of [['PdfStudioPrint.cs', cs], ['print.ps1', ps1]]) if (!fss.existsSync(dst)) await fs.writeFile(dst, await fs.readFile(path.join(__dirname, 'native', src)));
+  return {dir, cs, ps1, dll: path.join(dir, `PdfStudioPrint-${HELPER_VER}-${process.arch}.dll`)};
+}
+async function runHelper(env, timeoutMs) {
+  if (process.platform !== 'win32') return {error: 'Printer settings are only available on Windows.'};
+  const f = await helperFiles();
+  const {spawn} = require('child_process');
+  return new Promise(res => {
+    const ps = spawn(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', '-'],
+      {windowsHide: true, env: {...process.env, PSP_CS: f.cs, PSP_DLL: f.dll, ...env}});
+    let out = '', err = '';
+    const t = setTimeout(() => { try { ps.kill(); } catch (e) {} res({error: 'The printer did not respond in time.'}); }, timeoutMs);
+    ps.stdout.on('data', d => { out += d; }); ps.stderr.on('data', d => { err += d; });
+    ps.on('error', e => { clearTimeout(t); res({error: 'Could not start Windows PowerShell: ' + e.message}); });
+    ps.on('close', () => {
+      clearTimeout(t);
+      const m = out.match(/\{[\s\S]*\}\s*$/);
+      try { res(m ? JSON.parse(m[0]) : {error: (err || out || 'No answer from the print helper.').trim().slice(0, 400)}); }
+      catch (e) { res({error: 'Unexpected answer from the print helper.'}); }
+    });
+    ps.stdin.end(`iex ([IO.File]::ReadAllText('${f.ps1.replace(/'/g, "''")}'))\n`);
+  });
+}
+async function devFile(dir, b64) { if (!b64) return ''; const p = path.join(dir, `dev-${Date.now()}-${Math.random().toString(36).slice(2)}.txt`); await fs.writeFile(p, b64); return p; }
+ipcMain.handle('printer-props', async (_e, printer, devmode) => {
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'pdfstudio-'));
+  try {
+    const h = win.getNativeWindowHandle(), hwnd = (h.length >= 8 ? h.readBigUInt64LE(0) : BigInt(h.readUInt32LE(0))).toString();
+    return await runHelper({PSP_MODE: 'props', PSP_PRINTER: printer, PSP_HWND: hwnd, PSP_DEVFILE: await devFile(tmp, devmode)}, 15 * 60e3);
+  } finally { fs.rm(tmp, {recursive: true, force: true}).catch(() => {}); }
+});
+ipcMain.handle('print-native', async (_e, job) => {
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'pdfstudio-print-'));
+  try {
+    const n = v => (Math.round(v * 1000) / 1000).toFixed(3), lines = [`${n(job.sheet[0])}|${n(job.sheet[1])}|${Math.max(1, job.copies | 0)}`];
+    for (let i = 0; i < job.pages.length; i++) {
+      const p = job.pages[i], f = path.join(tmp, `p${i + 1}.png`);
+      await fs.writeFile(f, Buffer.from(p.png));
+      lines.push([f, n(p.cx), n(p.cy), n(p.w), n(p.h), p.rot ? 1 : 0].join('|'));
+    }
+    const jf = path.join(tmp, 'job.txt'); await fs.writeFile(jf, lines.join('\r\n'));
+    return await runHelper({PSP_MODE: 'print', PSP_PRINTER: job.printer, PSP_DEVFILE: await devFile(tmp, job.devmode), PSP_JOB: jf, PSP_DOC: job.name || 'PDF Studio'}, 30 * 60e3);
+  } finally { setTimeout(() => fs.rm(tmp, {recursive: true, force: true}).catch(() => {}), 60e3); }
+});
 ipcMain.handle('printers', async () => (await win.webContents.getPrintersAsync()).map(p => ({name: p.name, displayName: p.displayName, isDefault: !!(p.isDefault || p.options?.['is-default'] === 'true' || p.options?.isDefault === 'true')})));
 ipcMain.handle('version', () => app.getVersion());
 

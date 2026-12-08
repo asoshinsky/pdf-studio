@@ -15,6 +15,8 @@ const desktop = {
     forceClose: () => inv('force-close'),
     onCloseRequest: cb => ipcRenderer.on('close-request', () => cb()),
     printers: () => inv('printers'),
+    printerProps: (printer, devmode) => inv('printer-props', printer, devmode),
+    printNative: job => inv('print-native', job),
     fonts: () => inv('fonts'),
     fontBytes: f => inv('font-bytes', f),
     defaultApp: op => inv('default-app', op),

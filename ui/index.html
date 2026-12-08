@@ -81,6 +81,9 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 .sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);background:var(--c);margin:0 2px;box-shadow:0 0 0 1px var(--line)}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .sw.more{position:relative}
+.pdev{font-size:12.5px;color:var(--mute);align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft,#f3f4f6);border-radius:8px;padding:8px 10px}
+.pdev b{color:var(--ink);font-weight:600}
+.lnk{background:none;border:0;padding:0;color:var(--acc,#1f6fd6);cursor:pointer;font:inherit;text-decoration:underline}
 .sw.more[data-cur]::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--cur);border:2px solid #fff}
 #colPop{position:fixed;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px -8px #0006;padding:10px;width:236px}
 #colPop .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
@@ -379,7 +382,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
         <button class="tb" data-t="hl" aria-pressed="false" title="Highlight an area"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="19.5" width="18" height="3" rx="1" fill="#ffd400" stroke="none"/><path d="M14.5 3l6 6-7.5 7.5-6-6z"/><path d="M7 10.5l-2 5.5 2.5 2.5 5.5-2"/></svg><span class="lb">Highlight</span></button>
         <button class="tb" data-t="cloud" aria-pressed="false" title="Revision cloud"><svg class="i" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 4 0a2 2 0 0 1 4 0a2 2 0 0 1 4 0a2 2 0 0 1 4 0a2 2 0 0 1 0 5a2 2 0 0 1 0 5a2 2 0 0 1-4 0a2 2 0 0 1-4 0a2 2 0 0 1-4 0a2 2 0 0 1-4 0a2 2 0 0 1 0-5a2 2 0 0 1 0-5z"/></svg><span class="lb">Cloud</span></button>
         <button class="tb" data-t="arrow" aria-pressed="false" title="Arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg><span class="lb">Arrow</span></button>
-        <button class="tb" data-t="text" aria-pressed="false" title="Add text"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="2" stroke-dasharray="2.6 2.2"/><path d="M7.5 8h9M12 8v9"/></svg><span class="lb">Text</span></button>
+        <button class="tb" data-t="text" aria-pressed="false" title="Add text"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="2" stroke-dasharray="2.6 2.2"/><path d="M7.5 8h9M12 8v9"/></svg><span class="lb">Text</span></button><button class="tb" data-t="callout" aria-pressed="false" title="Callout"><svg class="i" viewBox="0 0 24 24"><path d="M3 21l5-7h4"/><path d="M3 21l.6-3.2L5.8 20z" fill="currentColor"/><rect x="12" y="3" width="9.5" height="11" rx="1.5"/><path d="M14.5 6.5h4.5M14.5 9.5h4.5"/></svg><span class="lb">Callout</span></button>
         <button class="tb" data-t="stamp" aria-pressed="false" title="Stamp (click to place)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M10.6 7.4L10 12.5h4l-.6-5.1"/><rect x="3.5" y="12.5" width="17" height="4.5" rx="1"/><path d="M5 20.5h14"/></svg><span class="lb">Stamp</span></button>
         <button class="tb" data-t="dim" aria-pressed="false" title="Measure a distance"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span class="lb">Measure</span></button>
         <button class="tb" data-t="area" aria-pressed="false" title="Measure an area: click corners, double-click or Enter to finish"><svg class="i" viewBox="0 0 24 24"><path d="M3 7.5L11.5 3 21 8l-1.8 12.5H4.5z"/><text x="12" y="15.8" text-anchor="middle" font-size="7.6" font-weight="700" font-family="Arial, sans-serif" fill="currentColor" stroke="none">m²</text></svg><span class="lb">Area</span></button>
@@ -496,7 +499,8 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
   <div class="box print">
     <div class="pcol">
       <h2 id="prTitle">Print</h2>
-      <div class="prow" id="prPrinterRow"><label>Printer <select id="prPrinter" class="sel"></select></label><button class="tb out" id="prSystem" title="Open the Windows print dialog (printer properties, trays, finishing)">Properties…</button></div>
+      <div class="prow" id="prPrinterRow"><label>Printer <select id="prPrinter" class="sel"></select></label><button class="tb out" id="prSystem" title="Open this printer’s own settings (paper, roll, tray, quality, finishing)">Properties…</button></div>
+      <div class="prow pdev" id="prDevRow" hidden><span id="prDevTxt"></span><button class="lnk" id="prDevReset" title="Forget this printer’s settings and choose the paper here">Use PDF Studio’s paper settings</button></div>
       <div class="prow"><label>Copies <input type="number" id="prCopies" value="1" min="1" max="99" class="sel" style="width:80px"></label>
         <label class="check"><input type="checkbox" id="prGray"> Greyscale</label>
         <label class="check"><input type="checkbox" id="prMarks" checked> Markups</label></div>
@@ -1371,6 +1375,17 @@ function cloudPts(a) {
   }
   return pts;
 }
+function placeCallout(a) {   // put the text next to the leader's last point, on the side the leader comes from
+  const L = a.ldr, P = L[L.length - 1], Q = L[L.length - 2] || L[0], T = textBox(a);
+  const r = (a.rot || 0) * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), gap = a.size * 0.35, vmid = (T.top + T.bot) / 2;
+  const d = (P[0] - Q[0]) * c + (P[1] - Q[1]) * sn, u = d >= 0 ? -gap : T.w + gap;
+  a.x = P[0] - u * c + vmid * sn; a.y = P[1] - u * sn - vmid * c; return a;
+}
+function drawLeaderDraft(pg, w) { pg.draft = {...w, _editing: true}; drawAnn(pg); }
+function ldrSvg(a, path) {
+  const L = a.ldr, w = a.lw || 1, h = headPts({x1: L[1][0], y1: L[1][1], x2: L[0][0], y2: L[0][1], w});
+  return `<path d="${path(L)}" stroke="${a.c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${path(h, true)}" fill="${a.c}"/>`;
+}
 function headPts(a) {
   const ang = Math.atan2(a.y2 - a.y1, a.x2 - a.x1), L = Math.max(8, a.w * 5), s = 0.45;
   return [[a.x2, a.y2], [a.x2 - L * Math.cos(ang - s), a.y2 - L * Math.sin(ang - s)], [a.x2 - L * Math.cos(ang + s), a.y2 - L * Math.sin(ang + s)]];
@@ -1390,7 +1405,9 @@ function annSvg(a, pg) {
     case 'cloud': return a.open ? `<path d="${path(a.pts)}" ${st} stroke-dasharray="${a.w * 3} ${a.w * 2}"/>` : `<path d="${path(cloudPts(a), true)}" ${st}/>`;
     case 'arrow': return `<path d="${path([[a.x1, a.y1], [a.x2, a.y2]])}" ${st}/><path d="${path(headPts(a), true)}" fill="${a.c}"/>`;
     case 'text': {
+      if (a.ldr && a.ldr.length > 1 && a._editing) return ldrSvg(a, path);
       if (a._editing) return '';
+      if (a.ldr && a.ldr.length > 1) return ldrSvg(a, path) + annSvg({...a, ldr: null}, pg);
       const [x, y] = P(a.x, a.y), ang = (rotOf(pg) - (a.rot || 0) + 360) % 360, lh = a.size * 1.2;
       return `<text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family='${fontCss(a.fam || 'Helvetica')}' font-weight="${a.b ? 700 : 400}" font-style="${a.i ? 'italic' : 'normal'}" transform="rotate(${ang} ${x} ${y})" style="white-space:pre">${String(a.s).split('\n').map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${esc(l) || ' '}</tspan>`).join('')}</text>`;
     }
@@ -1479,7 +1496,7 @@ function hitAnn(pg, p) {
     else if (a.t === 'hl' && a.rects) { if (a.rects.some(r => p[0] > Math.min(r[0], r[2]) - tol && p[0] < Math.max(r[0], r[2]) + tol && p[1] > Math.min(r[1], r[3]) - tol && p[1] < Math.max(r[1], r[3]) + tol)) return k; }
     else if (a.t === 'area') { const xs = a.pts.map(q => q[0]), ys = a.pts.map(q => q[1]); if (p[0] > Math.min(...xs) - tol && p[0] < Math.max(...xs) + tol && p[1] > Math.min(...ys) - tol && p[1] < Math.max(...ys) + tol) return k; }
     else if (a.t === 'stamp') { const L = stampLayout(a), r = Math.max(L.bw, L.bh) / 2; if (Math.abs(p[0] - a.x) < r + tol && Math.abs(p[1] - a.y) < r + tol) return k; }
-    else if (a.t === 'text') { const T = textBox(a), [u, v] = T.local(p[0], p[1]); if (u > -tol && u < T.w + tol && v > T.bot - tol && v < T.top + tol) return k; }
+    else if (a.t === 'text') { const T = textBox(a), [u, v] = T.local(p[0], p[1]); if (u > -tol && u < T.w + tol && v > T.bot - tol && v < T.top + tol) return k; if (a.ldr) for (let i = 1; i < a.ldr.length; i++) if (segDist(p, a.ldr[i - 1], a.ldr[i]) < tol + (a.lw || 1)) return k; }
     else if (a.t === 'line') { if (segDist(p, [a.x1, a.y1], [a.x2, a.y2]) < tol + a.w) return k; }
     else if (a.t === 'ellipse') { if (Math.abs(Math.hypot((p[0] - a.cx) / a.rx, (p[1] - a.cy) / a.ry) - 1) * Math.min(a.rx, a.ry) < tol + a.w) return k; }
     else { const x1 = Math.min(a.x1, a.x2) - tol, x2 = Math.max(a.x1, a.x2) + tol, y1 = Math.min(a.y1, a.y2) - tol, y2 = Math.max(a.y1, a.y2) + tol; if (p[0] > x1 && p[0] < x2 && p[1] > y1 && p[1] < y2) return k; }
@@ -1523,6 +1540,13 @@ pagesEl.addEventListener('pointerdown', e => {
     }
     drawAnn(pg); return;
   }
+  if (V.tool === 'callout') {   // click the arrow point, click each bend, double-click (or Enter) where the text goes
+    const prev = coLast, now = performance.now(); coLast = {t: now, x: e.clientX, y: e.clientY};
+    if (coD && coD.pg === pg && prev && now - prev.t < 450 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) < 8) { finishCallout(); return; }
+    if (!coD || coD.pg !== pg) { cancelDraft(); coD = {pg, pts: [p.slice()]}; }
+    else coD.pts.push(ldrPt(p, e));
+    coDraw(coD.pts[coD.pts.length - 1]); return;
+  }
   if (V.tool === 'arrow' || (V.tool === 'cloud' && V.cloudMode !== 'poly') || (V.tool === 'pen' && V.penShape !== 'free')) {   // click start, click end (drag also works)
     if (lineD && lineD.pg === pg) { finishLine(shapePt(lineD.a, p, e)); return; }
     cancelDraft();
@@ -1534,7 +1558,16 @@ pagesEl.addEventListener('pointerdown', e => {
   pg.draft = V.tool === 'pen' ? {t: 'pen', pts: [p], c: V.color, w} : {t: V.tool, x1: p[0], y1: p[1], x2: p[0], y2: p[1], c: V.tool === 'hl' ? '#ffd400' : V.color, w, size: lsz};
   drag = {pg, id: e.pointerId}; svg.setPointerCapture(e.pointerId); penRest = null; clearTimeout(penT); drawAnn(pg);
 });
-let areaPg = null, lastDown = null, lineD = null;
+let areaPg = null, lastDown = null, lineD = null, coD = null, coLast = null;
+const ldrPt = (p, e) => { const L = coD.pts[coD.pts.length - 1]; if (!e.shiftKey) return p.slice(); return Math.abs(p[0] - L[0]) >= Math.abs(p[1] - L[1]) ? [p[0], L[1]] : [L[0], p[1]]; };   // Shift: horizontal or vertical
+function coDraw(q) { const {pg} = coD; pg.draft = {t: 'text', s: '', _editing: true, x: 0, y: 0, size: V.txt.size, c: V.color, lw: V.width, ldr: [...coD.pts, q]}; drawAnn(pg); }
+function finishCallout() {
+  const {pg, pts} = coD; coD = null; pg.draft = null; drawAnn(pg);
+  const P = pts.filter((q, i) => !i || Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) > 0.5);
+  if (P.length < 2) { toast('Click where the arrow points, then each bend, then double-click where the text goes.'); return; }
+  const w = {t: 'text', x: 0, y: 0, s: '', c: V.color, size: V.txt.size, rot: rotOf(pg), fam: V.txt.fam, b: V.txt.b, i: V.txt.i, ldr: P, lw: V.width};
+  placeCallout(w); openTextEditor(pg, w, true);
+}
 function shapePt(a, p, e) {   // Shift: 0/45/90° for lines and arrows, square / circle for boxes
   if (!e.shiftKey) return p;
   if (a.t === 'line' || a.t === 'arrow') return snapPoint(lineD.pg, p, [a.x1, a.y1], {shiftKey: true, altKey: true});
@@ -1563,7 +1596,7 @@ function finishLine(q) {
   assignAutoScale(pg, a, (a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2); snap(); pg.annots.push(a); drawAnn(pg);
 }
 pagesEl.addEventListener('dblclick', e => { if (areaPg) { e.preventDefault(); finishArea(); } });
-function cancelDraft() { if (areaPg) { areaPg.draft = null; drawAnn(areaPg); areaPg = null; } if (lineD) { lineD.pg.draft = null; drawAnn(lineD.pg); lineD = null; } setSnapMark(null); }
+function cancelDraft() { if (coD) { coD.pg.draft = null; drawAnn(coD.pg); coD = null; } if (areaPg) { areaPg.draft = null; drawAnn(areaPg); areaPg = null; } if (lineD) { lineD.pg.draft = null; drawAnn(lineD.pg); lineD = null; } setSnapMark(null); }
 let ehK = null;
 pagesEl.addEventListener('pointermove', e => {
   if (V.tool === 'hand') {
@@ -1581,6 +1614,7 @@ pagesEl.addEventListener('pointermove', e => {
     if (pgEl) { const k = hitAnn(pgEl._pg, toPdf(pgEl._pg, e)); if (k >= 0) { ehK = pgEl._pg.svg.querySelector(`g[data-k="${k}"]`); ehK?.classList.add('eh'); } }
     return;
   }
+  if (coD) { coDraw(ldrPt(toPdf(coD.pg, e), e)); return; }
   if (lineD) {
     const a = lineD.a, q = lineD.shape ? shapePt(a, toPdf(lineD.pg, e), e) : snapPoint(lineD.pg, toPdf(lineD.pg, e), [a.x1, a.y1], e); a.x2 = q[0]; a.y2 = q[1]; fixShape(a);
     if ((e.buttons & 1) && Math.hypot(e.clientX - lineD.down[0], e.clientY - lineD.down[1]) > 6) lineD.dragged = true;
@@ -1739,7 +1773,7 @@ function setTool(t) {
   $('ctxScale').hidden = !['dim', 'area', 'cal'].includes(t);
   $('ctxCloud').hidden = t !== 'cloud';
   $('ctxPen').hidden = t !== 'pen';
-  $('ctxText').hidden = !(t === 'text' || ['text', 'edit'].includes(selected()?.t));
+  $('ctxText').hidden = !(t === 'text' || t === 'callout' || ['text', 'edit'].includes(selected()?.t));
   if (SNAPTOOLS.has(t)) for (const pg of visible) scaleInfo(pg).then(() => {}, () => {});
   if (!$('ctxScale').hidden) syncScale();
 }
@@ -1792,31 +1826,44 @@ async function pdfFont(out, fam, b, i) {
 /* --- text boxes: create and edit --- */
 function openTextEditor(pg, a, isNew) {
   closeTextEditor();
+  const w = {...a};   // working copy: toolbar changes apply to it while typing; Esc throws them away
   const vp = vp1(pg), r = pg.el.getBoundingClientRect(), k = r.width / vp.width;
-  const [bx, by] = vp.convertToViewportPoint(a.x, a.y);
   const ta = document.createElement('textarea'); ta.className = 'tin txt'; ta.value = a.s || ''; ta.spellcheck = true;
-  const fz = a.size * k, css2 = fontCss(a.fam);
-  Object.assign(ta.style, {left: bx * k - 3 + 'px', top: by * k - a.size * 0.92 * k - 2 + 'px', fontSize: fz + 'px', lineHeight: '1.2', fontFamily: css2, fontWeight: a.b ? '700' : '400', fontStyle: a.i ? 'italic' : 'normal', color: a.c});
-  const fit = () => { mctx.font = `${a.i ? 'italic ' : ''}${a.b ? 'bold ' : ''}${fz}px ${css2}`; const lines = ta.value.split('\n'); ta.style.width = Math.max(120, ...lines.map(l => mctx.measureText(l).width + fz)) + 'px'; ta.style.height = lines.length * fz * 1.2 + 6 + 'px'; };
-  ta.addEventListener('input', fit); fit();
+  let fz = 10, css2 = '';
+  const fit = () => { mctx.font = `${w.i ? 'italic ' : ''}${w.b ? 'bold ' : ''}${fz}px ${css2}`; const lines = ta.value.split('\n'); ta.style.width = Math.max(120, ...lines.map(l => mctx.measureText(l).width + fz)) + 'px'; ta.style.height = lines.length * fz * 1.2 + 6 + 'px'; };
+  const restyle = () => {
+    const [bx, by] = vp.convertToViewportPoint(w.x, w.y);
+    fz = w.size * k; css2 = fontCss(w.fam);
+    Object.assign(ta.style, {left: bx * k - 3 + 'px', top: by * k - w.size * 0.92 * k - 2 + 'px', fontSize: fz + 'px', lineHeight: '1.2', fontFamily: css2, fontWeight: w.b ? '700' : '400', fontStyle: w.i ? 'italic' : 'normal', color: w.c});
+    fit(); if (w.ldr) { const s0 = w.s; w.s = ta.value || ' '; placeCallout(w); w.s = s0; Object.assign(ta.style, (() => { const [x2, y2] = vp.convertToViewportPoint(w.x, w.y); return {left: x2 * k - 3 + 'px', top: y2 * k - w.size * 0.92 * k - 2 + 'px'}; })()); drawLeaderDraft(pg, w); }
+  };
+  ta.addEventListener('input', () => { fit(); if (w.ldr) restyle(); }); restyle();
   pg.el.appendChild(ta); setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
+  $('ctxText').hidden = false; syncTextUi(w);
   let done = false;
   const commit = ok => {
-    if (done) return; done = true; textEd = null;
+    if (done) return; done = true; textEd = null; pg.draft = null;
     let s = ta.value.replace(/\r/g, '').replace(/\s+$/, ''); ta.remove();
     if (!ok) { drawAnn(pg); return; }
     const k2 = pg.annots.indexOf(a);
     if (!s) { if (!isNew && k2 >= 0) { snap(); pg.annots.splice(k2, 1); } drawAnn(pg); return; }
-    if (s === a.s && !isNew) { drawAnn(pg); return; }
-    snap();
-    if (isNew) pg.annots.push({...a, s}); else if (k2 >= 0) pg.annots[k2] = {...a, s};
+    const same = !isNew && s === a.s && ['fam', 'size', 'b', 'i', 'c'].every(f => w[f] === a[f]);
+    if (same) { drawAnn(pg); return; }
+    snap(); const nA = {...w, s}; if (nA.ldr) placeCallout(nA);
+    if (isNew) pg.annots.push(nA); else if (k2 >= 0) pg.annots[k2] = nA;
     drawAnn(pg);
   };
   ta.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Escape') commit(false); if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); commit(true); } });
-  ta.addEventListener('blur', () => commit(true));
-  textEd = {pg, a, commit};
+  ta.addEventListener('blur', ev => { if (ev.relatedTarget?.closest?.('#ctxText, #eColors, #colPop')) return; setTimeout(() => { if (document.activeElement !== ta && !document.activeElement?.closest?.('#ctxText, #eColors, #colPop')) commit(true); }, 0); });
+  textEd = {pg, a: w, commit, restyle, ta, live: true};
   if (!isNew) { a._editing = true; drawAnn(pg); delete a._editing; }
 }
+// toolbar change while a text box is open: restyle it and carry on typing
+function liveTxt(fn) { if (!textEd?.live) return false; fn(textEd.a); textEd.restyle(); const t = textEd.ta; setTimeout(() => t.isConnected && t.focus(), 0); return true; }
+document.addEventListener('pointerdown', e => {   // clicking anywhere else finishes the open text box
+  if (!textEd?.live || e.target === textEd.ta || e.target.closest?.('#ctxText, #eColors, #colPop')) return;
+  if (document.activeElement !== textEd.ta) textEd.commit(true);
+}, true);
 let textEd = null;
 function closeTextEditor() { textEd?.commit(true); }
 function newTextAt(pg, e) {
@@ -1836,7 +1883,7 @@ function selectAnn(pg, k) {
   if (a?.t === 'text') syncTextUi(a); else if (a?.t === 'edit') syncTextUi({...a, fam: editFam(a)}); else syncTextUi();
 }
 function annBox(a, pg) {   // corner points of a markup in PDF space (for the selection frame)
-  if (a.t === 'text') return textBox(a).corners;
+  if (a.t === 'text') return a.ldr ? [...textBox(a).corners, ...a.ldr] : textBox(a).corners;
   if (a.t === 'stamp') { const L = stampLayout(a), r = a.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [a.x + u * L.bw / 2 * c - v * L.bh / 2 * s, a.y + u * L.bw / 2 * s + v * L.bh / 2 * c]); }
   if (a.t === 'edit') return editGeom(a);
   if (a.t === 'ellipse') return [[a.cx - a.rx, a.cy - a.ry], [a.cx + a.rx, a.cy + a.ry]];
@@ -1852,9 +1899,10 @@ function selSvg(pg) {
   const x = Math.min(...xs) - m, y = Math.min(...ys) - m, w = Math.max(...xs) - x + m, h = Math.max(...ys) - y + m;
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#1f9ad6" stroke-width="${1.2 / (V.f * css)}" stroke-dasharray="${4 / (V.f * css)} ${3 / (V.f * css)}"/>`;
 }
-function moveAnn(a, dx, dy) {
+function moveAnn(a, dx, dy, whole) {
   if (a.t === 'edit') return a;
   const b = JSON.parse(JSON.stringify(a));
+  if (b.ldr) { if (whole) b.ldr = b.ldr.map(q => [q[0] + dx, q[1] + dy]); else { const q = b.ldr[b.ldr.length - 1]; q[0] += dx; q[1] += dy; } placeCallout(b); return b; }
   for (const [kx, ky] of [['x', 'y'], ['x1', 'y1'], ['x2', 'y2'], ['cx', 'cy']]) if (b[kx] != null) { b[kx] += dx; b[ky] += dy; }
   if (b.pts) b.pts = b.pts.map(q => [q[0] + dx, q[1] + dy]);
   if (b.rects) b.rects = b.rects.map(r => [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]);
@@ -1924,6 +1972,7 @@ const TOOLDEF = [
   ['hl', 'H', 'Highlight', 'Drag across text to highlight it line by line, or drag over an empty area for a highlighted box.'],
   ['cloud', 'C', 'Revision cloud', 'Rectangle: click one corner, then the opposite corner (or drag). Polygon: click the corners, then double-click or press Enter.'],
   ['arrow', 'A', 'Arrow', 'Click the tail, then click the point (or drag). Shift locks 0/45/90°.'],
+  ['callout', 'L', 'Callout', 'Text with a leader: click where the arrow points, click each bend, then double-click (or press Enter) where the text goes and type. Shift keeps each leg horizontal or vertical. Drag the text later to move it — the arrow point stays put.'],
   ['text', 'T', 'Text', 'Click to type. Enter starts a new line, Ctrl+Enter or clicking away finishes. Choose font, size, bold and italic in the bar. Click existing text to edit it.'],
   ['stamp', 'S', 'Stamp', 'Pick a stamp in the bar and click to place it; today’s date is added.'],
   ['dim', 'M', 'Measure', 'Click the start, then click the end. Snaps to corners and lines; Shift locks 0/45/90°, Alt turns snapping off, Esc cancels.'],
@@ -2099,6 +2148,7 @@ function setColor(c, fromPop) {
   const m = $('colMore'); m.setAttribute('aria-pressed', !hit);
   if (hit) m.removeAttribute('data-cur'); else { m.dataset.cur = c; m.style.setProperty('--cur', c); }
   if (fromPop && !PALETTE.some(p => p[0] === c)) { recentCols = [c, ...recentCols.filter(x => x !== c)].slice(0, 6); lsSet('pdfstudio.cols', recentCols); }
+  if (liveTxt(x => x.c = c)) return;
   applyStyle(x => x.t === 'hl' ? null : (x.c = c, x));
 }
 $('eColors').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'colMore') { openColPop(b); return; } setColor(b.dataset.c); };
@@ -2115,11 +2165,11 @@ function openColPop(btn) {
 }
 const saveTxt = () => lsSet('pdfstudio.text2', V.txt);
 const isTxt = a => a && (a.t === 'text' || a.t === 'edit'), editSel = () => selected()?.t === 'edit';
-$('eFont').onchange = e => { e.target.blur(); const v = e.target.value; if (!editSel()) { V.txt.fam = v; saveTxt(); } applyStyle(a => isTxt(a) ? (a.fam = v, a) : null); };
+$('eFont').onchange = e => { e.target.blur(); const v = e.target.value; if (!editSel()) { V.txt.fam = v; saveTxt(); } if (liveTxt(a => a.fam = v)) return; applyStyle(a => isTxt(a) ? (a.fam = v, a) : null); };
 $('eSize').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('eSize').onchange = e => { const v = Math.max(3, Math.min(300, +e.target.value || 10)); if (!editSel()) { V.txt.size = v; saveTxt(); } applyStyle(a => isTxt(a) ? (a.size = v, a) : null); };
-$('eBold').onclick = () => { const a = selected(); const v = !(isTxt(a) ? a.b : V.txt.b); if (!editSel()) { V.txt.b = v; saveTxt(); } $('eBold').setAttribute('aria-pressed', v); applyStyle(x => isTxt(x) ? (x.b = v, x) : null); };
-$('eItal').onclick = () => { const a = selected(); const v = !(isTxt(a) ? a.i : V.txt.i); if (!editSel()) { V.txt.i = v; saveTxt(); } $('eItal').setAttribute('aria-pressed', v); applyStyle(x => isTxt(x) ? (x.i = v, x) : null); };
+$('eSize').onchange = e => { const v = Math.max(3, Math.min(300, +e.target.value || 10)); if (!editSel()) { V.txt.size = v; saveTxt(); } if (liveTxt(a => a.size = v)) return; applyStyle(a => isTxt(a) ? (a.size = v, a) : null); };
+$('eBold').onclick = () => { const a = textEd?.live ? textEd.a : selected(); const v = !(isTxt(a) ? a.b : V.txt.b); if (!editSel()) { V.txt.b = v; saveTxt(); } $('eBold').setAttribute('aria-pressed', v); if (liveTxt(x => x.b = v)) return; applyStyle(x => isTxt(x) ? (x.b = v, x) : null); };
+$('eItal').onclick = () => { const a = textEd?.live ? textEd.a : selected(); const v = !(isTxt(a) ? a.i : V.txt.i); if (!editSel()) { V.txt.i = v; saveTxt(); } $('eItal').setAttribute('aria-pressed', v); if (liveTxt(x => x.i = v)) return; applyStyle(x => isTxt(x) ? (x.i = v, x) : null); };
 $('eWidth').onchange = e => { V.width = +e.target.value; applyStyle(a => a.w != null && a.t !== 'hl' && a.t !== 'text' && a.t !== 'edit' ? (a.w = V.width, a) : null); };
 $('eUndo').onclick = vUndo;
 
@@ -2252,7 +2302,7 @@ async function buildBytes(list = V.pages) {
         if (a.t === 'rect') cp.drawRectangle({...o, borderColor: col, borderWidth: a.w});
         else cp.drawRectangle({...o, color: col, opacity: 0.35, blendMode: BlendMode.Multiply, borderWidth: 0});
       }
-      else if (a.t === 'text') { const F = await pdfFont(out, a.fam || 'Helvetica', a.b, a.i); const s2 = F.std ? String(a.s).replace(/[^\n\x20-\x7E\u00A0-\u00FF€]/g, '') : String(a.s); cp.drawText(s2, {x: a.x, y: a.y, size: a.size, font: F.font, color: col, rotate: degrees(a.rot || 0), lineHeight: a.size * 1.2}); }
+      else if (a.t === 'text') { if (a.ldr && a.ldr.length > 1) { const L = a.ldr, lw = a.lw || 1; for (let i = 1; i < L.length; i++) cp.drawLine({start: {x: L[i - 1][0], y: L[i - 1][1]}, end: {x: L[i][0], y: L[i][1]}, thickness: lw, color: col, lineCap: LineCapStyle.Round}); cp.drawSvgPath(sp(headPts({x1: L[1][0], y1: L[1][1], x2: L[0][0], y2: L[0][1], w: lw})) + ' Z', {x: 0, y: 0, color: col}); } const F = await pdfFont(out, a.fam || 'Helvetica', a.b, a.i); const s2 = F.std ? String(a.s).replace(/[^\n\x20-\x7E\u00A0-\u00FF€]/g, '') : String(a.s); cp.drawText(s2, {x: a.x, y: a.y, size: a.size, font: F.font, color: col, rotate: degrees(a.rot || 0), lineHeight: a.size * 1.2}); }
       else if (a.t === 'line') cp.drawLine({start: {x: a.x1, y: a.y1}, end: {x: a.x2, y: a.y2}, thickness: a.w, color: col, lineCap: LineCapStyle.Round});
       else if (a.t === 'ellipse') cp.drawEllipse({x: a.cx, y: a.cy, xScale: a.rx, yScale: a.ry, borderColor: col, borderWidth: a.w});
       else if (a.t === 'edit') {
@@ -2346,7 +2396,7 @@ async function openPrint() {
   segSet('prFit', PR.fit || 'fit'); segSet('prOrient', PR.orient || 'auto'); segSet('prDuplex', PR.duplex || 'simplex');
   $('prScale').value = PR.scale || 100; $('prScaleRow').hidden = segVal('prFit') !== 'custom'; $('prGray').checked = !!PR.gray;
   $('prAll').checked = true; $('prCopies').value = 1; $('prMsg').textContent = ''; prIdx = 0; prCache.clear();
-  $('prDlg').hidden = false; drawPreview();
+  syncDev(); $('prDlg').hidden = false; drawPreview();
 }
 function prList() {
   const n = V.pages.length;
@@ -2354,8 +2404,34 @@ function prList() {
   if ($('prCur').checked) return [V.cur - 1];
   return parseRange($('prRange').value, n);
 }
+let PRDEV = lsGet('pdfstudio.printdev', {}) || {};   // printer name -> {devmode, info} chosen in the printer's own Properties window
+const prDev = () => desktop?.native?.printNative ? PRDEV[$('prPrinter').value] || null : null;
+function syncDev() {
+  const d = prDev(), sel = $('prPaper');
+  let opt = sel.querySelector('option[value="printer"]');
+  if (d && !opt) { opt = document.createElement('option'); opt.value = 'printer'; opt.textContent = 'From printer settings'; sel.prepend(opt); }
+  if (d) { sel.value = 'printer'; sel.disabled = true; }
+  else { if (opt) opt.remove(); sel.disabled = false; if (sel.value === 'printer' || !sel.value) sel.value = PR.paper && PR.paper !== 'printer' ? PR.paper : 'A4'; }
+  $('prDevRow').hidden = !d; $('prDuplexSet').hidden = !!d || !desktop?.native?.printers;
+  if (d) { const I = d.info || {}; $('prDevTxt').innerHTML = `Using the printer’s own settings: <b>${esc(I.paper || 'Paper')}</b> · ${Math.round(I.w)} × ${Math.round(I.h)} mm${I.landscape ? ' · landscape' : ''}${I.source ? ' · ' + esc(I.source) : ''}. Change them in Properties…`; }
+}
+async function openProps() {
+  const n = desktop?.native;
+  if (!n?.printerProps) { prGo(true)(); return; }   // older shell: Windows print dialog
+  const printer = $('prPrinter').value; if (!printer) return;
+  $('prMsg').textContent = 'Opening the printer’s settings… (the window can take a few seconds to appear)'; $('prSystem').disabled = true;
+  try {
+    const r = await n.printerProps(printer, PRDEV[printer]?.devmode || '');
+    if (r?.error) { $('prMsg').textContent = 'Couldn’t open the printer’s settings: ' + r.error; return; }
+    $('prMsg').textContent = '';
+    if (r?.devmode) { PRDEV[printer] = {devmode: r.devmode, info: r.info}; lsSet('pdfstudio.printdev', PRDEV); prCache.clear(); syncDev(); drawPreview(); }
+  } finally { $('prSystem').disabled = false; }
+}
+$('prDevReset').onclick = () => { delete PRDEV[$('prPrinter').value]; lsSet('pdfstudio.printdev', PRDEV); syncDev(); drawPreview(); };
+$('prPrinter').addEventListener('change', () => { syncDev(); drawPreview(); });
 function prPaper(wmm, hmm) {   // returns portrait paper size in mm
   const v = $('prPaper').value;
+  if (v === 'printer') { const I = prDev()?.info; if (I?.w > 0 && I?.h > 0) return [I.w, I.h]; return PAPER.A4; }
   if (v === 'match') return [Math.min(wmm, hmm), Math.max(wmm, hmm)];
   return PAPER[v];
 }
@@ -2392,12 +2468,14 @@ async function drawPreview() {
   const tok = ++prTok, pg = V.pages[idx[prIdx]], P = await previewCanvas(pg); if (tok !== prTok) return;
   const L = placement(P.wPt, P.hPt);
   $('prScaleTxt').textContent = `Scale: ${Math.round(L.s * 100)}%`;
-  $('prPaperTxt').textContent = `${$('prPaper').value === 'match' ? 'Paper' : $('prPaper').value}: ${Math.round(L.W)} × ${Math.round(L.H)} mm`;
-  const CW = cv.width, CH = cv.height, k = Math.min((CW - 40) / L.W, (CH - 40) / L.H), pw = L.W * k, ph = L.H * k, px = (CW - pw) / 2, py = (CH - ph) / 2;
+  const pv = $('prPaper').value, turn = pv === 'printer' && !!prDev()?.info?.landscape;   // driver gives landscape paper: show it that way
+  $('prPaperTxt').textContent = pv === 'printer' ? `${prDev()?.info?.paper || 'Paper'}${turn ? ', landscape' : ''}` : `${pv === 'match' ? 'Paper' : pv}: ${Math.round(L.W)} × ${Math.round(L.H)} mm`;
+  const BW = turn ? L.H : L.W, BH = turn ? L.W : L.H;
+  const CW = cv.width, CH = cv.height, k = Math.min((CW - 40) / BW, (CH - 40) / BH), pw = BW * k, ph = BH * k, px = (CW - pw) / 2, py = (CH - ph) / 2;
   g.clearRect(0, 0, CW, CH);
   g.save(); g.shadowColor = '#0004'; g.shadowBlur = 14; g.shadowOffsetY = 3; g.fillStyle = '#fff'; g.fillRect(px, py, pw, ph); g.restore();
   g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip();
-  g.translate(px + pw / 2, py + ph / 2); if (L.rotate) g.rotate(Math.PI / 2);
+  g.translate(px + pw / 2, py + ph / 2); if (turn) g.rotate(-Math.PI / 2); if (L.rotate) g.rotate(Math.PI / 2);
   if ($('prGray').checked) g.filter = 'grayscale(1)';
   g.drawImage(P.c, -L.w * k / 2, -L.h * k / 2, L.w * k, L.h * k);
   g.restore();
@@ -2410,13 +2488,48 @@ $('prDlg').addEventListener('keydown', e => { if (e.key === 'Escape') $('prCance
 const prGo = system => async () => {
   const idx = prList(); if (!idx) { $('prMsg').textContent = 'Check the page numbers.'; return; }
   const o = {printer: $('prPrinter').value, paper: $('prPaper').value, margin: +$('prMargin').value, fit: segVal('prFit'), orient: segVal('prOrient'), duplex: segVal('prDuplex'), scale: +$('prScale').value || 100, gray: $('prGray').checked, dpi: +$('prDpi').value};
+  const dev = prDev(); if (dev) o.paper = PR.paper || 'A4';
   lsSet('pdfstudio.print', o); Object.assign(PR, o);
   $('prDlg').hidden = true;
+  if (dev && !system) { doPrintNative(idx.map(i => V.pages[i]), o, {copies: Math.max(1, Math.min(99, +$('prCopies').value || 1)), marks: $('prMarks').checked}, dev); return; }
   doPrint(idx.map(i => V.pages[i]), o, {copies: Math.max(1, Math.min(99, +$('prCopies').value || 1)), marks: $('prMarks').checked, system});
 };
 $('prGo').onclick = prGo(false);
-$('prSystem').onclick = prGo(true);
+$('prSystem').onclick = openProps;
 
+async function printImages(list, o, run, each) {   // renders the pages (with or without markups) and hands each image to `each`
+  const saveWm = V.wm; if (!run.marks) V.wm = null;
+  const stash = run.marks ? null : list.map(pg => [pg, pg.annots]);
+  if (stash) list.forEach(pg => { pg.annots = []; });
+  let bytes;
+  try { bytes = await buildBytes(list.slice()); } finally { V.wm = saveWm; stash?.forEach(([pg, a]) => { pg.annots = a; }); }
+  const doc = await pdfjsLib.getDocument({data: bytes}).promise;
+  try {
+    for (let i = 1; i <= doc.numPages; i++) {
+      const p = await doc.getPage(i), b = p.getViewport({scale: 1}), L = placement(b.width, b.height);
+      const px = Math.max(L.w, L.h) / 25.4 * o.dpi, s = Math.min(o.dpi / 72 * L.s, 9000 / Math.max(b.width, b.height), px / Math.max(b.width, b.height) * 1.02);
+      const vp = p.getViewport({scale: Math.max(0.5, s)}), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      await p.render({canvasContext: x, viewport: vp}).promise;
+      if (o.gray) { const d = x.getImageData(0, 0, c.width, c.height), a = d.data; for (let j = 0; j < a.length; j += 4) { const v = a[j] * 0.299 + a[j + 1] * 0.587 + a[j + 2] * 0.114; a[j] = a[j + 1] = a[j + 2] = v; } x.putImageData(d, 0, 0); }
+      const blob = await new Promise(r => c.toBlob(r, 'image/png')); c.width = c.height = 0;
+      $('tMsg').textContent = `Preparing page ${i} of ${doc.numPages}…`;
+      await each(blob, L, i, doc.numPages);
+    }
+    return doc.numPages;
+  } finally { doc.destroy(); }
+}
+async function doPrintNative(list, o, run, dev) {   // print with the settings chosen in the printer's own Properties window
+  try {
+    toast('Preparing pages for printing…');
+    const pages = []; let sheet = null;
+    const n = await printImages(list, o, run, async (blob, L) => { if (!sheet) sheet = [L.W, L.H]; pages.push({png: await blob.arrayBuffer(), cx: L.W / 2, cy: L.H / 2, w: L.w, h: L.h, rot: L.rotate}); });
+    $('tMsg').textContent = 'Sending to printer…';
+    const r = await desktop.native.printNative({printer: o.printer, devmode: dev.devmode, copies: run.copies, sheet, pages, name: V.name || 'PDF Studio'});
+    if (r?.ok) toast(`Sent ${n} page${n > 1 ? 's' : ''} to ${o.printer}.`);
+    else toast('Printing failed: ' + (r?.error || 'unknown error') + ' — you can use “Use PDF Studio’s paper settings” in the print window and try again.');
+  } catch (e) { toast('Could not print: ' + (e.message || e)); }
+}
 async function doPrint(list, o, run) {
   if (!desktop?.window?.print) { toast('Printing works in the installed app.'); return; }
   const area = $('printArea'), urls = [];
@@ -2708,7 +2821,7 @@ document.addEventListener('keydown', e => {
   if (typing) return;
   if (tab === 'view' && selected() && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); const {pg, k} = V.selA; snap(); pg.annots.splice(k, 1); V.selA = null; drawAnn(pg); return; }
   if (tab === 'view' && mod && key === 'c' && selected() && !getSelection().toString()) { V.clip = JSON.parse(JSON.stringify(selected())); toast('Markup copied. Ctrl+V pastes it.'); return; }
-  if (tab === 'view' && mod && key === 'v' && V.clip && V.pages.length) { e.preventDefault(); const pg = V.pages[V.cur - 1], b = moveAnn(V.clip, 12, -12); V.clip = b; snap(); pg.annots.push(b); setTool('hand'); selectAnn(pg, pg.annots.length - 1); return; }
+  if (tab === 'view' && mod && key === 'v' && V.clip && V.pages.length) { e.preventDefault(); const pg = V.pages[V.cur - 1], b = moveAnn(V.clip, 12, -12, true); V.clip = b; snap(); pg.annots.push(b); setTool('hand'); selectAnn(pg, pg.annots.length - 1); return; }
   if (mod && key === 'z') { e.preventDefault(); tab === 'combine' ? cUndo() : vUndo(); return; }
   if (tab !== 'view' || !V.pages.length) return;
   if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); setZoom(V.f * 1.25); }
@@ -2716,6 +2829,7 @@ document.addEventListener('keydown', e => {
   else if (mod && e.key === '0') { e.preventDefault(); $('vFitP').click(); }
   else if (e.key === 'Escape') { if (areaPg || lineD) cancelDraft(); else if (V.selA) selectAnn(null); else setTool('hand'); }
   else if (e.key === 'Enter' && areaPg) finishArea();
+  else if (e.key === 'Enter' && coD) finishCallout();
   else if (mod && key === 'r') { e.preventDefault(); rotate(e.shiftKey ? -90 : 90); }
   else if (!mod && !e.altKey && TOOLKEY[key] && !e.repeat) { e.preventDefault(); setTool(TOOLKEY[key]); }
   else if (e.key === 'PageDown' || (e.key === 'ArrowRight' && !mod)) { e.preventDefault(); $('vNext').click(); }
