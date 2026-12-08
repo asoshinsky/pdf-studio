@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "PDF Studio",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton",
@@ -70,7 +70,7 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.1.4\n\n\u2022 Printer Properties: the Properties\u2026 button in the print window now opens the printer's own settings window (the same one Acrobat shows) \u2014 paper and roll setup on the plotter, trays, quality, finishing on the Konica. PDF Studio prints with exactly those settings and remembers them for each printer. \"Use PDF Studio's paper settings\" goes back to choosing the paper in PDF Studio.\n\u2022 Callout tool (L): text with a leader that can bend. Click where the arrow points, click each bend, then double-click (or press Enter) where the text goes and type. Hold Shift to keep each leg horizontal or vertical. Dragging the text later keeps the arrow point in place.\n\u2022 Text: while typing in a text box you can now change the font, size, bold, italic and colour without the box closing. (Changes apply to the whole box.)"
+      "releaseNotes": "What's new in 1.2.0\n\nMeasuring\n\u2022 The Measure button (M) now has Length, Perimeter, Area, Count, Angle and Radius in its bar. Shortcuts: M length, O perimeter, Q area, N count, G angle, R radius. All snap to corners and lines.\n\u2022 Count: click each item to number it; Enter starts a new count. Perimeter: click the corners, double-click to finish or click the first point to close the loop. Angle: point, corner, point. Radius: centre, then a point on the circle.\n\nMarkups list\n\u2022 New Markups tab in the side panel: every markup with its page, type, value or text, filter by type, status or text, totals for lengths, areas and counts, and Export to Excel (CSV).\n\u2022 Comments and status (Open / Done / Rejected) on any markup \u2014 click it in the list, or right-click it on the page.\n\nMy tools\n\u2022 The star button saves a markup's colour, line weight, font and settings as a reusable tool.\n\nSaving\n\u2022 Markups are now saved as real PDF markups: reopen the file in PDF Studio and they are still editable, and Acrobat and Bluebeam show them as markups with their comments. Prefer them merged into the drawing? Settings \u2192 Saving markups \u2192 Flatten, or menu \u2192 Save flattened copy\u2026 (that also flattens other apps' markups and form fields).\n\u2022 Filled-in form fields are now shown.\n\nAlso\n\u2022 Export pages as PNG or JPG (menu, Pages menu or right-click a page).\n\u2022 Printing: new Very high (600 dpi) quality.\n\u2022 Arrows and callout leaders end neatly at the arrowhead; line weight now changes a callout's leader."
     },
     "extraResources": [
       {

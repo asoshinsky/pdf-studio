@@ -70,7 +70,7 @@ ipcMain.handle('fs', async (_e, op, a, b) => {
 });
 ipcMain.handle('dialog', async (_e, kind, o = {}) => {
   if (kind === 'save') {
-    const r = await dialog.showSaveDialog(win, {title: 'Save as', defaultPath: o.defaultPath, filters: [{name: o.zip ? 'Zip file' : 'PDF', extensions: [o.zip ? 'zip' : 'pdf']}]});
+    const r = await dialog.showSaveDialog(win, {title: 'Save as', defaultPath: o.defaultPath, filters: o.filters || [{name: o.zip ? 'Zip file' : 'PDF', extensions: [o.zip ? 'zip' : 'pdf']}]});
     return r.canceled ? null : norm(r.filePath);
   }
   if (kind === 'open') {
