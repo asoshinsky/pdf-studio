@@ -25,7 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans
 button,select,input{font:inherit;font-size:15px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #app{display:grid;grid-template-rows:auto 1fr;height:100%}
 .top{background:var(--chrome);color:var(--chromeink);display:flex;align-items:center;gap:16px;padding:8px 14px;app-region:drag}
 .top button,.top a{app-region:no-drag}
@@ -135,6 +135,8 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 .segs{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content;max-width:100%}
 .segs button{border:0;background:none;min-height:34px;padding:0 12px;font-size:14px}
 .segs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.segs.ico button{display:flex;align-items:center;gap:6px;padding:0 10px}
+#eCal{display:inline-flex;align-items:center;gap:6px}
 .pprev{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;background:var(--card);border-radius:12px;padding:12px;min-height:420px}
 .pinfo{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 #prCanvas{width:100%;height:100%;min-height:0;object-fit:contain}
@@ -373,15 +375,14 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
     <div class="bar edit">
       <span class="grp" id="eTools" role="group" aria-label="Markup tools">
         <button class="tb" data-t="hand" aria-pressed="true" title="Select text (Esc)"><svg class="i" viewBox="0 0 24 24"><path d="M6 3l12 9-5.5 1L16 20l-2.5 1-3.4-7L6 17z"/></svg><span class="lb">Select</span></button>
-        <button class="tb" data-t="pen" aria-pressed="false" title="Pen"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg><span class="lb">Pen</span></button>
-        <button class="tb" data-t="hl" aria-pressed="false" title="Highlight an area"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="1" fill="#ffd40066"/></svg><span class="lb">Highlight</span></button>
-        <button class="tb" data-t="rect" aria-pressed="false" title="Rectangle"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12"/></svg><span class="lb">Box</span></button>
-        <button class="tb" data-t="cloud" aria-pressed="false" title="Revision cloud"><svg class="i" viewBox="0 0 24 24"><path d="M5 9a2 2 0 0 1 4-1 2 2 0 0 1 4 0 2 2 0 0 1 4 0 2 2 0 0 1 2 4 2 2 0 0 1-2 4 2 2 0 0 1-4 0 2 2 0 0 1-4 0 2 2 0 0 1-4-1 2 2 0 0 1 0-6z"/></svg><span class="lb">Cloud</span></button>
+        <button class="tb" data-t="pen" aria-pressed="false" title="Pen"><svg class="i" viewBox="0 0 24 24"><path d="M15 4l5 5-9.5 9.5L5 20l1.5-5.5z"/><path d="M13 6l5 5"/></svg><span class="lb">Pen</span></button>
+        <button class="tb" data-t="hl" aria-pressed="false" title="Highlight an area"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="19.5" width="18" height="3" rx="1" fill="#ffd400" stroke="none"/><path d="M14.5 3l6 6-7.5 7.5-6-6z"/><path d="M7 10.5l-2 5.5 2.5 2.5 5.5-2"/></svg><span class="lb">Highlight</span></button>
+        <button class="tb" data-t="cloud" aria-pressed="false" title="Revision cloud"><svg class="i" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 4 0a2 2 0 0 1 4 0a2 2 0 0 1 4 0a2 2 0 0 1 4 0a2 2 0 0 1 0 5a2 2 0 0 1 0 5a2 2 0 0 1-4 0a2 2 0 0 1-4 0a2 2 0 0 1-4 0a2 2 0 0 1-4 0a2 2 0 0 1 0-5a2 2 0 0 1 0-5z"/></svg><span class="lb">Cloud</span></button>
         <button class="tb" data-t="arrow" aria-pressed="false" title="Arrow"><svg class="i" viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg><span class="lb">Arrow</span></button>
-        <button class="tb" data-t="text" aria-pressed="false" title="Add text"><svg class="i" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg><span class="lb">Text</span></button>
-        <button class="tb" data-t="stamp" aria-pressed="false" title="Stamp (click to place)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M9 14v-3a3 3 0 1 1 6 0v3"/></svg><span class="lb">Stamp</span></button>
+        <button class="tb" data-t="text" aria-pressed="false" title="Add text"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="2" stroke-dasharray="2.6 2.2"/><path d="M7.5 8h9M12 8v9"/></svg><span class="lb">Text</span></button>
+        <button class="tb" data-t="stamp" aria-pressed="false" title="Stamp (click to place)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><path d="M10.6 7.4L10 12.5h4l-.6-5.1"/><rect x="3.5" y="12.5" width="17" height="4.5" rx="1"/><path d="M5 20.5h14"/></svg><span class="lb">Stamp</span></button>
         <button class="tb" data-t="dim" aria-pressed="false" title="Measure a distance"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span class="lb">Measure</span></button>
-        <button class="tb" data-t="area" aria-pressed="false" title="Measure an area: click corners, double-click or Enter to finish"><svg class="i" viewBox="0 0 24 24"><path d="M4 6l10-2 6 8-5 8-11-3z"/></svg><span class="lb">Area</span></button>
+        <button class="tb" data-t="area" aria-pressed="false" title="Measure an area: click corners, double-click or Enter to finish"><svg class="i" viewBox="0 0 24 24"><path d="M3 7.5L11.5 3 21 8l-1.8 12.5H4.5z"/><text x="12" y="15.8" text-anchor="middle" font-size="7.6" font-weight="700" font-family="Arial, sans-serif" fill="currentColor" stroke="none">m²</text></svg><span class="lb">Area</span></button>
         <button class="tb" data-t="erase" aria-pressed="false" title="Remove a markup (click it)"><svg class="i" viewBox="0 0 24 24"><path d="M8 20h12M5 15l9-9 5 5-7 7H8z"/></svg><span class="lb">Erase</span></button>
       </span>
       <span class="grp" id="eColors" role="group" aria-label="Colour">
@@ -392,11 +393,12 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
       <span class="grp ctx" id="ctxStamp" hidden><select id="eStamp" class="sel" aria-label="Stamp"><option>APPROVED</option><option>APPROVED AS NOTED</option><option>FOR COMMENT</option><option>REVIEWED</option><option>PRELIMINARY</option><option>FOR INFORMATION</option><option>FOR CONSTRUCTION</option><option>NOT FOR CONSTRUCTION</option><option>SUPERSEDED</option><option value="__custom">Custom…</option></select></span>
       <span class="grp ctx" id="ctxScale" hidden>
         <select id="eScale" class="sel" aria-label="Drawing scale" title="Scale of this page"><option value="auto">Auto scale</option><option value="1">1:1</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option><option value="1000">1:1000</option><option value="1250">1:1250</option><option value="2500">1:2500</option><option value="cal" hidden>Calibrated</option></select>
-        <button class="tb" id="eCal" title="Draw along a known dimension to set the scale">Calibrate</button>
+        <button class="tb" id="eCal" title="Draw along a known dimension to set the scale"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 9.5h19v6h-19z"/><path d="M6 9.5v3M9.5 9.5v2M13 9.5v3M16.5 9.5v2"/><path d="M12 2.5v4M12 18.5v3M9.5 4.5l2.5 2 2.5-2"/></svg>Calibrate</button>
         <button class="tb" id="eScaleAll" title="Use this page’s scale setting on every page">All pages</button>
         <span class="scsrc" id="scaleSrc"></span>
         <label class="check" title="Snap to line ends, corners and intersections (hold Alt to switch off while drawing; Shift locks 0/45/90°)"><input type="checkbox" id="eSnap" checked> Snap</label>
       </span>
+      <span class="grp ctx" id="ctxPen" hidden><span class="segs ico" id="ePenShape"><button data-v="free" aria-pressed="true" title="Freehand"><svg class="i" viewBox="0 0 24 24"><path d="M3 16c3-8 5 4 8-3s5 3 10-5"/></svg><span>Freehand</span></button><button data-v="line" aria-pressed="false" title="Line"><svg class="i" viewBox="0 0 24 24"><path d="M4 20L20 4"/></svg><span>Line</span></button><button data-v="rect" aria-pressed="false" title="Rectangle"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="0.5"/></svg><span>Rectangle</span></button><button data-v="ellipse" aria-pressed="false" title="Circle / ellipse"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg><span>Circle</span></button></span></span>
       <span class="grp ctx" id="ctxCloud" hidden><span class="segs" id="eCloudMode"><button data-v="rect" aria-pressed="true">Rectangle</button><button data-v="poly" aria-pressed="false">Polygon</button></span></span>
       <button class="tb" id="eUndo" disabled title="Undo (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
       <span class="sp"></span>
@@ -825,7 +827,7 @@ window.addEventListener('drop', e => {
 /* ---------- VIEWER ---------- */
 const SVGNS = 'http://www.w3.org/2000/svg';
 const V = {docs: [], pages: [], orig: null, name: '', f: 1, mode: 'page', cur: 1, timer: 0, dirty: false, two: false,
-  snapOn: true, cloudMode: 'rect', tool: 'hand', color: '#e0306e', width: 1.5, hist: [], search: {q: '', hits: [], i: -1}, path: null, outline: [], wm: null, defScale: 100 * 25.4 / 72, stamp: 'APPROVED'};
+  snapOn: true, cloudMode: 'rect', penShape: 'free', tool: 'hand', color: '#e0306e', width: 1.5, hist: [], search: {q: '', hits: [], i: -1}, path: null, outline: [], wm: null, defScale: 100 * 25.4 / 72, stamp: 'APPROVED'};
 const scroller = $('scroller'), pagesEl = $('pages');
 const css = 4 / 3;   // CSS px per PDF point at 100%
 
@@ -1521,11 +1523,25 @@ pagesEl.addEventListener('pointerdown', e => {
     }
     drawAnn(pg); return;
   }
+  if (V.tool === 'arrow' || (V.tool === 'cloud' && V.cloudMode !== 'poly') || (V.tool === 'pen' && V.penShape !== 'free')) {   // click start, click end (drag also works)
+    if (lineD && lineD.pg === pg) { finishLine(shapePt(lineD.a, p, e)); return; }
+    cancelDraft();
+    const t = V.tool === 'pen' ? V.penShape : V.tool;
+    pg.draft = {t, x1: p[0], y1: p[1], x2: p[0], y2: p[1], c: V.color, w: V.width, size: lsz}; fixShape(pg.draft);
+    lineD = {pg, a: pg.draft, down: [e.clientX, e.clientY], dragged: false, shape: true}; drawAnn(pg); return;
+  }
   const w = V.tool === 'hl' ? 0 : V.width;
   pg.draft = V.tool === 'pen' ? {t: 'pen', pts: [p], c: V.color, w} : {t: V.tool, x1: p[0], y1: p[1], x2: p[0], y2: p[1], c: V.tool === 'hl' ? '#ffd400' : V.color, w, size: lsz};
   drag = {pg, id: e.pointerId}; svg.setPointerCapture(e.pointerId); penRest = null; clearTimeout(penT); drawAnn(pg);
 });
 let areaPg = null, lastDown = null, lineD = null;
+function shapePt(a, p, e) {   // Shift: 0/45/90° for lines and arrows, square / circle for boxes
+  if (!e.shiftKey) return p;
+  if (a.t === 'line' || a.t === 'arrow') return snapPoint(lineD.pg, p, [a.x1, a.y1], {shiftKey: true, altKey: true});
+  const dx = p[0] - a.x1, dy = p[1] - a.y1, d = Math.max(Math.abs(dx), Math.abs(dy));
+  return [a.x1 + Math.sign(dx || 1) * d, a.y1 + Math.sign(dy || 1) * d];
+}
+function fixShape(a) { if (a.t === 'ellipse') { a.cx = (a.x1 + a.x2) / 2; a.cy = (a.y1 + a.y2) / 2; a.rx = Math.abs(a.x2 - a.x1) / 2; a.ry = Math.abs(a.y2 - a.y1) / 2; } return a; }
 function finishArea() {
   const pg = areaPg, a = pg?.draft; areaPg = null; if (!a) return;
   pg.draft = null; a.pts.pop(); setSnapMark(null);
@@ -1534,10 +1550,15 @@ function finishArea() {
   drawAnn(pg);
 }
 function finishLine(q) {
-  const {pg, a} = lineD; lineD = null; pg.draft = null; setSnapMark(null);
+  const {pg, a, shape} = lineD; lineD = null; pg.draft = null; setSnapMark(null);
   a.x2 = q[0]; a.y2 = q[1]; delete a.draftAuto;
   const len = Math.hypot(a.x2 - a.x1, a.y2 - a.y1);
   if (len < 1) { drawAnn(pg); return; }
+  if (shape) {
+    if (a.t !== 'line' && a.t !== 'arrow' && (Math.abs(a.x2 - a.x1) < 1 || Math.abs(a.y2 - a.y1) < 1)) { drawAnn(pg); return; }
+    fixShape(a); if (a.t === 'ellipse') { delete a.x1; delete a.y1; delete a.x2; delete a.y2; }
+    snap(); pg.annots.push(a); drawAnn(pg); return;
+  }
   if (a.t === 'cal') { drawAnn(pg); calibrate(pg, len); return; }
   assignAutoScale(pg, a, (a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2); snap(); pg.annots.push(a); drawAnn(pg);
 }
@@ -1561,7 +1582,7 @@ pagesEl.addEventListener('pointermove', e => {
     return;
   }
   if (lineD) {
-    const a = lineD.a, q = snapPoint(lineD.pg, toPdf(lineD.pg, e), [a.x1, a.y1], e); a.x2 = q[0]; a.y2 = q[1];
+    const a = lineD.a, q = lineD.shape ? shapePt(a, toPdf(lineD.pg, e), e) : snapPoint(lineD.pg, toPdf(lineD.pg, e), [a.x1, a.y1], e); a.x2 = q[0]; a.y2 = q[1]; fixShape(a);
     if ((e.buttons & 1) && Math.hypot(e.clientX - lineD.down[0], e.clientY - lineD.down[1]) > 6) lineD.dragged = true;
     if (a.t === 'dim' && !lineD.pg.scale) { const info = lineD.pg.p._scale; const s2 = info && autoScaleAt(info, (a.x1 + a.x2) / 2, (a.y1 + a.y2) / 2); a.draftAuto = s2 ? s2.r : undefined; }
     drawAnn(lineD.pg); return;
@@ -1717,6 +1738,7 @@ function setTool(t) {
   $('ctxStamp').hidden = t !== 'stamp';
   $('ctxScale').hidden = !['dim', 'area', 'cal'].includes(t);
   $('ctxCloud').hidden = t !== 'cloud';
+  $('ctxPen').hidden = t !== 'pen';
   $('ctxText').hidden = !(t === 'text' || ['text', 'edit'].includes(selected()?.t));
   if (SNAPTOOLS.has(t)) for (const pg of visible) scaleInfo(pg).then(() => {}, () => {});
   if (!$('ctxScale').hidden) syncScale();
@@ -1898,11 +1920,10 @@ function penMoved(pg, e) {
 /* --- tools: names, keys and descriptions (tooltips + help panel) --- */
 const TOOLDEF = [
   ['hand', 'V', 'Select', 'Select text to copy, or click a markup to select it. Drag to move, double-click text to edit, Delete removes it, Ctrl+C / Ctrl+V copies it.'],
-  ['pen', 'P', 'Pen', 'Draw freehand. Hold still for 1 second at the end to turn the stroke into a straight line, circle, ellipse or rectangle.'],
+  ['pen', 'P', 'Pen', 'Freehand, Line, Rectangle or Circle — choose in the bar. Shapes: click the start, click the end (or drag); Shift makes squares, circles and 0/45/90° lines. Freehand: hold still for 1 second at the end to straighten the stroke into a line, circle or rectangle.'],
   ['hl', 'H', 'Highlight', 'Drag across text to highlight it line by line, or drag over an empty area for a highlighted box.'],
-  ['rect', 'B', 'Box', 'Drag to draw a rectangle.'],
-  ['cloud', 'C', 'Revision cloud', 'Rectangle: drag. Polygon: click the corners, then double-click or press Enter.'],
-  ['arrow', 'A', 'Arrow', 'Drag from the tail to the point.'],
+  ['cloud', 'C', 'Revision cloud', 'Rectangle: click one corner, then the opposite corner (or drag). Polygon: click the corners, then double-click or press Enter.'],
+  ['arrow', 'A', 'Arrow', 'Click the tail, then click the point (or drag). Shift locks 0/45/90°.'],
   ['text', 'T', 'Text', 'Click to type. Enter starts a new line, Ctrl+Enter or clicking away finishes. Choose font, size, bold and italic in the bar. Click existing text to edit it.'],
   ['stamp', 'S', 'Stamp', 'Pick a stamp in the bar and click to place it; today’s date is added.'],
   ['dim', 'M', 'Measure', 'Click the start, then click the end. Snaps to corners and lines; Shift locks 0/45/90°, Alt turns snapping off, Esc cancels.'],
@@ -2030,6 +2051,10 @@ $('eScaleAll').onclick = () => {
   toast(pg.scale ? `1:${Math.round(toRatio(pg.scale))} now applies to all pages.` : 'All pages now use the automatic scale.');
 };
 $('eSnap').onchange = e => { V.snapOn = e.target.checked; if (!V.snapOn) setSnapMark(null); };
+V.penShape = lsGet('pdfstudio.penShape', 'free');
+function setPenShape(v) { V.penShape = v; lsSet('pdfstudio.penShape', v); for (const x of $('ePenShape').children) x.setAttribute('aria-pressed', x.dataset.v === v); cancelDraft(); }
+setPenShape(V.penShape);
+$('ePenShape').onclick = e => { const b = e.target.closest('button'); if (b) setPenShape(b.dataset.v); };
 $('eCloudMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; V.cloudMode = b.dataset.v; for (const x of $('eCloudMode').children) x.setAttribute('aria-pressed', x === b); cancelDraft(); };
 $('eCal').onclick = () => setTool('cal');
 async function calibrate(pg, lenPt) {
