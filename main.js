@@ -1,4 +1,4 @@
-// PDF Studio – Windows shell around the same page the Claude version uses.
+// PDF Studio – Windows shell around the same page the web version uses.
 const {app, BrowserWindow, protocol, net, ipcMain, dialog, shell, Menu} = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
@@ -38,6 +38,7 @@ else {
     createWindow();
     setupUpdater();
     if (fss.existsSync(aiFlag())) startApi();
+    try { fss.writeFileSync(path.join(app.getPath('userData'), 'app.json'), JSON.stringify({exe: process.execPath, version: app.getVersion()})); } catch (e) {}
   });
   app.on('window-all-closed', () => app.quit());
   app.on('will-quit', () => { try { if (apiServer) fss.unlinkSync(apiFile()); } catch (e) {} });
@@ -177,30 +178,44 @@ function mcpEntry() {
   const js = app.isPackaged ? path.join(process.resourcesPath, 'app.asar.unpacked', 'mcp', 'server.js') : path.join(__dirname, 'mcp', 'server.js');
   return {command: process.execPath, args: [js], env: {ELECTRON_RUN_AS_NODE: '1', PDFSTUDIO_API_FILE: apiFile(), PDFSTUDIO_EXE: process.execPath}};
 }
-function claudeConfigs() {   // Claude Desktop's config (normal install and Microsoft Store install)
+function claudeConfigs() {   // config files of desktop AI apps that use the classic MCP config (normal and Microsoft Store installs)
   const out = [], ad = process.env.APPDATA, la = process.env.LOCALAPPDATA;
   if (ad && fss.existsSync(path.join(ad, 'Claude'))) out.push(path.join(ad, 'Claude', 'claude_desktop_config.json'));
   if (la) { try { for (const d of fss.readdirSync(path.join(la, 'Packages'))) if (/^(AnthropicPBC\.)?Claude/i.test(d)) { const c = path.join(la, 'Packages', d, 'LocalCache', 'Roaming', 'Claude'); if (fss.existsSync(c)) out.push(path.join(c, 'claude_desktop_config.json')); } } catch (e) {} }
   return out;
 }
 function readJson(p) { try { return JSON.parse(fss.readFileSync(p, 'utf8')); } catch (e) { return fss.existsSync(p) ? undefined : {}; } }
+async function buildBundle() {   // an .mcpb connector package (MCP Bundle) that desktop AI apps install with a double-click
+  const JSZip = require(path.join(__dirname, 'ui', 'jszip.min.js'));
+  const src = path.join(__dirname, 'mcp', 'server.js'), zip = new JSZip();
+  const tools = (await fs.readFile(src, 'utf8')).match(/\{name: '[a-z_]+', description: '[^']*'/g).map(m => { const [, name, description] = m.match(/name: '([^']+)', description: '([^']*)'/); return {name, description}; });
+  zip.file('manifest.json', JSON.stringify({
+    manifest_version: '0.3', name: 'pdf-studio', display_name: 'PDF Studio', version: app.getVersion(),
+    description: 'Work in PDF Studio: open, read and look at PDFs, add clouds, text and measurements, find and replace, save, export and print.',
+    author: {name: 'PDF Studio', url: 'https://github.com/asoshinsky/pdf-studio'}, icon: 'icon.png',
+    server: {type: 'node', entry_point: 'server/index.js', mcp_config: {command: 'node', args: ['${__dirname}/server/index.js'], env: {PDFSTUDIO_EXE: process.execPath, PDFSTUDIO_API_FILE: apiFile()}}},
+    tools, compatibility: {platforms: ['win32'], runtimes: {node: '>=16.0.0'}}
+  }, null, 2));
+  zip.file('server/index.js', await fs.readFile(src));
+  try { zip.file('icon.png', await fs.readFile(path.join(__dirname, 'ui', 'icon.png'))); } catch (e) {}
+  const out = path.join(app.getPath('downloads'), 'PDF Studio.mcpb');
+  await fs.writeFile(out, await zip.generateAsync({type: 'nodebuffer', compression: 'DEFLATE'}));
+  return out;
+}
+function dropOldConfigEntry() {   // 1.3.0 wrote a classic config entry; the bundle replaces it
+  for (const p of claudeConfigs()) { const j = readJson(p); if (j?.mcpServers?.['pdf-studio']) { try { fss.copyFileSync(p, p + '.bak'); delete j.mcpServers['pdf-studio']; fss.writeFileSync(p, JSON.stringify(j, null, 2)); } catch (e) {} } }
+}
 ipcMain.handle('ai-connector', async (_e, op) => {
-  const cfgs = claudeConfigs(), entry = mcpEntry();
   if (op === 'on') { fss.writeFileSync(aiFlag(), '1'); startApi(); }
   if (op === 'off') { try { fss.unlinkSync(aiFlag()); } catch (e) {} stopApi(); }
-  if (op === 'add-claude' || op === 'remove-claude') {
-    if (!cfgs.length) return {error: 'Claude Desktop was not found on this PC. Install it from claude.ai/download, open it once, then try again.'};
-    for (const p of cfgs) {
-      const j = readJson(p); if (j === undefined) return {error: 'Claude Desktop\'s settings file could not be read, so it was left alone: ' + p};
-      if (fss.existsSync(p)) fss.copyFileSync(p, p + '.bak');
-      j.mcpServers = j.mcpServers || {};
-      if (op === 'add-claude') j.mcpServers['pdf-studio'] = entry; else delete j.mcpServers['pdf-studio'];
-      fss.writeFileSync(p, JSON.stringify(j, null, 2));
-    }
-    if (op === 'add-claude') { fss.writeFileSync(aiFlag(), '1'); startApi(); }
+  let bundle = null, opened = false;
+  if (op === 'install') {
+    fss.writeFileSync(aiFlag(), '1'); startApi(); dropOldConfigEntry();
+    bundle = await buildBundle();
+    const err = await shell.openPath(bundle); opened = !err;
+    if (!opened) shell.showItemInFolder(bundle);
   }
-  const inClaude = cfgs.some(p => { const j = readJson(p); return !!j?.mcpServers?.['pdf-studio']; });
-  return {on: !!apiServer, claudeFound: cfgs.length > 0, inClaude, snippet: JSON.stringify({mcpServers: {'pdf-studio': entry}}, null, 2)};
+  return {on: !!apiServer, bundle, opened, snippet: JSON.stringify({mcpServers: {'pdf-studio': mcpEntry()}}, null, 2)};
 });
 ipcMain.handle('printers', async () => (await win.webContents.getPrintersAsync()).map(p => ({name: p.name, displayName: p.displayName, isDefault: !!(p.isDefault || p.options?.['is-default'] === 'true' || p.options?.isDefault === 'true')})));
 ipcMain.handle('version', () => app.getVersion());

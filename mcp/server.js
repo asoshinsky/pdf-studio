@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // PDF Studio connector for AI assistants (Model Context Protocol, stdio).
-// Claude Desktop starts this with PDF Studio's own executable in Node mode (ELECTRON_RUN_AS_NODE=1).
+// Started by a desktop AI app: from the PDF Studio.mcpb bundle (with the app's own Node), or from a classic MCP config
+// that runs PDF Studio's executable in Node mode (ELECTRON_RUN_AS_NODE=1).
 // It forwards each tool call to the running PDF Studio app over a local, token-protected connection,
 // starting the app first if it isn't open.
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), {spawn} = require('child_process');
 
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 const API_FILE = process.env.PDFSTUDIO_API_FILE || path.join(process.env.APPDATA || '', 'PDF Studio', 'api.json');
-const EXE = process.env.PDFSTUDIO_EXE || process.execPath;
+const EXE = process.env.PDFSTUDIO_EXE || (() => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(API_FILE), 'app.json'), 'utf8')).exe; } catch (e) { return process.execPath; } })();
 
 const pt = {type: 'array', items: {type: 'number'}, minItems: 2, maxItems: 2, description: '[x, y] in millimetres from the top-left corner of the page as shown'};
 const file = {type: 'string', description: 'Full path of the PDF (e.g. C:\\\\Projects\\\\A-100.pdf). Opens it if needed. Leave out to use the document currently shown in PDF Studio.'};
@@ -94,5 +95,6 @@ async function handle(msg) {
 }
 let buf = '';
 process.stdin.setEncoding('utf8');
-process.stdin.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue; let m; try { m = JSON.parse(line); } catch (e) { continue; } handle(m); } });
-process.stdin.on('end', () => process.exit(0));
+let busy = 0, ended = false;
+process.stdin.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue; let m; try { m = JSON.parse(line); } catch (e) { continue; } busy++; handle(m).finally(() => { busy--; if (ended && !busy) process.exit(0); }); } });
+process.stdin.on('end', () => { ended = true; if (!busy) process.exit(0); });

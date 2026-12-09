@@ -84,7 +84,10 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 #appMenu .rh{margin:8px 12px 4px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 #appMenu .recentbox{margin:0 6px 6px;padding:4px 0;border-radius:10px;background:color-mix(in srgb,var(--acc,#1f6fd6) 7%,var(--card,#fff))}
 #appMenu .recentbox button.rf{font-size:13px;color:var(--mute);gap:8px;justify-content:flex-start;min-height:32px;padding-top:4px;padding-bottom:4px}
-#appMenu .recentbox button.rf span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px;color:var(--ink);opacity:.85}
+#appMenu{width:340px}
+#appMenu .recentbox{overflow:hidden}
+#appMenu .recentbox button.rf{display:flex;align-items:center;width:100%;min-width:0}
+#appMenu .recentbox button.rf span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);opacity:.85}
 #appMenu .recentbox button.rf svg.i{width:16px;height:16px;flex:none;opacity:.6}
 .sw.cur{box-shadow:0 0 0 2px var(--ink)}
 .hfbox{max-width:640px}.hfgrid{display:grid;grid-template-columns:60px repeat(3,1fr);gap:6px;align-items:center;font-size:13px}
@@ -598,9 +601,9 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
   <fieldset><legend>Viewing</legend><div class="prow"><label>Open files at <select id="stFit" class="sel"><option value="page">Fit page</option><option value="width">Fit width</option></select></label></div>
     <label class="check"><input type="checkbox" id="stThumbs"> Show the page strip</label></fieldset>
   <fieldset id="stAiRow" hidden><legend>AI connector</legend>
-    <p class="sub" style="margin:0">Lets Claude (in the Claude desktop app) work in PDF Studio when you ask it to: open and read PDFs, look at pages, add clouds, text and measurements, find and replace, save, export and print.</p>
+    <p class="sub" style="margin:0">Lets an AI assistant on this PC work in PDF Studio when you ask it to: open and read PDFs, look at pages, add clouds, text and measurements, find and replace, save, export and print. Works with desktop AI apps that support connectors (MCP).</p>
     <label class="check"><input type="checkbox" id="stAiOn"> Turn on the AI connector</label>
-    <div class="prow"><button class="tb out" id="stAiClaude">Add to Claude Desktop</button><button class="tb out" id="stAiCopy" title="Copy the setup text for another AI app that supports MCP connectors">Copy setup for other apps</button></div>
+    <div class="prow"><button class="tb out" id="stAiClaude" title="Creates the PDF Studio connector file and opens it, so your AI app can install it">Install in my AI app…</button><button class="tb out" id="stAiCopy" title="For AI apps that are set up with a config file instead">Copy setup text</button></div>
     <p class="sub" id="stAiTxt" style="margin:0"></p></fieldset>
   <fieldset id="stDefRow" hidden><legend>Default PDF app</legend><p class="sub" id="stDefTxt" style="margin:0"></p><button class="tb out" id="stDefBtn" hidden>Make PDF Studio the default…</button></fieldset>
   <div class="dfoot"><button class="tb out" id="stCancel">Cancel</button><button class="tb pri" id="stOk">Save</button></div></div></div>
@@ -828,7 +831,7 @@ async function saveFile(getBytes, suggested) {
   }
   if (await ensureFs()) return fileDialog('save', {getBytes, name, dir: V.path && suggested === V.name ? dirOf(V.path) : null});
   if (!downloads) { try { downloads = await window.claude?.use?.('downloads'); } catch (e) {} }
-  if (!downloads) { toast('Saving is not available here. Open PDF Studio from the Claude app.'); return false; }
+  if (!downloads) { toast('Saving is not available here.'); return false; }
   try {
     const bytes = await getBytes();
     await downloads.save({filename: name, data: new Blob([bytes], {type: 'application/pdf'})});
@@ -2222,13 +2225,13 @@ let aiSnippet = '';
 function aiShow(r) {
   if (!r) return; if (r.error) { $('stAiTxt').textContent = r.error; return; }
   aiSnippet = r.snippet || ''; $('stAiOn').checked = !!r.on;
-  $('stAiClaude').textContent = r.inClaude ? 'Remove from Claude Desktop' : 'Add to Claude Desktop'; $('stAiClaude').dataset.op = r.inClaude ? 'remove-claude' : 'add-claude';
-  $('stAiTxt').textContent = !r.claudeFound ? 'Claude Desktop isn’t installed on this PC (get it from claude.ai/download). Other AI apps can use “Copy setup”.' : r.inClaude ? (r.on ? 'Connected. Restart Claude Desktop if it was open, then ask Claude things like “cloud the changes on sheet A-200 in PDF Studio”.' : 'Added to Claude Desktop, but the connector is off.') : 'Not added to Claude Desktop yet.';
+  $('stAiTxt').textContent = r.bundle ? (r.opened ? 'Your AI app should now ask to install “PDF Studio” – accept it, then restart the app if asked.' : 'Your AI app didn’t open the connector by itself. In its settings, find Extensions or Connectors, choose install from file and pick “PDF Studio.mcpb” (now in your Downloads folder).') + ' Then ask it things like “cloud the changes on sheet A-200 in PDF Studio”.'
+    : r.on ? 'The connector is on. If your AI app doesn’t list PDF Studio yet, press Install in my AI app.' : 'The connector is off.';
 }
 async function aiStatus() { if (desktop?.native?.aiConnector) aiShow(await desktop.native.aiConnector('status')); }
 $('stAiOn').onchange = async e => aiShow(await desktop.native.aiConnector(e.target.checked ? 'on' : 'off'));
-$('stAiClaude').onclick = async () => { const r = await desktop.native.aiConnector($('stAiClaude').dataset.op || 'add-claude'); aiShow(r); if (!r.error) toast(r.inClaude ? 'PDF Studio was added to Claude Desktop. Restart Claude Desktop to use it.' : 'Removed from Claude Desktop.'); };
-$('stAiCopy').onclick = async () => { if (!aiSnippet) await aiStatus(); try { await navigator.clipboard.writeText(aiSnippet); toast('Setup copied. Paste it into the other app’s MCP connector settings.'); } catch (e) { toast('Could not copy.'); } };
+$('stAiClaude').onclick = async () => { $('stAiTxt').textContent = 'Preparing the connector…'; aiShow(await desktop.native.aiConnector('install')); };
+$('stAiCopy').onclick = async () => { if (!aiSnippet) await aiStatus(); try { await navigator.clipboard.writeText(aiSnippet); toast('Setup text copied. Paste it into your AI app’s MCP settings.'); } catch (e) { toast('Could not copy.'); } };
 /* --- default PDF app (installed version) --- */
 async function refreshDefault() {
   const n = desktop?.native; if (!n?.defaultApp) return null;
@@ -2268,11 +2271,10 @@ function openAppMenu() {
     {label: 'Close all tabs', disabled: tabs.length < 2, act: () => closeAll()},
     '-',
     {label: 'Settings…', act: openSettings},
-    ...(nat?.defaultApp ? [{label: 'Make PDF Studio the default PDF app…', act: makeDefault}] : []),
     '-',
     {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp},
     ...(nat ? [{label: 'Check for updates', act: () => $('verBtn').click()}] : []),
-    {label: 'About PDF Studio', act: () => choose('PDF Studio' + (nat ? ' ' + $('verBtn').textContent : ''), 'View, mark up, measure, combine, compress and print PDFs. Built with Claude. Source and releases: github.com/asoshinsky/pdf-studio. Uses PDF.js, pdf-lib and Ghostscript.', ['OK'])}
+    {label: 'About PDF Studio', act: () => choose('PDF Studio' + (nat ? ' ' + $('verBtn').textContent : ''), 'View, mark up, measure, combine, compress and print PDFs. Source and releases: github.com/asoshinsky/pdf-studio. Uses PDF.js, pdf-lib and Ghostscript.', ['OK'])}
   ];
   const m = $('appMenu');
   const FI = '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
@@ -2814,7 +2816,7 @@ async function autoLinkSheets() {
   pagesHit.forEach(drawAnn);
   toast(`Added ${n} link${n === 1 ? '' : 's'} on ${pagesHit.size} page${pagesHit.size === 1 ? '' : 's'}. Click a link to jump; Ctrl+click to select it.`);
 }
-/* --- AI connector: the tools an assistant (e.g. Claude, through the PDF Studio connector) can use --- */
+/* --- AI connector: the tools an AI assistant can use through the PDF Studio connector --- */
 const API = (() => {
   const MM = 72 / 25.4, COLORS = Object.fromEntries(PALETTE.map(([c, n]) => [n.toLowerCase(), c]));
   const col = c => !c ? V.color : /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : COLORS[String(c).toLowerCase()] || V.color;
