@@ -17,6 +17,7 @@ const desktop = {
     printers: () => inv('printers'),
     printerProps: (printer, devmode) => inv('printer-props', printer, devmode),
     printNative: job => inv('print-native', job),
+    aiConnector: op => inv('ai-connector', op),
     fonts: () => inv('fonts'),
     fontBytes: f => inv('font-bytes', f),
     defaultApp: op => inv('default-app', op),

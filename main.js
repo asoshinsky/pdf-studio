@@ -37,8 +37,10 @@ else {
     pending.push(...pdfArg(process.argv));
     createWindow();
     setupUpdater();
+    if (fss.existsSync(aiFlag())) startApi();
   });
   app.on('window-all-closed', () => app.quit());
+  app.on('will-quit', () => { try { if (apiServer) fss.unlinkSync(apiFile()); } catch (e) {} });
 }
 
 function createWindow() {
@@ -48,7 +50,7 @@ function createWindow() {
     webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, spellcheck: false}
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
-  win.webContents.setWindowOpenHandler(({url}) => { if (/^https:/.test(url)) shell.openExternal(url); return {action: 'deny'}; });
+  win.webContents.setWindowOpenHandler(({url}) => { if (/^(https?|mailto):/.test(url)) shell.openExternal(url); return {action: 'deny'}; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); if (/^https:/.test(url)) shell.openExternal(url); } });
   win.on('page-title-updated', (e, t) => { e.preventDefault(); win.setTitle(t); });
   win.on('close', e => { if (!forceClose) { e.preventDefault(); win.webContents.send('close-request'); } });
@@ -57,7 +59,8 @@ function createWindow() {
 
 /* ---- IPC used by preload.js ---- */
 const norm = p => p.replace(/\\/g, '/');
-ipcMain.handle('ready', () => { const f = pending.splice(0); return f.map(norm); });
+let markReady; const rendererReady = new Promise(r => { markReady = r; });
+ipcMain.handle('ready', () => { markReady(); const f = pending.splice(0); return f.map(norm); });
 ipcMain.handle('fs', async (_e, op, a, b) => {
   switch (op) {
     case 'exists': try { await fs.access(a); return true; } catch (e) { return false; }
@@ -142,6 +145,62 @@ ipcMain.handle('print-native', async (_e, job) => {
     const jf = path.join(tmp, 'job.txt'); await fs.writeFile(jf, lines.join('\r\n'));
     return await runHelper({PSP_MODE: 'print', PSP_PRINTER: job.printer, PSP_DEVFILE: await devFile(tmp, job.devmode), PSP_JOB: jf, PSP_DOC: job.name || 'PDF Studio'}, 30 * 60e3);
   } finally { setTimeout(() => fs.rm(tmp, {recursive: true, force: true}).catch(() => {}), 60e3); }
+});
+// --- AI connector: a local, token-protected API that the PDF Studio MCP server (mcp/server.js) talks to ---
+const http = require('http'), crypto = require('crypto');
+const apiFile = () => path.join(app.getPath('userData'), 'api.json'), aiFlag = () => path.join(app.getPath('userData'), 'ai-connector-on');
+let apiServer = null;
+function startApi() {
+  if (apiServer) return;
+  const token = crypto.randomBytes(24).toString('hex');
+  apiServer = http.createServer((req, res) => {
+    const send = (code, obj) => { res.writeHead(code, {'Content-Type': 'application/json'}); res.end(JSON.stringify(obj)); };
+    if (!/^127\.0\.0\.1:\d+$/.test(req.headers.host || '') || req.headers.authorization !== 'Bearer ' + token) return send(401, {ok: false, error: 'Not allowed'});
+    if (req.method === 'GET' && req.url === '/ping') return send(200, {ok: true, version: app.getVersion()});
+    if (req.method !== 'POST' || req.url !== '/call') return send(404, {ok: false, error: 'Not found'});
+    let body = ''; req.setEncoding('utf8');
+    req.on('data', d => { body += d; if (body.length > 5e6) req.destroy(); });
+    req.on('end', async () => {
+      try {
+        const {tool, args} = JSON.parse(body);
+        if (!win) return send(503, {ok: false, error: 'PDF Studio is starting – try again in a moment.'});
+        await rendererReady;
+        if (win.isMinimized()) win.restore();
+        send(200, await win.webContents.executeJavaScript(`window.__api(${JSON.stringify(String(tool))}, ${JSON.stringify(args || {})})`, true));
+      } catch (e) { send(500, {ok: false, error: String(e.message || e)}); }
+    });
+  });
+  apiServer.listen(0, '127.0.0.1', () => { try { fss.writeFileSync(apiFile(), JSON.stringify({port: apiServer.address().port, token, pid: process.pid}), {mode: 0o600}); } catch (e) {} });
+}
+function stopApi() { if (apiServer) { apiServer.close(); apiServer = null; } try { fss.unlinkSync(apiFile()); } catch (e) {} }
+function mcpEntry() {
+  const js = app.isPackaged ? path.join(process.resourcesPath, 'app.asar.unpacked', 'mcp', 'server.js') : path.join(__dirname, 'mcp', 'server.js');
+  return {command: process.execPath, args: [js], env: {ELECTRON_RUN_AS_NODE: '1', PDFSTUDIO_API_FILE: apiFile(), PDFSTUDIO_EXE: process.execPath}};
+}
+function claudeConfigs() {   // Claude Desktop's config (normal install and Microsoft Store install)
+  const out = [], ad = process.env.APPDATA, la = process.env.LOCALAPPDATA;
+  if (ad && fss.existsSync(path.join(ad, 'Claude'))) out.push(path.join(ad, 'Claude', 'claude_desktop_config.json'));
+  if (la) { try { for (const d of fss.readdirSync(path.join(la, 'Packages'))) if (/^(AnthropicPBC\.)?Claude/i.test(d)) { const c = path.join(la, 'Packages', d, 'LocalCache', 'Roaming', 'Claude'); if (fss.existsSync(c)) out.push(path.join(c, 'claude_desktop_config.json')); } } catch (e) {} }
+  return out;
+}
+function readJson(p) { try { return JSON.parse(fss.readFileSync(p, 'utf8')); } catch (e) { return fss.existsSync(p) ? undefined : {}; } }
+ipcMain.handle('ai-connector', async (_e, op) => {
+  const cfgs = claudeConfigs(), entry = mcpEntry();
+  if (op === 'on') { fss.writeFileSync(aiFlag(), '1'); startApi(); }
+  if (op === 'off') { try { fss.unlinkSync(aiFlag()); } catch (e) {} stopApi(); }
+  if (op === 'add-claude' || op === 'remove-claude') {
+    if (!cfgs.length) return {error: 'Claude Desktop was not found on this PC. Install it from claude.ai/download, open it once, then try again.'};
+    for (const p of cfgs) {
+      const j = readJson(p); if (j === undefined) return {error: 'Claude Desktop\'s settings file could not be read, so it was left alone: ' + p};
+      if (fss.existsSync(p)) fss.copyFileSync(p, p + '.bak');
+      j.mcpServers = j.mcpServers || {};
+      if (op === 'add-claude') j.mcpServers['pdf-studio'] = entry; else delete j.mcpServers['pdf-studio'];
+      fss.writeFileSync(p, JSON.stringify(j, null, 2));
+    }
+    if (op === 'add-claude') { fss.writeFileSync(aiFlag(), '1'); startApi(); }
+  }
+  const inClaude = cfgs.some(p => { const j = readJson(p); return !!j?.mcpServers?.['pdf-studio']; });
+  return {on: !!apiServer, claudeFound: cfgs.length > 0, inClaude, snippet: JSON.stringify({mcpServers: {'pdf-studio': entry}}, null, 2)};
 });
 ipcMain.handle('printers', async () => (await win.webContents.getPrintersAsync()).map(p => ({name: p.name, displayName: p.displayName, isDefault: !!(p.isDefault || p.options?.['is-default'] === 'true' || p.options?.isDefault === 'true')})));
 ipcMain.handle('version', () => app.getVersion());

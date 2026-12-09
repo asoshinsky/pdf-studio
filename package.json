@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "PDF Studio",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton",
@@ -24,10 +24,13 @@
       "preload.js",
       "ui/**/*",
       "package.json",
-      "native/**/*"
+      "native/**/*",
+      "mcp/**/*"
     ],
     "asar": true,
-    "asarUnpack": [],
+    "asarUnpack": [
+      "mcp/**/*"
+    ],
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -70,7 +73,7 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.2.0\n\nMeasuring\n\u2022 The Measure button (M) now has Length, Perimeter, Area, Count, Angle and Radius in its bar. Shortcuts: M length, O perimeter, Q area, N count, G angle, R radius. All snap to corners and lines.\n\u2022 Count: click each item to number it; Enter starts a new count. Perimeter: click the corners, double-click to finish or click the first point to close the loop. Angle: point, corner, point. Radius: centre, then a point on the circle.\n\nMarkups list\n\u2022 New Markups tab in the side panel: every markup with its page, type, value or text, filter by type, status or text, totals for lengths, areas and counts, and Export to Excel (CSV).\n\u2022 Comments and status (Open / Done / Rejected) on any markup \u2014 click it in the list, or right-click it on the page.\n\nMy tools\n\u2022 The star button saves a markup's colour, line weight, font and settings as a reusable tool.\n\nSaving\n\u2022 Markups are now saved as real PDF markups: reopen the file in PDF Studio and they are still editable, and Acrobat and Bluebeam show them as markups with their comments. Prefer them merged into the drawing? Settings \u2192 Saving markups \u2192 Flatten, or menu \u2192 Save flattened copy\u2026 (that also flattens other apps' markups and form fields).\n\u2022 Filled-in form fields are now shown.\n\nAlso\n\u2022 Export pages as PNG or JPG (menu, Pages menu or right-click a page).\n\u2022 Printing: new Very high (600 dpi) quality.\n\u2022 Arrows and callout leaders end neatly at the arrowhead; line weight now changes a callout's leader."
+      "releaseNotes": "What's new in 1.3.0\n\nDrawing sets and revisions\n\u2022 Compare with another revision (Pages menu): an overlay in a new tab \u2013 blue only in this file, red only in the other, black in both \u2013 and revision clouds round every change (listed in Markups as Open).\n\u2022 Replace pages with a new revision (Pages menu or right-click a page): markups, links, bookmarks and comments stay where they were.\n\u2022 Links between sheets: the Link tool (U) \u2013 draw a box and choose a page or web address; click a link to jump, Ctrl+click to select it. Pages menu \u2192 Link sheet references automatically links every mention of another sheet's number (from the bookmarks). Links in PDFs from other apps now work too.\n\u2022 Headers, footers and page numbers (Pages menu), with {page}, {pages}, {date} and {file}.\n\u2022 Redaction: the Redact tool (X) marks areas; Apply redactions removes everything under them for good (those pages become images).\n\u2022 Save with password (menu).\n\nText\n\u2022 Find and replace: the \u21c4 button next to Search. Replaced text keeps the original font, size and colour.\n\nAI connector\n\u2022 Settings \u2192 AI connector: lets Claude (Claude desktop app) open, read, look at, mark up, measure, find and replace, save, export and print your PDFs in PDF Studio when you ask it to. Add to Claude Desktop sets it up in one click.\n\nSmaller changes\n\u2022 One current colour plus the colour wheel instead of four fixed colours.\n\u2022 Recent files stand out in the menu.\n\u2022 The Open button is gone from the toolbar (menu or Ctrl+O)."
     },
     "extraResources": [
       {
