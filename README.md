@@ -1,4 +1,4 @@
-# PDF Studio
+# Neat PDF
 
 A Windows app for viewing, marking up, measuring, combining and compressing PDFs.
 

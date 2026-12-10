@@ -1,4 +1,4 @@
-// PDF Studio – Windows shell around the same page the web version uses.
+// Neat PDF – Windows shell around the same page the web version uses.
 const {app, BrowserWindow, protocol, net, ipcMain, dialog, shell, Menu} = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
@@ -8,6 +8,10 @@ const {pathToFileURL} = require('url');
 
 let autoUpdater = null;
 try { ({autoUpdater} = require('electron-updater')); } catch (e) {}
+
+// Settings, recent files, printer setups and the AI connector live in the folder the app used
+// under its first name, so the rename to Neat PDF keeps all of them.
+app.setPath('userData', path.join(app.getPath('appData'), 'PDF Studio'));
 
 protocol.registerSchemesAsPrivileged([{scheme: 'app', privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true}}]);
 
@@ -47,7 +51,7 @@ else {
 function createWindow() {
   win = new BrowserWindow({
     width: 1360, height: 880, minWidth: 900, minHeight: 600, show: false, backgroundColor: '#16181d',
-    title: 'PDF Studio', icon: path.join(__dirname, 'ui', 'icon.png'),
+    title: 'Neat PDF', icon: path.join(__dirname, 'ui', 'icon.png'),
     webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, spellcheck: false}
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
@@ -144,10 +148,10 @@ ipcMain.handle('print-native', async (_e, job) => {
       lines.push([f, n(p.cx), n(p.cy), n(p.w), n(p.h), p.rot ? 1 : 0].join('|'));
     }
     const jf = path.join(tmp, 'job.txt'); await fs.writeFile(jf, lines.join('\r\n'));
-    return await runHelper({PSP_MODE: 'print', PSP_PRINTER: job.printer, PSP_DEVFILE: await devFile(tmp, job.devmode), PSP_JOB: jf, PSP_DOC: job.name || 'PDF Studio'}, 30 * 60e3);
+    return await runHelper({PSP_MODE: 'print', PSP_PRINTER: job.printer, PSP_DEVFILE: await devFile(tmp, job.devmode), PSP_JOB: jf, PSP_DOC: job.name || 'Neat PDF'}, 30 * 60e3);
   } finally { setTimeout(() => fs.rm(tmp, {recursive: true, force: true}).catch(() => {}), 60e3); }
 });
-// --- AI connector: a local, token-protected API that the PDF Studio MCP server (mcp/server.js) talks to ---
+// --- AI connector: a local, token-protected API that the Neat PDF MCP server (mcp/server.js) talks to ---
 const http = require('http'), crypto = require('crypto');
 const apiFile = () => path.join(app.getPath('userData'), 'api.json'), aiFlag = () => path.join(app.getPath('userData'), 'ai-connector-on');
 let apiServer = null;
@@ -164,7 +168,7 @@ function startApi() {
     req.on('end', async () => {
       try {
         const {tool, args} = JSON.parse(body);
-        if (!win) return send(503, {ok: false, error: 'PDF Studio is starting – try again in a moment.'});
+        if (!win) return send(503, {ok: false, error: 'Neat PDF is starting – try again in a moment.'});
         await rendererReady;
         if (win.isMinimized()) win.restore();
         send(200, await win.webContents.executeJavaScript(`window.__api(${JSON.stringify(String(tool))}, ${JSON.stringify(args || {})})`, true));
@@ -190,15 +194,15 @@ async function buildBundle() {   // an .mcpb connector package (MCP Bundle) that
   const src = path.join(__dirname, 'mcp', 'server.js'), zip = new JSZip();
   const tools = (await fs.readFile(src, 'utf8')).match(/\{name: '[a-z_]+', description: '[^']*'/g).map(m => { const [, name, description] = m.match(/name: '([^']+)', description: '([^']*)'/); return {name, description}; });
   zip.file('manifest.json', JSON.stringify({
-    manifest_version: '0.3', name: 'pdf-studio', display_name: 'PDF Studio', version: app.getVersion(),
-    description: 'Work in PDF Studio: open, read and look at PDFs, add clouds, text and measurements, find and replace, save, export and print.',
-    author: {name: 'PDF Studio', url: 'https://github.com/asoshinsky/pdf-studio'}, icon: 'icon.png',
+    manifest_version: '0.3', name: 'pdf-studio', display_name: 'Neat PDF', version: app.getVersion(),
+    description: 'Work in Neat PDF: open, read and look at PDFs, add clouds, text and measurements, find and replace, save, export and print.',
+    author: {name: 'Anton', url: 'https://github.com/asoshinsky/pdf-studio'}, icon: 'icon.png',
     server: {type: 'node', entry_point: 'server/index.js', mcp_config: {command: 'node', args: ['${__dirname}/server/index.js'], env: {PDFSTUDIO_EXE: process.execPath, PDFSTUDIO_API_FILE: apiFile()}}},
     tools, compatibility: {platforms: ['win32'], runtimes: {node: '>=16.0.0'}}
   }, null, 2));
   zip.file('server/index.js', await fs.readFile(src));
   try { zip.file('icon.png', await fs.readFile(path.join(__dirname, 'ui', 'icon.png'))); } catch (e) {}
-  const out = path.join(app.getPath('downloads'), 'PDF Studio.mcpb');
+  const out = path.join(app.getPath('downloads'), 'Neat PDF.mcpb');
   await fs.writeFile(out, await zip.generateAsync({type: 'nodebuffer', compression: 'DEFLATE'}));
   return out;
 }
@@ -255,10 +259,10 @@ const regGet = (key, val) => new Promise(res => execFile('reg', ['query', key, '
 const PROG_NAMES = {'Acrobat.Document.DC': 'Adobe Acrobat', 'AcroExch.Document.DC': 'Adobe Acrobat', 'MSEdgePDF': 'Microsoft Edge', 'ChromePDF': 'Google Chrome', 'ChromeHTML': 'Google Chrome', 'FirefoxPDF': 'Firefox', 'Bluebeam.Revu.pdf': 'Bluebeam Revu'};
 ipcMain.handle('default-app', async (_e, op) => {
   if (process.platform !== 'win32') return null;
-  if (op === 'open') { try { await shell.openExternal('ms-settings:defaultapps?registeredAppUser=PDF%20Studio'); } catch (e) { await shell.openExternal('ms-settings:defaultapps'); } return true; }
+  if (op === 'open') { try { await shell.openExternal('ms-settings:defaultapps?registeredAppUser=Neat%20PDF'); } catch (e) { await shell.openExternal('ms-settings:defaultapps'); } return true; }
   const base = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.pdf\\';
   const prog = (await regGet(base + 'UserChoiceLatest', 'ProgId')) || (await regGet(base + 'UserChoice', 'ProgId'));
-  const ours = !!prog && (prog === 'PDF Document' || /PDF Studio/i.test(prog));
+  const ours = !!prog && (prog === 'PDF Document' || /Neat PDF/i.test(prog));
   const name = prog ? (PROG_NAMES[prog] || Object.entries(PROG_NAMES).find(([k]) => prog.startsWith(k.split('.')[0]))?.[1] || prog.replace(/^Applications\\/, '').replace(/\.exe$/i, '')) : null;
   return {isDefault: ours, prog, name};
 });
