@@ -2275,7 +2275,7 @@ function openAppMenu() {
     '-',
     {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp},
     ...(nat ? [{label: 'Check for updates', act: () => $('verBtn').click()}] : []),
-    {label: 'About Plain PDF', act: () => choose('Plain PDF' + (nat ? ' ' + $('verBtn').textContent : ''), 'View, mark up, measure, combine, compress and print PDFs. Source and releases: github.com/asoshinsky/pdf-studio. Uses PDF.js, pdf-lib and Ghostscript.', ['OK'])}
+    {label: 'About Plain PDF', act: () => choose('Plain PDF' + (nat ? ' ' + $('verBtn').textContent : ''), 'View, mark up, measure, combine, compress and print PDFs. Free and open source (AGPL-3.0): github.com/asoshinsky/pdf-studio. Built with PDF.js (Apache-2.0), pdf-lib (MIT), fontkit (MIT), JSZip (MIT), Sortable (MIT) and Ghostscript (AGPL-3.0). Measurements depend on the drawing being to scale – always check critical dimensions against the figured dimensions.', ['OK'])}
   ];
   const m = $('appMenu');
   const FI = '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
@@ -3863,15 +3863,16 @@ async function combineAdd(list) {
       const bytes = new Uint8Array(await f.arrayBuffer());
       const pdf = await pdfjsLib.getDocument({data: bytes.slice()}).promise;
       const id = ++fileSeq; cFiles.push({id, name: base(f.name), bytes});
+      const draws = [];
       for (let i = 0; i < pdf.numPages; i++) {
         const pg = await pdf.getPage(i + 1), vp = pg.getViewport({scale: 1});
         const p = {key: ++keySeq, fileId: id, idx: i, rot: 0, w: vp.width, h: vp.height};
         cPages.push(p);
         const s = 240 / Math.max(vp.width, vp.height), v2 = pg.getViewport({scale: s});
         const c = document.createElement('canvas'); c.width = Math.round(v2.width); c.height = Math.round(v2.height);
-        cThumbs.set(p.key, c); pg.render({canvasContext: c.getContext('2d'), viewport: v2, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise.catch(() => {});
+        cThumbs.set(p.key, c); draws.push(pg.render({canvasContext: c.getContext('2d'), viewport: v2, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise.catch(() => {}));
       }
-      pdf.destroy();
+      cRender(); await Promise.all(draws); pdf.destroy();   // close the file only once its thumbnails are drawn
     } catch (e) { toast('Could not open ' + f.name + (e?.name === 'PasswordException' ? ' (password-protected)' : '')); }
     cRender();
   }

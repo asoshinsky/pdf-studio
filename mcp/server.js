@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), {spawn} = require('child_process');
 
-const VERSION = '1.4.1';
+const VERSION = '1.4.2';
 const API_FILE = process.env.PDFSTUDIO_API_FILE || path.join(process.env.APPDATA || '', 'PDF Studio', 'api.json');
 const EXE = process.env.PDFSTUDIO_EXE || (() => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(API_FILE), 'app.json'), 'utf8')).exe; } catch (e) { return process.execPath; } })();
 

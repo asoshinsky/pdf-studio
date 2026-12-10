@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "Plain PDF",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton",
@@ -73,7 +73,7 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.4.1\n\n\u2022 The app is now called Plain PDF (the name Neat PDF was already taken in the Microsoft Store). Your settings, recent files, printer setups and tools carry over.\n\u2022 If you use the AI connector: open Settings \u2192 AI connector \u2192 Install in my AI app\u2026 once more.\n\u2022 If PDFs stop opening in the app after the update, set Plain PDF as the default PDF app again in Settings.\n\u2022 Preparation for the Microsoft Store version."
+      "releaseNotes": "What's new in 1.4.2\n\n\u2022 Combine: page thumbnails no longer come out blank.\n\u2022 About now lists the open-source parts the app is built on, and reminds you to check critical dimensions.\n\nFrom 1.4.1: the app is now called Plain PDF. If you use the AI connector, run Settings \u2192 AI connector \u2192 Install in my AI app\u2026 once more."
     },
     "extraResources": [
       {

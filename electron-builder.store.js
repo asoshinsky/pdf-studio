@@ -13,6 +13,8 @@ module.exports = {
     displayName: 'Plain PDF',
     backgroundColor: '#16181D',
     languages: ['en-US'],
+    minVersion: '10.0.17763.0',
+    maxVersionTested: '10.0.26100.0',
     artifactName: 'Plain-PDF-${version}-for-Microsoft-Store.${ext}'
   },
   publish: null
