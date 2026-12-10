@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neat PDF</title>
+<title>Plain PDF</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -367,7 +367,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
 <body>
 <div id="app">
   <header class="top">
-    <span class="menuwrap"><button class="brand" id="appBtn" aria-haspopup="menu" title="Menu"><canvas id="logo" width="52" height="52"></canvas>Neat PDF<svg class="i" viewBox="0 0 24 24" style="width:14px;opacity:.6"><path d="M6 9l6 6 6-6"/></svg></button><div id="appMenu" class="menu appm" role="menu" hidden></div></span>
+    <span class="menuwrap"><button class="brand" id="appBtn" aria-haspopup="menu" title="Menu"><canvas id="logo" width="52" height="52"></canvas>Plain PDF<svg class="i" viewBox="0 0 24 24" style="width:14px;opacity:.6"><path d="M6 9l6 6 6-6"/></svg></button><div id="appMenu" class="menu appm" role="menu" hidden></div></span>
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="view" aria-selected="true">View</button>
       <button role="tab" data-tab="combine" aria-selected="false">Combine</button>
@@ -556,7 +556,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
     <div class="pcol">
       <h2 id="prTitle">Print</h2>
       <div class="prow" id="prPrinterRow"><label>Printer <select id="prPrinter" class="sel"></select></label><button class="tb out" id="prSystem" title="Open this printer’s own settings (paper, roll, tray, quality, finishing)">Properties…</button></div>
-      <div class="prow pdev" id="prDevRow" hidden><span id="prDevTxt"></span><button class="lnk" id="prDevReset" title="Forget this printer’s settings and choose the paper here">Use Neat PDF’s paper settings</button></div>
+      <div class="prow pdev" id="prDevRow" hidden><span id="prDevTxt"></span><button class="lnk" id="prDevReset" title="Forget this printer’s settings and choose the paper here">Use Plain PDF’s paper settings</button></div>
       <div class="prow"><label>Copies <input type="number" id="prCopies" value="1" min="1" max="99" class="sel" style="width:80px"></label>
         <label class="check"><input type="checkbox" id="prGray"> Greyscale</label>
         <label class="check"><input type="checkbox" id="prMarks" checked> Markups</label></div>
@@ -587,7 +587,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
   <div id="uNotes"></div>
   <div class="ubar" id="uBar" hidden><i id="uFill"></i></div><p class="sub" id="uMsg" style="margin:0"></p>
   <div class="dfoot"><button class="tb out" id="uLater">Not now</button><button class="tb pri" id="uGo">Download and install</button></div></div></div>
-<div id="uOverlay" hidden><canvas id="uLogo2" width="160" height="160"></canvas><h2>Installing Neat PDF <span id="uOvVer"></span></h2><p>The app will reopen by itself in a few seconds.</p></div>
+<div id="uOverlay" hidden><canvas id="uLogo2" width="160" height="160"></canvas><h2>Installing Plain PDF <span id="uOvVer"></span></h2><p>The app will reopen by itself in a few seconds.</p></div>
 <div id="hDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="hTitle"><div class="box help"><h2 id="hTitle">Tools and shortcuts</h2><div id="hBody"></div><div class="dfoot"><button class="tb pri" id="hClose">Close</button></div></div></div>
 <div id="stDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="box small sets"><h2 id="stTitle">Settings</h2>
   <fieldset><legend>Text</legend><div class="prow"><label>Default font <select id="stFont" class="sel"></select></label><label>Size (pt) <input id="stSize" type="number" min="3" max="300" step="0.5" class="sel" style="width:80px"></label></div></fieldset>
@@ -601,11 +601,11 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
   <fieldset><legend>Viewing</legend><div class="prow"><label>Open files at <select id="stFit" class="sel"><option value="page">Fit page</option><option value="width">Fit width</option></select></label></div>
     <label class="check"><input type="checkbox" id="stThumbs"> Show the page strip</label></fieldset>
   <fieldset id="stAiRow" hidden><legend>AI connector</legend>
-    <p class="sub" style="margin:0">Lets an AI assistant on this PC work in Neat PDF when you ask it to: open and read PDFs, look at pages, add clouds, text and measurements, find and replace, save, export and print. Works with desktop AI apps that support connectors (MCP).</p>
+    <p class="sub" style="margin:0">Lets an AI assistant on this PC work in Plain PDF when you ask it to: open and read PDFs, look at pages, add clouds, text and measurements, find and replace, save, export and print. Works with desktop AI apps that support connectors (MCP).</p>
     <label class="check"><input type="checkbox" id="stAiOn"> Turn on the AI connector</label>
-    <div class="prow"><button class="tb out" id="stAiClaude" title="Creates the Neat PDF connector file and opens it, so your AI app can install it">Install in my AI app…</button><button class="tb out" id="stAiCopy" title="For AI apps that are set up with a config file instead">Copy setup text</button></div>
+    <div class="prow"><button class="tb out" id="stAiClaude" title="Creates the Plain PDF connector file and opens it, so your AI app can install it">Install in my AI app…</button><button class="tb out" id="stAiCopy" title="For AI apps that are set up with a config file instead">Copy setup text</button></div>
     <p class="sub" id="stAiTxt" style="margin:0"></p></fieldset>
-  <fieldset id="stDefRow" hidden><legend>Default PDF app</legend><p class="sub" id="stDefTxt" style="margin:0"></p><button class="tb out" id="stDefBtn" hidden>Make Neat PDF the default…</button></fieldset>
+  <fieldset id="stDefRow" hidden><legend>Default PDF app</legend><p class="sub" id="stDefTxt" style="margin:0"></p><button class="tb out" id="stDefBtn" hidden>Make Plain PDF the default…</button></fieldset>
   <div class="dfoot"><button class="tb out" id="stCancel">Cancel</button><button class="tb pri" id="stOk">Save</button></div></div></div>
 <div id="cDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="box small"><h2 id="cTitle"></h2><p id="cText" class="sub" style="margin:0;font-size:14px"></p><div class="dfoot" id="cBtns"></div></div></div>
 <div id="ctx" class="menu ctxm" role="menu" hidden></div>
@@ -626,7 +626,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
   <div class="dfoot"><span class="msg" id="lkMsg"></span><button class="tb out danger" id="lkRemove">Remove link</button><button class="tb out" id="lkCancel">Cancel</button><button class="tb pri" id="lkOk">OK</button></div>
 </div></div>
 <div id="pwDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle"><div class="box small"><h2 id="pwTitle">Save with password</h2>
-  <p class="sub" style="margin:0">Saves a copy that asks for this password when it is opened. Keep the password safe – nobody, including Neat PDF, can open the file without it.</p>
+  <p class="sub" style="margin:0">Saves a copy that asks for this password when it is opened. Keep the password safe – nobody, including Plain PDF, can open the file without it.</p>
   <label>Password <input type="password" id="pw1" autocomplete="new-password"></label>
   <label>Type it again <input type="password" id="pw2" autocomplete="new-password"></label>
   <div class="dfoot"><span class="msg" id="pwMsg"></span><button class="tb out" id="pwCancel">Cancel</button><button class="tb pri" id="pwOk">Save…</button></div>
@@ -715,7 +715,7 @@ let desktop = null, downloads = null;
       if (desktop.native) nativeInit(); else loadFonts();
     } else if ((await desktop?.install?.state()) === 'available') {
       const b = $('installBtn'); b.hidden = false;
-      b.onclick = () => desktop.install.request().then(r => { if (r === 'installed') toast('Installing Neat PDF…'); }).catch(() => {});
+      b.onclick = () => desktop.install.request().then(r => { if (r === 'installed') toast('Installing Plain PDF…'); }).catch(() => {});
     }
   } catch (e) {}
 })();
@@ -736,11 +736,12 @@ async function nativeInit() {
     if (st.notes !== undefined && st.state === 'available') $('uNotes').textContent = st.notes.trim();
     $('uBar').hidden = st.state !== 'downloading' && st.state !== 'ready';
     $('uFill').style.width = (st.state === 'ready' ? 100 : st.percent || 0) + '%';
-    $('uMsg').textContent = st.state === 'downloading' ? `Downloading… ${st.percent || 0}%` : st.state === 'ready' ? 'Downloaded. Neat PDF will close, install the update and reopen.' : st.state === 'error' && !$('uDlg').hidden ? 'Something went wrong: ' + st.message : '';
+    $('uMsg').textContent = st.state === 'downloading' ? `Downloading… ${st.percent || 0}%` : st.state === 'ready' ? 'Downloaded. Plain PDF will close, install the update and reopen.' : st.state === 'error' && !$('uDlg').hidden ? 'Something went wrong: ' + st.message : '';
     $('uGo').textContent = st.state === 'ready' ? 'Restart and install' : st.state === 'downloading' ? 'Downloading…' : 'Download and install';
     $('uGo').disabled = st.state === 'downloading';
     if (st.state === 'error' && checking) toast(/404|Unable to find latest|HttpError/i.test(st.message) ? 'No update channel is set up yet.' : 'Could not check for updates: ' + st.message);
-    if (st.state === 'none' && checking) toast('Neat PDF is up to date (v' + ver + ').');
+    if (st.state === 'store' && checking) toast('Plain PDF gets its updates from the Microsoft Store.');
+    if (st.state === 'none' && checking) toast('Plain PDF is up to date (v' + ver + ').');
     if (st.state !== 'idle') checking = false;
   };
   let checking = false;
@@ -758,7 +759,7 @@ async function nativeInit() {
   n.onCloseRequest?.(async () => {
     const dirty = tabs.filter(t => (t === active ? V.dirty : t.dirty));
     if (!dirty.length) return n.forceClose();
-    const a = await choose('Close Neat PDF?', `Unsaved changes in ${dirty.map(t => (t === active ? V.name : t.name) + '.pdf').join(', ')} will be lost.`, ['Cancel', 'Close without saving']);
+    const a = await choose('Close Plain PDF?', `Unsaved changes in ${dirty.map(t => (t === active ? V.name : t.name) + '.pdf').join(', ')} will be lost.`, ['Cancel', 'Close without saving']);
     if (a === 1) n.forceClose();
   });
   $('verBtn').onclick = () => { checking = true; toast('Checking for updates…'); n.update.check(); };
@@ -1027,7 +1028,7 @@ function showTab(t) {
   DOCKEYS.forEach(k => { V[k] = t[k]; });
   $('vEmpty').hidden = true; pagesEl.hidden = false;
   for (const id of ['vSave', 'vPrint', 'ePages']) $(id).disabled = false;
-  document.title = V.name + ' – Neat PDF';
+  document.title = V.name + ' – Plain PDF';
   pagesEl.replaceChildren(); rebuild(); renderBookmarks(); layout(true);
   requestAnimationFrame(() => { scroller.scrollLeft = t.sx || 0; scroller.scrollTop = t.sy || 0; updateCur(); });
   renderTabs();
@@ -1038,7 +1039,7 @@ function emptyState() {
   pagesEl.replaceChildren(); $('thumbs').replaceChildren(); $('vEmpty').hidden = false; pagesEl.hidden = true;
   for (const id of ['vSave', 'vPrint', 'ePages']) $(id).disabled = true;
   $('vCount').textContent = '/ 0'; $('vPage').value = 0; $('vZoom').textContent = '–'; $('vName').textContent = '';
-  document.title = 'Neat PDF'; renderBookmarks(); renderTabs();
+  document.title = 'Plain PDF'; renderBookmarks(); renderTabs();
 }
 function renderTabs() {
   const bar = $('docTabs'); if (!bar) return;
@@ -1099,7 +1100,7 @@ async function openBytes(bytes, name, path) {
   V.outline = (await resolveOutline(d)).map(o => ({...o, pg: o.idx === null ? null : V.pages[o.idx]}));
   renderBookmarks();
   $('vEmpty').hidden = true; pagesEl.hidden = false;
-  document.title = name + ' – Neat PDF';
+  document.title = name + ' – Plain PDF';
   for (const id of ['vSave', 'vPrint', 'ePages']) $(id).disabled = false;
   pagesEl.replaceChildren(); rebuild(); layout(true); scroller.scrollTo(0, 0); updateCur(); renderTabs();
 }
@@ -2225,8 +2226,8 @@ let aiSnippet = '';
 function aiShow(r) {
   if (!r) return; if (r.error) { $('stAiTxt').textContent = r.error; return; }
   aiSnippet = r.snippet || ''; $('stAiOn').checked = !!r.on;
-  $('stAiTxt').textContent = r.bundle ? (r.opened ? 'Your AI app should now ask to install “Neat PDF” – accept it, then restart the app if asked.' : 'Your AI app didn’t open the connector by itself. In its settings, find Extensions or Connectors, choose install from file and pick “Neat PDF.mcpb” (now in your Downloads folder).') + ' Then ask it things like “cloud the changes on sheet A-200 in Neat PDF”.'
-    : r.on ? 'The connector is on. If your AI app doesn’t list Neat PDF yet, press Install in my AI app.' : 'The connector is off.';
+  $('stAiTxt').textContent = r.bundle ? (r.opened ? 'Your AI app should now ask to install “Plain PDF” – accept it, then restart the app if asked.' : 'Your AI app didn’t open the connector by itself. In its settings, find Extensions or Connectors, choose install from file and pick “Plain PDF.mcpb” (now in your Downloads folder).') + ' Then ask it things like “cloud the changes on sheet A-200 in Plain PDF”.'
+    : r.on ? 'The connector is on. If your AI app doesn’t list Plain PDF yet, press Install in my AI app.' : 'The connector is off.';
 }
 async function aiStatus() { if (desktop?.native?.aiConnector) aiShow(await desktop.native.aiConnector('status')); }
 $('stAiOn').onchange = async e => aiShow(await desktop.native.aiConnector(e.target.checked ? 'on' : 'off'));
@@ -2236,18 +2237,18 @@ $('stAiCopy').onclick = async () => { if (!aiSnippet) await aiStatus(); try { aw
 async function refreshDefault() {
   const n = desktop?.native; if (!n?.defaultApp) return null;
   const st = await n.defaultApp('status').catch(() => null);
-  $('stDefTxt').textContent = !st ? '' : st.isDefault ? 'Neat PDF is your default PDF app.' : `PDFs currently open in ${st.name || 'another app'} when opened from browsers, Teams or email.`;
+  $('stDefTxt').textContent = !st ? '' : st.isDefault ? 'Plain PDF is your default PDF app.' : `PDFs currently open in ${st.name || 'another app'} when opened from browsers, Teams or email.`;
   $('stDefBtn').hidden = !st || st.isDefault;
   return st;
 }
-async function makeDefault() { await desktop?.native?.defaultApp('open'); toast('In Windows Settings, choose Neat PDF for .pdf files.'); }
+async function makeDefault() { await desktop?.native?.defaultApp('open'); toast('In Windows Settings, choose Plain PDF for .pdf files.'); }
 $('stDefBtn').onclick = makeDefault;
 async function defaultBanner() {
   const st = await refreshDefault(); if (!st) return;
   if (st.isDefault) { lsSet('pdfstudio.wasDefault', true); $('defBanner').hidden = true; return; }
   const lost = lsGet('pdfstudio.wasDefault', false);   // it was the default, and something (e.g. Windows or another app) switched it back
   const ask = lsGet('pdfstudio.defAsk', 0); if (!lost && (ask === 'never' || (typeof ask === 'number' && Date.now() < ask))) return;
-  $('defTxt').textContent = lost ? `Neat PDF is no longer your default PDF app — Windows or another program switched PDFs back to ${st.name || 'another app'}.` : `PDFs you open from your browser, Teams or email go to ${st.name || 'another app'}, because Neat PDF isn’t your default PDF app.`;
+  $('defTxt').textContent = lost ? `Plain PDF is no longer your default PDF app — Windows or another program switched PDFs back to ${st.name || 'another app'}.` : `PDFs you open from your browser, Teams or email go to ${st.name || 'another app'}, because Plain PDF isn’t your default PDF app.`;
   $('defBanner').hidden = false;
 }
 $('defMake').onclick = async () => { await makeDefault(); $('defBanner').hidden = true; };
@@ -2274,7 +2275,7 @@ function openAppMenu() {
     '-',
     {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp},
     ...(nat ? [{label: 'Check for updates', act: () => $('verBtn').click()}] : []),
-    {label: 'About Neat PDF', act: () => choose('Neat PDF' + (nat ? ' ' + $('verBtn').textContent : ''), 'View, mark up, measure, combine, compress and print PDFs. Source and releases: github.com/asoshinsky/pdf-studio. Uses PDF.js, pdf-lib and Ghostscript.', ['OK'])}
+    {label: 'About Plain PDF', act: () => choose('Plain PDF' + (nat ? ' ' + $('verBtn').textContent : ''), 'View, mark up, measure, combine, compress and print PDFs. Source and releases: github.com/asoshinsky/pdf-studio. Uses PDF.js, pdf-lib and Ghostscript.', ['OK'])}
   ];
   const m = $('appMenu');
   const FI = '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
@@ -2637,7 +2638,7 @@ function flattenPageAnnots(out, cp) {   // paint other apps' markups and form fi
   }
   cp.node.set(PDFName.of('Annots'), ctx.obj(keep));
 }
-async function readSavedMarkups(bytes) {   // markups Neat PDF saved earlier: lift them back out so they stay editable
+async function readSavedMarkups(bytes) {   // markups Plain PDF saved earlier: lift them back out so they stay editable
   const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let found = false; for (let i = 0, k = 0, pat = '/PDFStudio'; i < u.length; i++) { if (u[i] === pat.charCodeAt(k)) { if (++k === pat.length) { found = true; break; } } else k = u[i] === 47 ? 1 : 0; }
   if (!found) return null;
@@ -2816,7 +2817,7 @@ async function autoLinkSheets() {
   pagesHit.forEach(drawAnn);
   toast(`Added ${n} link${n === 1 ? '' : 's'} on ${pagesHit.size} page${pagesHit.size === 1 ? '' : 's'}. Click a link to jump; Ctrl+click to select it.`);
 }
-/* --- AI connector: the tools an AI assistant can use through the Neat PDF connector --- */
+/* --- AI connector: the tools an AI assistant can use through the Plain PDF connector --- */
 const API = (() => {
   const MM = 72 / 25.4, COLORS = Object.fromEntries(PALETTE.map(([c, n]) => [n.toLowerCase(), c]));
   const col = c => !c ? V.color : /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : COLORS[String(c).toLowerCase()] || V.color;
@@ -2826,9 +2827,9 @@ const API = (() => {
     if (file) {
       const f = norm(String(file)), t = tabs.find(t => t.path && norm(t.path).toLowerCase() === f.toLowerCase()) || tabs.find(t => (t === active ? V.name : t.name) === base(f.split('/').pop()));
       if (t) { if (t !== active) { showTab(t); await frame(); } }
-      else { if (!desktop?.fs) throw new Error('Opening files by path needs the installed Neat PDF app.'); await openPath(f); await frame(); if (!V.pages.length) throw new Error('Could not open ' + file); }
+      else { if (!desktop?.fs) throw new Error('Opening files by path needs the installed Plain PDF app.'); await openPath(f); await frame(); if (!V.pages.length) throw new Error('Could not open ' + file); }
     }
-    if (!V.pages.length) throw new Error('No document is open in Neat PDF. Pass "file" with the path of a PDF to open it.');
+    if (!V.pages.length) throw new Error('No document is open in Plain PDF. Pass "file" with the path of a PDF to open it.');
     return active;
   }
   const page = n => { const pg = V.pages[(n | 0) - 1]; if (!pg) throw new Error(`Page ${n} does not exist – the document has ${V.pages.length} page${V.pages.length === 1 ? '' : 's'}.`); return pg; };
@@ -2934,7 +2935,7 @@ const API = (() => {
       return {done: action, pages: V.pages.length};
     },
     async save_document({file, path, flatten}) {
-      await doc(file); if (!desktop?.fs) throw new Error('Saving to disk needs the installed Neat PDF app.');
+      await doc(file); if (!desktop?.fs) throw new Error('Saving to disk needs the installed Plain PDF app.');
       if (V.pages.some(pg => pg.annots.some(a => a.t === 'redact'))) await applyRedactions(true);
       let p = path ? norm(String(path)) : V.path; if (!p) throw new Error('This document has never been saved – pass "path" (a full path ending in .pdf).');
       if (!/\.pdf$/i.test(p)) p += '.pdf';
@@ -2942,7 +2943,7 @@ const API = (() => {
       if (!flatten) { V.path = p; V.name = base(p.split('/').pop()); markSaved(); renderTabs(); }
       addRecent(p); return {saved: p.replace(/\//g, '\\'), bytes: bytes.length, flattened: !!flatten};
     },
-    async list_printers() { const l = await desktop?.native?.printers?.(); if (!l) throw new Error('Printing to a chosen printer needs the installed Neat PDF app.'); return l.map(p => ({name: p.name, default: !!p.isDefault, uses_saved_properties: !!PRDEV[p.name]})); },
+    async list_printers() { const l = await desktop?.native?.printers?.(); if (!l) throw new Error('Printing to a chosen printer needs the installed Plain PDF app.'); return l.map(p => ({name: p.name, default: !!p.isDefault, uses_saved_properties: !!PRDEV[p.name]})); },
     async print_document({file, printer, pages, copies, paper, fit, grayscale, include_markups}) {
       await doc(file); openPrint(); await new Promise(r => setTimeout(r, 300));
       if (printer) { if (![...$('prPrinter').options].some(o => o.value === printer)) { $('prDlg').hidden = true; throw new Error('No printer called ' + printer + '. Use list_printers.'); } $('prPrinter').value = printer; $('prPrinter').dispatchEvent(new Event('change')); }
@@ -2954,13 +2955,13 @@ const API = (() => {
       return {sent_to: pr, note: prDev() ? 'Using the printer settings saved in Properties.' : 'Printing in the background.'};
     },
     async export_images({file, pages, format, dpi, folder}) {
-      await doc(file); if (!desktop?.fs) throw new Error('Needs the installed Neat PDF app.'); if (!folder) throw new Error('folder is required');
+      await doc(file); if (!desktop?.fs) throw new Error('Needs the installed Plain PDF app.'); if (!folder) throw new Error('folder is required');
       const dir = norm(String(folder)).replace(/\/$/, ''), list = (pages?.length ? pages : V.pages.map((_, i) => i + 1)), ext = /jpe?g/i.test(format) ? 'jpg' : 'png', out = [];
       for (const n of list) { const b = await pageImage(page(n), Math.max(36, Math.min(600, +dpi || 150)), true, ext); const p = `${dir}/${(V.name || 'page').replace(/\.pdf$/i, '')} p${n}.${ext}`; await desktop.fs.writeFile(p, new Uint8Array(await b.arrayBuffer())); out.push(p.replace(/\//g, '\\')); }
       return {files: out};
     },
     async combine_pdfs({paths, output_path}) {
-      if (!desktop?.fs) throw new Error('Needs the installed Neat PDF app.'); if (!paths?.length || !output_path) throw new Error('paths and output_path are required');
+      if (!desktop?.fs) throw new Error('Needs the installed Plain PDF app.'); if (!paths?.length || !output_path) throw new Error('paths and output_path are required');
       const {PDFDocument} = PDFLib, outDoc = await PDFDocument.create();
       for (const p of paths) { const src = await PDFDocument.load(await desktop.fs.readFile(norm(String(p))), {ignoreEncryption: true}); (await outDoc.copyPages(src, src.getPageIndices())).forEach(x => outDoc.addPage(x)); }
       let o = norm(String(output_path)); if (!/\.pdf$/i.test(o)) o += '.pdf';
@@ -3140,7 +3141,7 @@ async function buildBytes(list = V.pages, opts = {}) {
     d.PDFStudio = PDFHexString.fromText(JSON.stringify(keep)); madeAnnots = true;
     cp.node.addAnnot(ctx.register(ctx.obj(d)));
   }
-  return out.save(madeAnnots ? {useObjectStreams: false} : undefined);   // keeps Neat PDF's markup data findable when the file is reopened
+  return out.save(madeAnnots ? {useObjectStreams: false} : undefined);   // keeps Plain PDF's markup data findable when the file is reopened
 }
 function addOutline(doc, items) {
   if (!items.length) return;
@@ -3161,7 +3162,7 @@ async function saveCurrent() {
   if (!(await redactionsBeforeSave())) return false;
   const t = active, r = await saveFile(() => buildBytes(), V.name);
   if (!r) return false;
-  if (t === active) { if (typeof r === 'string') { V.path = r; V.name = base(r.split('/').pop()); document.title = V.name + ' – Neat PDF'; } markSaved(); renderTabs(); }
+  if (t === active) { if (typeof r === 'string') { V.path = r; V.name = base(r.split('/').pop()); document.title = V.name + ' – Plain PDF'; } markSaved(); renderTabs(); }
   return true;
 }
 /* middle-button pan */
@@ -3331,9 +3332,9 @@ async function doPrintNative(list, o, run, dev) {   // print with the settings c
     const pages = []; let sheet = null;
     const n = await printImages(list, o, run, async (blob, L) => { if (!sheet) sheet = [L.W, L.H]; pages.push({png: await blob.arrayBuffer(), cx: L.W / 2, cy: L.H / 2, w: L.w, h: L.h, rot: L.rotate}); });
     $('tMsg').textContent = 'Sending to printer…';
-    const r = await desktop.native.printNative({printer: o.printer, devmode: dev.devmode, copies: run.copies, sheet, pages, name: V.name || 'Neat PDF'});
+    const r = await desktop.native.printNative({printer: o.printer, devmode: dev.devmode, copies: run.copies, sheet, pages, name: V.name || 'Plain PDF'});
     if (r?.ok) toast(`Sent ${n} page${n > 1 ? 's' : ''} to ${o.printer}.`);
-    else toast('Printing failed: ' + (r?.error || 'unknown error') + ' — you can use “Use Neat PDF’s paper settings” in the print window and try again.');
+    else toast('Printing failed: ' + (r?.error || 'unknown error') + ' — you can use “Use Plain PDF’s paper settings” in the print window and try again.');
   } catch (e) { toast('Could not print: ' + (e.message || e)); }
 }
 async function doPrint(list, o, run) {

@@ -1,4 +1,4 @@
-// Neat PDF – Windows shell around the same page the web version uses.
+// Plain PDF – Windows shell around the same page the web version uses.
 const {app, BrowserWindow, protocol, net, ipcMain, dialog, shell, Menu} = require('electron');
 const path = require('path');
 const fs = require('fs/promises');
@@ -10,8 +10,12 @@ let autoUpdater = null;
 try { ({autoUpdater} = require('electron-updater')); } catch (e) {}
 
 // Settings, recent files, printer setups and the AI connector live in the folder the app used
-// under its first name, so the rename to Neat PDF keeps all of them.
+// under its first name, so the renames (Neat PDF, then Plain PDF) keep all of them.
 app.setPath('userData', path.join(app.getPath('appData'), 'PDF Studio'));
+
+// Microsoft Store (MSIX) install: its package name, for starting the app and for Windows' default-app settings.
+const STORE = (() => { if (!process.windowsStore) return null; const m = process.execPath.match(/WindowsApps\\([^\\]+)\\/i); if (!m) return null;
+  const name = m[1].split('_')[0], hash = m[1].split('__')[1]; if (!hash) return null; const pfn = name + '_' + hash; return {pfn, aumid: pfn + '!PlainPDF'}; })();
 
 protocol.registerSchemesAsPrivileged([{scheme: 'app', privileges: {standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true}}]);
 
@@ -51,7 +55,7 @@ else {
 function createWindow() {
   win = new BrowserWindow({
     width: 1360, height: 880, minWidth: 900, minHeight: 600, show: false, backgroundColor: '#16181d',
-    title: 'Neat PDF', icon: path.join(__dirname, 'ui', 'icon.png'),
+    title: 'Plain PDF', icon: path.join(__dirname, 'ui', 'icon.png'),
     webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, spellcheck: false}
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
@@ -148,12 +152,14 @@ ipcMain.handle('print-native', async (_e, job) => {
       lines.push([f, n(p.cx), n(p.cy), n(p.w), n(p.h), p.rot ? 1 : 0].join('|'));
     }
     const jf = path.join(tmp, 'job.txt'); await fs.writeFile(jf, lines.join('\r\n'));
-    return await runHelper({PSP_MODE: 'print', PSP_PRINTER: job.printer, PSP_DEVFILE: await devFile(tmp, job.devmode), PSP_JOB: jf, PSP_DOC: job.name || 'Neat PDF'}, 30 * 60e3);
+    return await runHelper({PSP_MODE: 'print', PSP_PRINTER: job.printer, PSP_DEVFILE: await devFile(tmp, job.devmode), PSP_JOB: jf, PSP_DOC: job.name || 'Plain PDF'}, 30 * 60e3);
   } finally { setTimeout(() => fs.rm(tmp, {recursive: true, force: true}).catch(() => {}), 60e3); }
 });
-// --- AI connector: a local, token-protected API that the Neat PDF MCP server (mcp/server.js) talks to ---
+// --- AI connector: a local, token-protected API that the Plain PDF MCP server (mcp/server.js) talks to ---
 const http = require('http'), crypto = require('crypto');
-const apiFile = () => path.join(app.getPath('userData'), 'api.json'), aiFlag = () => path.join(app.getPath('userData'), 'ai-connector-on');
+// In the Store version Windows keeps the app's AppData private, so the connection file goes where the AI app can read it.
+const apiFile = () => { if (!process.windowsStore) return path.join(app.getPath('userData'), 'api.json'); const d = path.join(os.homedir(), '.plainpdf'); try { fss.mkdirSync(d, {recursive: true}); } catch (e) {} return path.join(d, 'api.json'); },
+      aiFlag = () => path.join(app.getPath('userData'), 'ai-connector-on');
 let apiServer = null;
 function startApi() {
   if (apiServer) return;
@@ -168,7 +174,7 @@ function startApi() {
     req.on('end', async () => {
       try {
         const {tool, args} = JSON.parse(body);
-        if (!win) return send(503, {ok: false, error: 'Neat PDF is starting – try again in a moment.'});
+        if (!win) return send(503, {ok: false, error: 'Plain PDF is starting – try again in a moment.'});
         await rendererReady;
         if (win.isMinimized()) win.restore();
         send(200, await win.webContents.executeJavaScript(`window.__api(${JSON.stringify(String(tool))}, ${JSON.stringify(args || {})})`, true));
@@ -194,19 +200,20 @@ async function buildBundle() {   // an .mcpb connector package (MCP Bundle) that
   const src = path.join(__dirname, 'mcp', 'server.js'), zip = new JSZip();
   const tools = (await fs.readFile(src, 'utf8')).match(/\{name: '[a-z_]+', description: '[^']*'/g).map(m => { const [, name, description] = m.match(/name: '([^']+)', description: '([^']*)'/); return {name, description}; });
   zip.file('manifest.json', JSON.stringify({
-    manifest_version: '0.3', name: 'pdf-studio', display_name: 'Neat PDF', version: app.getVersion(),
-    description: 'Work in Neat PDF: open, read and look at PDFs, add clouds, text and measurements, find and replace, save, export and print.',
+    manifest_version: '0.3', name: 'pdf-studio', display_name: 'Plain PDF', version: app.getVersion(),
+    description: 'Work in Plain PDF: open, read and look at PDFs, add clouds, text and measurements, find and replace, save, export and print.',
     author: {name: 'Anton', url: 'https://github.com/asoshinsky/pdf-studio'}, icon: 'icon.png',
-    server: {type: 'node', entry_point: 'server/index.js', mcp_config: {command: 'node', args: ['${__dirname}/server/index.js'], env: {PDFSTUDIO_EXE: process.execPath, PDFSTUDIO_API_FILE: apiFile()}}},
+    server: {type: 'node', entry_point: 'server/index.js', mcp_config: {command: 'node', args: ['${__dirname}/server/index.js'], env: {PDFSTUDIO_EXE: process.execPath, PDFSTUDIO_API_FILE: apiFile(), ...(STORE ? {PDFSTUDIO_LAUNCH: 'shell:AppsFolder\\' + STORE.aumid} : {})}}},
     tools, compatibility: {platforms: ['win32'], runtimes: {node: '>=16.0.0'}}
   }, null, 2));
   zip.file('server/index.js', await fs.readFile(src));
   try { zip.file('icon.png', await fs.readFile(path.join(__dirname, 'ui', 'icon.png'))); } catch (e) {}
-  const out = path.join(app.getPath('downloads'), 'Neat PDF.mcpb');
+  const out = path.join(app.getPath('downloads'), 'Plain PDF.mcpb');
   await fs.writeFile(out, await zip.generateAsync({type: 'nodebuffer', compression: 'DEFLATE'}));
   return out;
 }
 function dropOldConfigEntry() {   // 1.3.0 wrote a classic config entry; the bundle replaces it
+  if (process.windowsStore) return;
   for (const p of claudeConfigs()) { const j = readJson(p); if (j?.mcpServers?.['pdf-studio']) { try { fss.copyFileSync(p, p + '.bak'); delete j.mcpServers['pdf-studio']; fss.writeFileSync(p, JSON.stringify(j, null, 2)); } catch (e) {} } }
 }
 ipcMain.handle('ai-connector', async (_e, op) => {
@@ -259,10 +266,11 @@ const regGet = (key, val) => new Promise(res => execFile('reg', ['query', key, '
 const PROG_NAMES = {'Acrobat.Document.DC': 'Adobe Acrobat', 'AcroExch.Document.DC': 'Adobe Acrobat', 'MSEdgePDF': 'Microsoft Edge', 'ChromePDF': 'Google Chrome', 'ChromeHTML': 'Google Chrome', 'FirefoxPDF': 'Firefox', 'Bluebeam.Revu.pdf': 'Bluebeam Revu'};
 ipcMain.handle('default-app', async (_e, op) => {
   if (process.platform !== 'win32') return null;
-  if (op === 'open') { try { await shell.openExternal('ms-settings:defaultapps?registeredAppUser=Neat%20PDF'); } catch (e) { await shell.openExternal('ms-settings:defaultapps'); } return true; }
+  if (op === 'open') { try { await shell.openExternal(STORE ? 'ms-settings:defaultapps?registeredAUMID=' + encodeURIComponent(STORE.aumid) : 'ms-settings:defaultapps?registeredAppUser=Plain%20PDF'); } catch (e) { await shell.openExternal('ms-settings:defaultapps'); } return true; }
   const base = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.pdf\\';
   const prog = (await regGet(base + 'UserChoiceLatest', 'ProgId')) || (await regGet(base + 'UserChoice', 'ProgId'));
-  const ours = !!prog && (prog === 'PDF Document' || /Neat PDF/i.test(prog));
+  let ours = !!prog && (prog === 'PDF Document' || /Plain PDF/i.test(prog));
+  if (!ours && prog && /^AppX/i.test(prog)) ours = /PlainPDF/i.test((await regGet('HKCU\\Software\\Classes\\' + prog + '\\Application', 'AppUserModelID')) || '');
   const name = prog ? (PROG_NAMES[prog] || Object.entries(PROG_NAMES).find(([k]) => prog.startsWith(k.split('.')[0]))?.[1] || prog.replace(/^Applications\\/, '').replace(/\.exe$/i, '')) : null;
   return {isDefault: ours, prog, name};
 });
@@ -272,7 +280,7 @@ ipcMain.handle('force-close', () => { forceClose = true; win?.close(); });
 let updState = {state: 'idle'};
 const sendUpd = s => { updState = s; win?.webContents.send('update', s); };
 function setupUpdater() {
-  if (!autoUpdater || !app.isPackaged) return;
+  if (!autoUpdater || !app.isPackaged || process.windowsStore) return;   // the Store updates its own installs
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
   const notesOf = r => (Array.isArray(r) ? r.map(x => x.note || '').join('\n') : String(r || '')).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li|h\d)>/gi, '\n').replace(/<li>/gi, '• ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').trim();
@@ -286,6 +294,7 @@ function setupUpdater() {
   setInterval(check, 4 * 3600 * 1000);
 }
 ipcMain.handle('update', async (_e, op) => {
+  if (process.windowsStore) return {state: op === 'check' ? 'store' : 'none'};
   if (!autoUpdater || !app.isPackaged) return {state: 'none'};
   if (op === 'state') return updState;
   if (op === 'check') { try { await autoUpdater.checkForUpdates(); } catch (e) { sendUpd({state: 'error', message: e.message}); } return updState; }

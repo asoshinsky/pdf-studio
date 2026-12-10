@@ -1,0 +1,19 @@
+// Microsoft Store package (.appx). Same app as the installer, plus the Store identity from Partner Center
+// and the .pdf file association that the package manifest registers (the installer does this in installer.nsh).
+// Built by the release workflow: electron-builder --win appx --config electron-builder.store.js
+const base = require('./package.json').build;
+module.exports = {
+  ...base,
+  fileAssociations: [{ext: 'pdf', name: 'pdf', description: 'PDF document'}],
+  appx: {
+    identityName: 'asoshinsky.PlainPDF',
+    publisher: 'CN=C99B29F7-7E9D-4951-AA57-98192FAD4B17',
+    publisherDisplayName: 'asoshinsky',
+    applicationId: 'PlainPDF',
+    displayName: 'Plain PDF',
+    backgroundColor: '#16181D',
+    languages: ['en-US'],
+    artifactName: 'Plain-PDF-${version}-for-Microsoft-Store.${ext}'
+  },
+  publish: null
+};

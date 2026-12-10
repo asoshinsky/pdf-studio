@@ -18,6 +18,14 @@ jobs:
       - run: npx electron-builder --win nsis --x64 --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build the Microsoft Store package and attach it to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npx electron-builder --win appx --x64 --config electron-builder.store.js --publish never
+          VERSION=$(node -p "require('./package.json').version")
+          gh release upload "v$VERSION" dist/*.appx --clobber
       - name: Copy release notes to the GitHub release
         shell: bash
         env:

@@ -1,4 +1,4 @@
-# Neat PDF print helper runner. Everything comes in through environment variables (no quoting issues).
+# Plain PDF print helper runner. Everything comes in through environment variables (no quoting issues).
 $ErrorActionPreference = 'Stop'
 try {
   if (-not ([System.Management.Automation.PSTypeName]'PdfStudioPrint').Type) {

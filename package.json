@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
-  "productName": "Neat PDF",
-  "version": "1.4.0",
+  "productName": "Plain PDF",
+  "version": "1.4.1",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton",
@@ -18,7 +18,7 @@
   },
   "build": {
     "appId": "ie.anton.pdfstudio",
-    "productName": "Neat PDF",
+    "productName": "Plain PDF",
     "files": [
       "main.js",
       "preload.js",
@@ -53,10 +53,10 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Neat PDF",
+      "shortcutName": "Plain PDF",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
-      "artifactName": "Neat-PDF-Setup-${version}.${ext}",
+      "artifactName": "Plain-PDF-Setup-${version}.${ext}",
       "installerSidebar": "build/installerSidebar.bmp",
       "uninstallerSidebar": "build/uninstallerSidebar.bmp",
       "installerHeader": "build/installerHeader.bmp",
@@ -73,7 +73,7 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.4.0\n\n\u2022 PDF Studio is now called Neat PDF. Your settings, recent files, printer setups and tools carry over.\n\u2022 If you use the AI connector: open Settings \u2192 AI connector \u2192 Install in my AI app\u2026 once more, so your AI app finds the renamed app.\n\u2022 If PDFs stop opening in the app after the update, set Neat PDF as the default PDF app again in Settings."
+      "releaseNotes": "What's new in 1.4.1\n\n\u2022 The app is now called Plain PDF (the name Neat PDF was already taken in the Microsoft Store). Your settings, recent files, printer setups and tools carry over.\n\u2022 If you use the AI connector: open Settings \u2192 AI connector \u2192 Install in my AI app\u2026 once more.\n\u2022 If PDFs stop opening in the app after the update, set Plain PDF as the default PDF app again in Settings.\n\u2022 Preparation for the Microsoft Store version."
     },
     "extraResources": [
       {

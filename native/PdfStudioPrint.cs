@@ -1,4 +1,4 @@
-// Neat PDF Windows print helper: shows the printer's own Printing Preferences
+// Plain PDF Windows print helper: shows the printer's own Printing Preferences
 // (DocumentProperties) and prints page images with the chosen driver settings (DEVMODE).
 // Compiled at runtime by Windows PowerShell (Add-Type), so it must stay C# 5.
 using System;
@@ -89,7 +89,7 @@ public static class PdfStudioPrint {
     if (pages.Count == 0) return;
 
     PrintDocument pd = new PrintDocument();
-    pd.DocumentName = String.IsNullOrEmpty(docName) ? "Neat PDF" : docName;
+    pd.DocumentName = String.IsNullOrEmpty(docName) ? "Plain PDF" : docName;
     pd.PrinterSettings.PrinterName = printer;
     if (!pd.PrinterSettings.IsValid) throw new Exception("Printer \"" + printer + "\" was not found.");
     IntPtr g = IntPtr.Zero;
