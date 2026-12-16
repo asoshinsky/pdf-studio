@@ -285,9 +285,44 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 .ktab td:first-child{width:170px;white-space:nowrap}
 .ktab span{color:var(--mute);font-size:13px}
 kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 7px}
-.box.sets{width:min(520px,100%);grid-template-rows:none}
-.box.sets fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px 12px;display:grid;gap:8px;margin:0}
-.box.sets legend{font-size:13px;color:var(--mute);padding:0 4px}
+.box.sets{width:min(780px,100%);height:min(560px,90vh);padding:0;gap:0;grid-template-columns:190px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.snav{grid-row:1/3;background:var(--card);border-right:1px solid var(--line);padding:18px 10px;display:flex;flex-direction:column;gap:2px}
+.snav h2{margin:0 10px 12px;font-size:20px}
+.snav button{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer}
+.snav button .i{width:18px;height:18px;flex:none;color:var(--mute)}
+.snav button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.snav button[aria-current=true]{background:var(--bg);box-shadow:0 0 0 1px var(--line);font-weight:600}
+.snav button[aria-current=true] .i{color:var(--ink)}
+.snav button[hidden]{display:none}
+.spane{overflow:auto;padding:20px 24px 8px}
+.spane h3{margin:0 0 6px;font:600 18px "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif}
+.sdesc{margin:0 0 10px;font-size:13.5px;color:var(--mute)}.sdesc:empty{display:none}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}.srow[hidden]{display:none}
+.srow>label,.srow>div{display:grid;gap:2px;min-width:0}
+.srow b{font-weight:600;font-size:14.5px}
+.srow span{font-size:13px;color:var(--mute)}
+.box.sets .srow>.sel{flex:none;width:200px;min-height:36px}.box.sets .srow>input[type=number].sel{width:90px}
+.box.sets .srow>label{display:grid;gap:2px;flex:1 1 auto;color:var(--ink);font-size:14.5px}
+.srow .tb{flex:none}
+.tog{appearance:none;flex:none;width:40px;height:22px;border-radius:11px;background:var(--line);position:relative;cursor:pointer;transition:background .15s;margin:0}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:left .15s}
+.tog:checked{background:var(--mag)}.tog:checked::after{left:21px}
+.tog:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.box.sets .scard{display:flex;gap:12px;align-items:flex-start;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.scard:has(input:checked){border-color:var(--mag);box-shadow:0 0 0 1px var(--mag);background:color-mix(in srgb,var(--mag) 4%,var(--bg))}
+.scard input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--mag);flex:none}
+.scard>span{display:grid;gap:3px;font-size:14.5px}.scard .sd{font-size:13px;color:var(--mute)}
+.scard em{font-style:normal;font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px}
+.sbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.sabout{display:flex;gap:14px;align-items:center;padding:6px 0 14px;border-bottom:1px solid var(--line)}
+.sabout>div{display:grid;gap:2px}.sabout b{font-size:17px}.sabout span{font-size:13px;color:var(--mute)}
+.snote{font-size:12.5px;color:var(--mute);background:var(--card);border-radius:8px;padding:8px 10px;margin:12px 0}
+.box.sets .dfoot{grid-column:2;padding:12px 24px 16px;border-top:1px solid var(--line);margin:0}
+.stpill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin-right:6px}
+.stpill.ok{background:color-mix(in srgb,#1e9e5a 16%,var(--bg));color:light-dark(#137a43,#5fd394)}
+.stpill.no{background:color-mix(in srgb,#d98a00 18%,var(--bg));color:light-dark(#8a5800,#f0b84a)}
+@media (max-width:620px){.box.sets{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:90vh}.snav{grid-row:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}.snav h2{display:none}.box.sets .dfoot{grid-column:1}}
 .defban{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:color-mix(in srgb,var(--cyan) 12%,var(--bg));border-bottom:1px solid var(--line);font-size:14px}
 .defban span{flex:1;min-width:240px}
 .defban[hidden]{display:none}
@@ -589,23 +624,52 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
   <div class="dfoot"><button class="tb out" id="uLater">Not now</button><button class="tb pri" id="uGo">Download and install</button></div></div></div>
 <div id="uOverlay" hidden><canvas id="uLogo2" width="160" height="160"></canvas><h2>Installing Plain PDF <span id="uOvVer"></span></h2><p>The app will reopen by itself in a few seconds.</p></div>
 <div id="hDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="hTitle"><div class="box help"><h2 id="hTitle">Tools and shortcuts</h2><div id="hBody"></div><div class="dfoot"><button class="tb pri" id="hClose">Close</button></div></div></div>
-<div id="stDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="box small sets"><h2 id="stTitle">Settings</h2>
-  <fieldset><legend>Text</legend><div class="prow"><label>Default font <select id="stFont" class="sel"></select></label><label>Size (pt) <input id="stSize" type="number" min="3" max="300" step="0.5" class="sel" style="width:80px"></label></div></fieldset>
-  <fieldset><legend>Measuring</legend><div class="prow"><label>Round lengths to <select id="stPrec" class="sel"><option value="1">1 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></label>
-    <label>If no scale is found <select id="stScale" class="sel"><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option></select></label></div>
-    <label class="check"><input type="checkbox" id="stSnap"> Snap to corners and lines</label></fieldset>
-  <fieldset><legend>Saving markups</legend>
-    <label class="radio"><input type="radio" name="stSave" id="stSaveEd"> Keep them editable – you (and Acrobat or Bluebeam users) can still move, edit and comment on them</label>
-    <label class="radio"><input type="radio" name="stSave" id="stSaveFlat"> Flatten them into the drawing – nobody can change them, and markups from other apps and form fields are flattened too</label>
-    <label>Your name on markups <input type="text" id="stAuthor" class="sel" placeholder="e.g. Anton" style="width:200px"></label></fieldset>
-  <fieldset><legend>Viewing</legend><div class="prow"><label>Open files at <select id="stFit" class="sel"><option value="page">Fit page</option><option value="width">Fit width</option></select></label></div>
-    <label class="check"><input type="checkbox" id="stThumbs"> Show the page strip</label></fieldset>
-  <fieldset id="stAiRow" hidden><legend>AI connector</legend>
-    <p class="sub" style="margin:0">Lets an AI assistant on this PC work in Plain PDF when you ask it to: open and read PDFs, look at pages, add clouds, text and measurements, find and replace, save, export and print. Works with desktop AI apps that support connectors (MCP).</p>
-    <label class="check"><input type="checkbox" id="stAiOn"> Turn on the AI connector</label>
-    <div class="prow"><button class="tb out" id="stAiClaude" title="Creates the Plain PDF connector file and opens it, so your AI app can install it">Install in my AI app…</button><button class="tb out" id="stAiCopy" title="For AI apps that are set up with a config file instead">Copy setup text</button></div>
-    <p class="sub" id="stAiTxt" style="margin:0"></p></fieldset>
-  <fieldset id="stDefRow" hidden><legend>Default PDF app</legend><p class="sub" id="stDefTxt" style="margin:0"></p><button class="tb out" id="stDefBtn" hidden>Make Plain PDF the default…</button></fieldset>
+<div id="stDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="box sets">
+  <nav class="snav" aria-label="Settings sections"><h2 id="stTitle">Settings</h2>
+    <button data-sec="general" aria-current="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>General</button>
+    <button data-sec="text"><svg class="i" viewBox="0 0 24 24"><path d="M5 6h14M12 6v13"/></svg>Text</button>
+    <button data-sec="measure"><svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3.5M10 8v2M13.5 8v3.5M17 8v2"/></svg>Measuring</button>
+    <button data-sec="save"><svg class="i" viewBox="0 0 24 24"><path d="M5 3.5h11l3 3V20a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 20z"/><path d="M8 3.5v5h7v-5M8 20.5v-6h8v6"/></svg>Saving</button>
+    <button data-sec="ai"><svg class="i" viewBox="0 0 24 24"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>AI connector</button>
+    <button data-sec="about"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+  </nav>
+  <div class="spane">
+    <section data-sec="general"><h3>General</h3>
+      <div class="srow" id="stDefRow" hidden><div><b>Default PDF app</b><span id="stDefTxt"></span></div><button class="tb out" id="stDefBtn" hidden>Make default…</button></div>
+      <div class="srow"><label for="stAuthor"><b>Your name on markups</b><span>Shown as the author in the Markups list and in other PDF apps.</span></label><input type="text" id="stAuthor" class="sel" placeholder="e.g. Anton"></div>
+      <div class="srow"><label for="stFit"><b>Open files at</b><span>How big a page is when a file opens.</span></label><select id="stFit" class="sel"><option value="page">Fit page</option><option value="width">Fit width</option></select></div>
+      <div class="srow"><label for="stThumbs"><b>Page strip</b><span>Small page previews down the left side.</span></label><input type="checkbox" id="stThumbs" class="tog"></div>
+    </section>
+    <section data-sec="text" hidden><h3>Text</h3>
+      <p class="sdesc">Used for new text boxes and callouts. You can still change each one from the bar while typing.</p>
+      <div class="srow"><label for="stFont"><b>Font</b></label><select id="stFont" class="sel"></select></div>
+      <div class="srow"><label for="stSize"><b>Size</b><span>In points, as printed.</span></label><input id="stSize" type="number" min="3" max="300" step="0.5" class="sel"></div>
+      <div class="srow"><div><b>Typing</b><span><kbd>Enter</kbd> finishes the text · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> starts a new line · <kbd>Esc</kbd> cancels</span></div></div>
+    </section>
+    <section data-sec="measure" hidden><h3>Measuring</h3>
+      <div class="srow"><label for="stPrec"><b>Round lengths to</b></label><select id="stPrec" class="sel"><option value="1">1 mm</option><option value="5">5 mm</option><option value="10">10 mm</option></select></div>
+      <div class="srow"><label for="stScale"><b>If no scale is found</b><span>Used until you set the scale or one is read from the dimensions.</span></label><select id="stScale" class="sel"><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option></select></div>
+      <div class="srow"><label for="stSnap"><b>Snap</b><span>Lock onto corners and lines while measuring.</span></label><input type="checkbox" id="stSnap" class="tog"></div>
+    </section>
+    <section data-sec="save" hidden><h3>Saving markups</h3>
+      <p class="sdesc">How markups are stored when you save the PDF.</p>
+      <label class="scard"><input type="radio" name="stSave" id="stSaveEd"><span><span><b>Keep them editable</b><em>Recommended</em></span><span class="sd">You, and Acrobat or Bluebeam users, can still move, edit and comment on them.</span></span></label>
+      <label class="scard"><input type="radio" name="stSave" id="stSaveFlat"><span><span><b>Flatten them into the drawing</b></span><span class="sd">Nobody can change them. Markups from other apps and form fields are flattened too.</span></span></label>
+    </section>
+    <section data-sec="ai" hidden><h3>AI connector</h3>
+      <p class="sdesc">Lets an AI app on this PC work in Plain PDF when you ask it to: open and read PDFs, look at pages, add clouds, text and measurements, find and replace, save, export and print. Works with desktop AI apps that support connectors (MCP).</p>
+      <div class="srow"><label for="stAiOn"><b>Turn on the AI connector</b><span>Off unless you turn it on. Works only on this PC.</span></label><input type="checkbox" id="stAiOn" class="tog"></div>
+      <div class="sbtns"><button class="tb out" id="stAiClaude" title="Creates the Plain PDF connector file and opens it, so your AI app can install it">Install in my AI app…</button><button class="tb out" id="stAiCopy" title="For AI apps that are set up with a config file instead">Copy setup text</button></div>
+      <p class="sdesc" id="stAiTxt"></p>
+    </section>
+    <section data-sec="about" hidden><h3>About</h3>
+      <div class="sabout"><img src="icon.png" alt="" width="56" height="56"><div><b>Plain PDF</b> <span id="stVer"></span><span>View, mark up, measure, combine, compress and print PDFs.</span></div></div>
+      <div class="srow"><div><b>Made by</b><span>Anton Soshinskii</span></div></div>
+      <div class="srow"><div><b>Licence</b><span>Free and open source (AGPL-3.0). Source code: <a class="lnk" href="https://github.com/asoshinsky/pdf-studio" target="_blank" rel="noopener">github.com/asoshinsky/pdf-studio</a></span></div></div>
+      <div class="srow"><div><b>Built with</b><span>PDF.js (Apache-2.0), pdf-lib (MIT), fontkit (MIT), JSZip (MIT), Sortable (MIT) and Ghostscript (AGPL-3.0).</span></div></div>
+      <p class="snote">Measurements depend on the drawing being to scale – always check critical dimensions against the figured dimensions.</p>
+    </section>
+  </div>
   <div class="dfoot"><button class="tb out" id="stCancel">Cancel</button><button class="tb pri" id="stOk">Save</button></div></div></div>
 <div id="cDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="cTitle"><div class="box small"><h2 id="cTitle"></h2><p id="cText" class="sub" style="margin:0;font-size:14px"></p><div class="dfoot" id="cBtns"></div></div></div>
 <div id="ctx" class="menu ctxm" role="menu" hidden></div>
@@ -2026,6 +2090,7 @@ function openTextEditor(pg, a, isNew) {
   ta.addEventListener('input', () => { fit(); if (w.ldr) restyle(); }); restyle();
   pg.el.appendChild(ta); setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 0);
   $('ctxText').hidden = false; syncTextUi(w);
+  { const n = lsGet('pdfstudio.txtHint', 0); if (n < 3) { lsSet('pdfstudio.txtHint', n + 1); toast('Enter finishes the text · Ctrl+Enter starts a new line · Esc cancels'); } }
   let done = false;
   const commit = ok => {
     if (done) return; done = true; textEd = null; pg.draft = null;
@@ -2039,7 +2104,13 @@ function openTextEditor(pg, a, isNew) {
     if (isNew) pg.annots.push(nA); else if (k2 >= 0) pg.annots[k2] = nA;
     drawAnn(pg);
   };
-  ta.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Escape') commit(false); if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); commit(true); } });
+  // Enter finishes the text; Ctrl+Enter or Shift+Enter starts a new line; Esc cancels.
+  ta.addEventListener('keydown', ev => {
+    ev.stopPropagation(); if (ev.isComposing) return;
+    if (ev.key === 'Escape') commit(false);
+    else if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey) && !ev.shiftKey) { ev.preventDefault(); ta.setRangeText('\n', ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); }
+    else if (ev.key === 'Enter' && !ev.shiftKey && !ev.altKey) { ev.preventDefault(); commit(true); }
+  });
   ta.addEventListener('blur', ev => { if (ev.relatedTarget?.closest?.('#ctxText, #eColors, #colPop')) return; setTimeout(() => { if (document.activeElement !== ta && !document.activeElement?.closest?.('#ctxText, #eColors, #colPop')) commit(true); }, 0); });
   textEd = {pg, a: w, commit, restyle, ta, live: true};
   if (!isNew) { a._editing = true; drawAnn(pg); delete a._editing; }
@@ -2163,8 +2234,8 @@ const TOOLDEF = [
   ['arrow', 'A', 'Arrow', 'Click the tail, then click the point (or drag). Shift locks 0/45/90°.'],
   ['link', 'U', 'Link', 'Draw a box over a sheet reference (click one corner, then the other) and choose the page or web address it opens. Click a link to follow it; Ctrl+click selects it. Pages menu → Link sheet references automatically does a whole set at once.'],
   ['redact', 'X', 'Redact', 'Mark areas to remove for good (click one corner, then the other). Then Pages menu → Apply redactions, or you are asked when saving.'],
-  ['callout', 'L', 'Callout', 'Text with a leader: click where the arrow points, click each bend, then double-click (or press Enter) where the text goes and type. Shift keeps each leg horizontal or vertical. Drag the text later to move it — the arrow point stays put.'],
-  ['text', 'T', 'Text', 'Click to type. Enter starts a new line, Ctrl+Enter or clicking away finishes. Choose font, size, bold and italic in the bar. Click existing text to edit it.'],
+  ['callout', 'L', 'Callout', 'Text with a leader: click where the arrow points, click each bend, then double-click (or press Enter) where the text goes and type. Press Enter to finish; Ctrl+Enter (or Shift+Enter) starts a new line. Shift keeps each leg horizontal or vertical. Drag the text later to move it — the arrow point stays put.'],
+  ['text', 'T', 'Text', 'Click to type. Enter or clicking away finishes; Ctrl+Enter (or Shift+Enter) starts a new line. Choose font, size, bold and italic in the bar. Click existing text to edit it.'],
   ['stamp', 'S', 'Stamp', 'Pick a stamp in the bar and click to place it; today’s date is added.'],
   ['measure', 'M', 'Measure', 'Length, Perimeter, Area, Count, Angle or Radius — choose in the bar. All snap to corners and lines; Shift locks 0/45/90°, Alt turns snapping off, Esc cancels.'],
   ['dim', 'M', 'Length', 'Click the start, then click the end.'],
@@ -2203,12 +2274,21 @@ function applySettings() {
   V.prec = SET.prec; V.defScale = SET.defScale * 25.4 / 72; V.snapOn = SET.snap; $('eSnap').checked = SET.snap;
 }
 applySettings();
-function openSettings() {
+function stShow(sec) {
+  const btn = document.querySelector(`.snav button[data-sec="${sec}"]`); if (!btn || btn.hidden) sec = 'general';
+  document.querySelectorAll('.snav button').forEach(b => b.setAttribute('aria-current', String(b.dataset.sec === sec)));
+  document.querySelectorAll('.spane section').forEach(x => { x.hidden = x.dataset.sec !== sec; });
+  document.querySelector('.spane').scrollTop = 0;
+}
+document.querySelector('.snav').addEventListener('click', e => { const b = e.target.closest('button[data-sec]'); if (b) stShow(b.dataset.sec); });
+function openSettings(sec) {
   $('stFont').innerHTML = $('eFont').innerHTML; $('stFont').value = V.txt.fam; $('stSize').value = V.txt.size;
   $('stPrec').value = String(SET.prec); $('stScale').value = String(SET.defScale); $('stSnap').checked = SET.snap; $('stFit').value = SET.fit; $('stThumbs').checked = SET.thumbs;
   $('stSaveEd').checked = SET.saveMode !== 'flat'; $('stSaveFlat').checked = SET.saveMode === 'flat'; $('stAuthor').value = SET.author || '';
   $('stDefRow').hidden = !desktop?.native?.defaultApp; refreshDefault();
-  $('stAiRow').hidden = !desktop?.native?.aiConnector; aiStatus();
+  const ai = !!desktop?.native?.aiConnector; document.querySelector('.snav button[data-sec="ai"]').hidden = !ai; if (ai) aiStatus();
+  $('stVer').textContent = $('verBtn').textContent || '';
+  stShow(typeof sec === 'string' ? sec : 'general');
   $('stDlg').hidden = false;
 }
 $('stCancel').onclick = () => { $('stDlg').hidden = true; };
@@ -2237,7 +2317,7 @@ $('stAiCopy').onclick = async () => { if (!aiSnippet) await aiStatus(); try { aw
 async function refreshDefault() {
   const n = desktop?.native; if (!n?.defaultApp) return null;
   const st = await n.defaultApp('status').catch(() => null);
-  $('stDefTxt').textContent = !st ? '' : st.isDefault ? 'Plain PDF is your default PDF app.' : `PDFs currently open in ${st.name || 'another app'} when opened from browsers, Teams or email.`;
+  $('stDefTxt').innerHTML = !st ? 'Checking…' : st.isDefault ? '<span class="stpill ok">✓ Default</span>PDFs you open from Explorer, browsers, Teams or email open here.' : `<span class="stpill no">Not default</span>PDFs currently open in ${esc(st.name || 'another app')}.`;
   $('stDefBtn').hidden = !st || st.isDefault;
   return st;
 }
@@ -2275,7 +2355,7 @@ function openAppMenu() {
     '-',
     {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp},
     ...(nat ? [{label: 'Check for updates', act: () => $('verBtn').click()}] : []),
-    {label: 'About Plain PDF', act: () => choose('Plain PDF' + (nat ? ' ' + $('verBtn').textContent : ''), 'View, mark up, measure, combine, compress and print PDFs. Free and open source (AGPL-3.0): github.com/asoshinsky/pdf-studio. Built with PDF.js (Apache-2.0), pdf-lib (MIT), fontkit (MIT), JSZip (MIT), Sortable (MIT) and Ghostscript (AGPL-3.0). Measurements depend on the drawing being to scale – always check critical dimensions against the figured dimensions.', ['OK'])}
+    {label: 'About Plain PDF', act: () => openSettings('about')}
   ];
   const m = $('appMenu');
   const FI = '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
@@ -3275,14 +3355,18 @@ async function drawPreview() {
   const tok = ++prTok, pg = V.pages[idx[prIdx]], P = await previewCanvas(pg); if (tok !== prTok) return;
   const L = placement(P.wPt, P.hPt);
   $('prScaleTxt').textContent = `Scale: ${Math.round(L.s * 100)}%`;
-  const pv = $('prPaper').value, turn = pv === 'printer' && !!prDev()?.info?.landscape;   // driver gives landscape paper: show it that way
-  $('prPaperTxt').textContent = pv === 'printer' ? `${prDev()?.info?.paper || 'Paper'}${turn ? ', landscape' : ''}` : `${pv === 'match' ? 'Paper' : pv}: ${Math.round(L.W)} × ${Math.round(L.H)} mm`;
-  const BW = turn ? L.H : L.W, BH = turn ? L.W : L.H;
+  const pv = $('prPaper').value, turn = pv === 'printer' && !!prDev()?.info?.landscape;   // driver gives landscape paper
+  // Show the sheet the way you'd hold it to read the drawing: when the drawing is turned on the
+  // paper (landscape pages, or the driver's landscape paper), show a landscape sheet with the
+  // drawing upright instead of a portrait sheet with the drawing on its side.
+  let BW = turn ? L.H : L.W, BH = turn ? L.W : L.H; const turned = turn !== L.rotate; if (turned) [BW, BH] = [BH, BW];
+  const land = BW > BH;
+  $('prPaperTxt').textContent = pv === 'printer' ? `${prDev()?.info?.paper || 'Paper'}${land ? ', landscape' : ''}` : `${pv === 'match' ? 'Paper' : pv}${land ? ' landscape' : ''}: ${Math.round(BW)} × ${Math.round(BH)} mm`;
   const CW = cv.width, CH = cv.height, k = Math.min((CW - 40) / BW, (CH - 40) / BH), pw = BW * k, ph = BH * k, px = (CW - pw) / 2, py = (CH - ph) / 2;
   g.clearRect(0, 0, CW, CH);
   g.save(); g.shadowColor = '#0004'; g.shadowBlur = 14; g.shadowOffsetY = 3; g.fillStyle = '#fff'; g.fillRect(px, py, pw, ph); g.restore();
   g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip();
-  g.translate(px + pw / 2, py + ph / 2); if (turn) g.rotate(-Math.PI / 2); if (L.rotate) g.rotate(Math.PI / 2);
+  g.translate(px + pw / 2, py + ph / 2);
   if ($('prGray').checked) g.filter = 'grayscale(1)';
   g.drawImage(P.c, -L.w * k / 2, -L.h * k / 2, L.w * k, L.h * k);
   g.restore();

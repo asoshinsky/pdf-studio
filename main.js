@@ -202,7 +202,7 @@ async function buildBundle() {   // an .mcpb connector package (MCP Bundle) that
   zip.file('manifest.json', JSON.stringify({
     manifest_version: '0.3', name: 'pdf-studio', display_name: 'Plain PDF', version: app.getVersion(),
     description: 'Work in Plain PDF: open, read and look at PDFs, add clouds, text and measurements, find and replace, save, export and print.',
-    author: {name: 'Anton', url: 'https://github.com/asoshinsky/pdf-studio'}, icon: 'icon.png',
+    author: {name: 'Anton Soshinskii', url: 'https://github.com/asoshinsky/pdf-studio'}, icon: 'icon.png',
     server: {type: 'node', entry_point: 'server/index.js', mcp_config: {command: 'node', args: ['${__dirname}/server/index.js'], env: {PDFSTUDIO_EXE: process.execPath, PDFSTUDIO_API_FILE: apiFile(), ...(STORE ? {PDFSTUDIO_LAUNCH: 'shell:AppsFolder\\' + STORE.aumid} : {})}}},
     tools, compatibility: {platforms: ['win32'], runtimes: {node: '>=16.0.0'}}
   }, null, 2));
@@ -264,14 +264,30 @@ ipcMain.handle('font-bytes', async (_e, p) => {
 const {execFile} = require('child_process');
 const regGet = (key, val) => new Promise(res => execFile('reg', ['query', key, '/v', val], {windowsHide: true}, (err, out) => { const m2 = !err && String(out).match(new RegExp(val + '\\s+REG_\\w+\\s+(.*)')); res(m2 ? m2[1].trim() : null); }));
 const PROG_NAMES = {'Acrobat.Document.DC': 'Adobe Acrobat', 'AcroExch.Document.DC': 'Adobe Acrobat', 'MSEdgePDF': 'Microsoft Edge', 'ChromePDF': 'Google Chrome', 'ChromeHTML': 'Google Chrome', 'FirefoxPDF': 'Firefox', 'Bluebeam.Revu.pdf': 'Bluebeam Revu'};
+const regDef = key => new Promise(res => execFile('reg', ['query', key, '/ve'], {windowsHide: true}, (err, out) => { const m2 = !err && String(out).match(/\sREG_\w+\s+(.*)/)  /* the "(Default)" label is translated on non-English Windows */; res(m2 ? m2[1].trim() : null); }));
+// What actually opens a ProgId: its open command (desktop apps) or its package app id (Store apps).
+// Empty when the ProgId no longer exists – e.g. Windows still remembers the uninstalled GitHub
+// version's "PDF Document" but has fallen back to another app.
+const progTarget = async prog => /^AppX/i.test(prog)
+  ? ((await regGet('HKCR\\' + prog + '\\Application', 'AppUserModelID')) || '')
+  : ((await regDef('HKCR\\' + prog + '\\shell\\open\\command')) || '');
+const progName = prog => prog ? (PROG_NAMES[prog] || Object.entries(PROG_NAMES).find(([k]) => prog.startsWith(k.split('.')[0]))?.[1] || prog.replace(/^Applications\\/, '').replace(/\.exe$/i, '')) : null;
 ipcMain.handle('default-app', async (_e, op) => {
   if (process.platform !== 'win32') return null;
   if (op === 'open') { try { await shell.openExternal(STORE ? 'ms-settings:defaultapps?registeredAUMID=' + encodeURIComponent(STORE.aumid) : 'ms-settings:defaultapps?registeredAppUser=Plain%20PDF'); } catch (e) { await shell.openExternal('ms-settings:defaultapps'); } return true; }
   const base = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\.pdf\\';
-  const prog = (await regGet(base + 'UserChoiceLatest', 'ProgId')) || (await regGet(base + 'UserChoice', 'ProgId'));
-  let ours = !!prog && (prog === 'PDF Document' || /Plain PDF/i.test(prog));
-  if (!ours && prog && /^AppX/i.test(prog)) ours = /PlainPDF/i.test((await regGet('HKCU\\Software\\Classes\\' + prog + '\\Application', 'AppUserModelID')) || '');
-  const name = prog ? (PROG_NAMES[prog] || Object.entries(PROG_NAMES).find(([k]) => prog.startsWith(k.split('.')[0]))?.[1] || prog.replace(/^Applications\\/, '').replace(/\.exe$/i, '')) : null;
+  let prog = (await regGet(base + 'UserChoiceLatest', 'ProgId')) || (await regGet(base + 'UserChoice', 'ProgId'));
+  if (!STORE && prog && /^Applications\\Plain PDF\.exe$/i.test(prog)) return {isDefault: true, prog, name: 'Plain PDF'};   // chosen through "Open with"
+  let target = prog ? await progTarget(prog) : '';
+  if (prog && !target) {   // stale choice: Windows uses the .pdf file type's own app instead
+    prog = await regDef('HKCR\\.pdf'); target = prog ? await progTarget(prog) : '';
+  }
+  const exe = process.execPath.toLowerCase();
+  const ours = !!target && (STORE
+    ? /^AppX/i.test(prog) && (target.toLowerCase().startsWith(STORE.pfn.toLowerCase() + '!') || /PlainPDF/i.test(target))
+    : !/^AppX/i.test(prog) && target.toLowerCase().includes(exe));
+  // The Store version is a different app from the old GitHub install: "PDF Document" is never us there.
+  const name = ours ? 'Plain PDF' : (prog === 'PDF Document' || /PlainPDF/i.test(target)) ? 'another copy of Plain PDF' : progName(prog);
   return {isDefault: ours, prog, name};
 });
 ipcMain.handle('force-close', () => { forceClose = true; win?.close(); });
