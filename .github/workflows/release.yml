@@ -3,7 +3,18 @@ on:
   push:
     branches: [main]
     paths: ['package.json', '.github/workflows/release.yml']
+  # Manual run (Actions tab -> Build and release -> Run workflow). With "Store only" ticked it skips
+  # the build and just sends an existing release's Store package to Partner Center again.
   workflow_dispatch:
+    inputs:
+      store_only:
+        description: 'Store only: re-send an existing release to the Microsoft Store (no new build)'
+        type: boolean
+        default: false
+      version:
+        description: 'Version to re-send, e.g. 1.4.4 (blank = version in package.json)'
+        type: string
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -12,6 +23,7 @@ jobs:
     env:
       # Microsoft Store product ID (Partner Center -> Plain PDF -> Product identity -> Store ID). Not a secret.
       STORE_PRODUCT_ID: ${{ vars.STORE_PRODUCT_ID }}
+      BUILD: ${{ !(github.event_name == 'workflow_dispatch' && inputs.store_only) }}
       # Set when all four Partner Center secrets exist, so the Store step is skipped (not failed) until they do.
       HAS_STORE_SECRETS: ${{ secrets.AZURE_AD_TENANT_ID != '' && secrets.AZURE_AD_APPLICATION_CLIENT_ID != '' && secrets.AZURE_AD_APPLICATION_SECRET != '' && secrets.SELLER_ID != '' }}
     steps:
@@ -20,14 +32,17 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+        if: env.BUILD == 'true'
 
       # 1. Installer + auto-update files on GitHub (installer users get the update from here)
       - run: npx electron-builder --win nsis --x64 --publish always
+        if: env.BUILD == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # 2. Store package, attached to the same GitHub release
       - name: Build the Microsoft Store package and attach it to the release
+        if: env.BUILD == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -43,6 +58,7 @@ jobs:
       # 3. Release notes on the GitHub release. GitHub sometimes answers HTTP 500 here:
       #    retry, and never fail the whole run over the notes.
       - name: Copy release notes to the GitHub release
+        if: env.BUILD == 'true'
         shell: bash
         continue-on-error: true
         env:
@@ -75,9 +91,27 @@ jobs:
       - name: Submit the update to the Microsoft Store
         if: env.HAS_STORE_SECRETS == 'true' && env.STORE_PRODUCT_ID != ''
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION_IN: ${{ inputs.version }}
         run: |
-          $pkg = Get-ChildItem dist\*.appx | Select-Object -First 1
-          msstore publish "$($pkg.FullName)" -id $env:STORE_PRODUCT_ID
+          $version = if ($env:VERSION_IN) { $env:VERSION_IN } else { node -p "require('./package.json').version" }
+          New-Item -ItemType Directory -Force store-upload | Out-Null
+          $appx = Get-ChildItem dist\*.appx -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $appx) {   # Store-only run: take the package from the existing GitHub release
+            gh release download "v$version" -p "*.appx" -D dist --clobber
+            $appx = Get-ChildItem dist\*.appx | Select-Object -First 1
+          }
+          # The Store CLI only takes .msix files. An .appx is the same package format, so copy it under that name.
+          $msix = Join-Path (Resolve-Path store-upload) "Plain-PDF-$version.msix"
+          Copy-Item $appx.FullName $msix -Force
+          Write-Host "Sending $msix to the Microsoft Store (app $env:STORE_PRODUCT_ID)"
+          msstore publish $msix -id $env:STORE_PRODUCT_ID
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "Retrying with the package folder..."
+            msstore publish (Resolve-Path store-upload) -i $msix -id $env:STORE_PRODUCT_ID
+          }
+          if ($LASTEXITCODE -ne 0) { Write-Host "::error::The Microsoft Store submission failed. The GitHub release is fine - re-run with 'Store only' ticked, or upload the .msix in Partner Center."; exit 1 }
 
       - name: Store submission skipped
         if: env.HAS_STORE_SECRETS != 'true' || env.STORE_PRODUCT_ID == ''

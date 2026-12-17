@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "Plain PDF",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton Soshinskii",
@@ -73,7 +73,7 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.4.3\n\n• Settings has a new, easier layout: sections down the left (General, Text, Measuring, Saving, AI connector, About), one short page each.\n• Text and callouts: press Enter to finish typing. Ctrl+Enter (or Shift+Enter) starts a new line, Esc cancels.\n• Print preview shows landscape sheets the right way up, with the drawing upright.\n• Plain PDF now correctly tells you when another app (such as Adobe Acrobat) is your default PDF app, and offers to change it.\n• About now shows who made Plain PDF."
+      "releaseNotes": "What's new in 1.4.4\n\n• Behind the scenes: updates now reach the Microsoft Store version automatically.\n\nFrom 1.4.3:\n• Settings has a new, easier layout: sections down the left (General, Text, Measuring, Saving, AI connector, About), one short page each.\n• Text and callouts: press Enter to finish typing. Ctrl+Enter (or Shift+Enter) starts a new line, Esc cancels.\n• Print preview shows landscape sheets the right way up, with the drawing upright.\n• Plain PDF now correctly tells you when another app (such as Adobe Acrobat) is your default PDF app, and offers to change it.\n• About now shows who made Plain PDF."
     },
     "extraResources": [
       {
