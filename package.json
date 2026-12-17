@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "Plain PDF",
-  "version": "1.4.4",
+  "version": "1.5.0",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton Soshinskii",
@@ -73,7 +73,7 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.4.4\n\n• Behind the scenes: updates now reach the Microsoft Store version automatically.\n\nFrom 1.4.3:\n• Settings has a new, easier layout: sections down the left (General, Text, Measuring, Saving, AI connector, About), one short page each.\n• Text and callouts: press Enter to finish typing. Ctrl+Enter (or Shift+Enter) starts a new line, Esc cancels.\n• Print preview shows landscape sheets the right way up, with the drawing upright.\n• Plain PDF now correctly tells you when another app (such as Adobe Acrobat) is your default PDF app, and offers to change it.\n• About now shows who made Plain PDF."
+      "releaseNotes": "What's new in 1.5.0\n\n• New look: tools down the left with names, the Pages / Bookmarks / Search / Markups panel on the right, and Open, Print and Save buttons at the top – more room for the drawing.\n• Status bar at the bottom: page, zoom, fit, rotate and the drawing scale (click it to check or set the scale).\n• Start screen with a big Open button, your recent files, and Combine and Compress.\n• Dark mode: Settings → General → Appearance. Drawings stay white.\n• Reshape markups after drawing: select one and drag its handles – callout arrow points and bends, corners of boxes, clouds and ellipses, ends of lines and dimensions, corners of areas.\n• Compare lines up revisions that have shifted on the sheet, with an extra manual shift if needed.\n• Perimeter always closes the shape when you finish.\n• Line thickness no longer changes the size of measurement labels or stamps. Label size is in Settings → Measuring; stamps have their own size.\n• Fillable form fields stay fillable after saving.\n• Snapping prefers the point right under your cursor.\n• Clicking the version number opens the Microsoft Store's updates page. About is now in Settings."
     },
     "extraResources": [
       {
