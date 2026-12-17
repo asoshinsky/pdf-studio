@@ -68,7 +68,7 @@
       {
         "provider": "github",
         "owner": "asoshinsky",
-        "repo": "pdf-studio",
+        "repo": "plain-pdf",
         "releaseType": "release"
       }
     ],
@@ -84,6 +84,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/asoshinsky/pdf-studio.git"
+    "url": "https://github.com/asoshinsky/plain-pdf.git"
   }
 }

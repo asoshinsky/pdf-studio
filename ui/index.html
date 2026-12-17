@@ -759,7 +759,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
     <section data-sec="about" hidden><h3>About</h3>
       <div class="sabout"><img src="icon.png" alt="" width="56" height="56"><div><b>Plain PDF</b> <span id="stVer"></span><span>View, mark up, measure, combine, compress and print PDFs.</span></div></div>
       <div class="srow"><div><b>Made by</b><span>Anton Soshinskii</span></div></div>
-      <div class="srow"><div><b>Licence</b><span>Free and open source (AGPL-3.0). Source code: <a class="lnk" href="https://github.com/asoshinsky/pdf-studio" target="_blank" rel="noopener">github.com/asoshinsky/pdf-studio</a></span></div></div>
+      <div class="srow"><div><b>Licence</b><span>Free and open source (AGPL-3.0). Source code: <a class="lnk" href="https://github.com/asoshinsky/plain-pdf" target="_blank" rel="noopener">github.com/asoshinsky/plain-pdf</a></span></div></div>
       <div class="srow"><div><b>Built with</b><span>PDF.js (Apache-2.0), pdf-lib (MIT), fontkit (MIT), JSZip (MIT), Sortable (MIT) and Ghostscript (AGPL-3.0).</span></div></div>
       <p class="snote">Measurements depend on the drawing being to scale – always check critical dimensions against the figured dimensions.</p>
     </section>
@@ -2502,9 +2502,7 @@ function openAppMenu() {
     '-',
     {label: 'Settings…', act: openSettings},
     '-',
-    {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp},
-    ...(nat ? [{label: 'Check for updates', act: () => $('verBtn').click()}] : []),
-    {label: 'About Plain PDF', act: () => openSettings('about')}
+    {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp}
   ];
   const m = $('appMenu');
   const FI = '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';

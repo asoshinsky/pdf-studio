@@ -202,7 +202,7 @@ async function buildBundle() {   // an .mcpb connector package (MCP Bundle) that
   zip.file('manifest.json', JSON.stringify({
     manifest_version: '0.3', name: 'pdf-studio', display_name: 'Plain PDF', version: app.getVersion(),
     description: 'Work in Plain PDF: open, read and look at PDFs, add clouds, text and measurements, find and replace, save, export and print.',
-    author: {name: 'Anton Soshinskii', url: 'https://github.com/asoshinsky/pdf-studio'}, icon: 'icon.png',
+    author: {name: 'Anton Soshinskii', url: 'https://github.com/asoshinsky/plain-pdf'}, icon: 'icon.png',
     server: {type: 'node', entry_point: 'server/index.js', mcp_config: {command: 'node', args: ['${__dirname}/server/index.js'], env: {PDFSTUDIO_EXE: process.execPath, PDFSTUDIO_API_FILE: apiFile(), ...(STORE ? {PDFSTUDIO_LAUNCH: 'shell:AppsFolder\\' + STORE.aumid} : {})}}},
     tools, compatibility: {platforms: ['win32'], runtimes: {node: '>=16.0.0'}}
   }, null, 2));
