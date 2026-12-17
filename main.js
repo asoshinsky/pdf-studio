@@ -310,7 +310,10 @@ function setupUpdater() {
   setInterval(check, 4 * 3600 * 1000);
 }
 ipcMain.handle('update', async (_e, op) => {
-  if (process.windowsStore) return {state: op === 'check' ? 'store' : 'none'};
+  if (process.windowsStore) {   // the Store updates its own installs; "Check for updates" opens its Downloads page
+    if (op === 'check') { try { await shell.openExternal('ms-windows-store://downloadsandupdates'); } catch (e) {} return {state: 'store'}; }
+    return {state: 'none'};
+  }
   if (!autoUpdater || !app.isPackaged) return {state: 'none'};
   if (op === 'state') return updState;
   if (op === 'check') { try { await autoUpdater.checkForUpdates(); } catch (e) { sendUpd({state: 'error', message: e.message}); } return updState; }

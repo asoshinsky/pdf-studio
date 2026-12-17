@@ -893,7 +893,7 @@ async function nativeInit() {
     $('uGo').textContent = st.state === 'ready' ? 'Restart and install' : st.state === 'downloading' ? 'Downloading…' : 'Download and install';
     $('uGo').disabled = st.state === 'downloading';
     if (st.state === 'error' && checking) toast(/404|Unable to find latest|HttpError/i.test(st.message) ? 'No update channel is set up yet.' : 'Could not check for updates: ' + st.message);
-    if (st.state === 'store' && checking) toast('Plain PDF gets its updates from the Microsoft Store.');
+    if (st.state === 'store' && checking) toast('Windows updates Plain PDF through the Microsoft Store. Opening the Store – click “Get updates” there to update now.');
     if (st.state === 'none' && checking) toast('Plain PDF is up to date (v' + ver + ').');
     if (st.state !== 'idle') checking = false;
   };
