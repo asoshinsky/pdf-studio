@@ -125,6 +125,15 @@ body.dragging .drop,body.dragging #pages{outline:3px dashed var(--cyan);outline-
 #pages[data-tool=erase] svg.ann{cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M10 24h14' stroke='black' stroke-width='2' stroke-linecap='round'/><path d='M4 17L15 6l7 7-9 9H9z' fill='white' stroke='black' stroke-width='1.8' stroke-linejoin='round'/><path d='M4 17l5 5h4l3-3-7-7z' fill='%23e0306e' stroke='black' stroke-width='1.8' stroke-linejoin='round'/></svg>") 5 23,auto}
 .ann g.eh{opacity:.3}
 #pages[data-tool=hl] svg.ann,#pages[data-tool=edit] svg.ann{pointer-events:none}
+.flayer{position:absolute;inset:0;z-index:4;pointer-events:none}
+#pages[data-tool=hand] .flayer .fld{pointer-events:auto}
+.flayer .fld{position:absolute;box-sizing:border-box;margin:0;border:0;border-radius:2px;padding:0 2px;background:rgba(31,111,214,.07);color:transparent;caret-color:#000;font-family:Helvetica,Arial,sans-serif;line-height:1.15;resize:none;outline:none;cursor:text}
+.flayer .fld:hover{background:rgba(31,111,214,.14);box-shadow:inset 0 0 0 1px rgba(31,111,214,.45)}
+.flayer .fld.on{background:#fff;color:#000;box-shadow:inset 0 0 0 1.5px #1f6fd6}
+.flayer select.fld{appearance:none;cursor:pointer}
+.flayer select.fld option{color:#000;background:#fff}
+.flayer .fbtn{appearance:none;cursor:pointer;padding:0}
+.flayer .fld:disabled{pointer-events:none;background:none}
 #pages[data-tool=edit] .textLayer{opacity:1}
 #pages[data-tool=edit] .textLayer span{cursor:text;border-radius:2px}
 #pages[data-tool=edit] .textLayer span:hover{background:rgb(31 154 214 / .16);box-shadow:0 0 0 1px rgb(31 154 214 / .6)}
@@ -1402,7 +1411,7 @@ const io = new IntersectionObserver(es => {
 function dropPage(pg, keepObs) {
   pg.task?.cancel(); pg.task = null;
   if (pg.canvas) { pg.canvas.width = pg.canvas.height = 0; pg.canvas.remove(); pg.canvas = null; }
-  pg.tl?.remove(); pg.tl = null; pg.tlDivs = null; pg.tls = 0; pg.rs = 0;
+  pg.tl?.remove(); pg.tl = null; pg.tlDivs = null; pg.tls = 0; pg.rs = 0; pg.fl?.remove(); pg.fl = null; pg.fls = 0;
   if (!keepObs) { io.unobserve(pg.el); tio.unobserve(pg.th); visible.delete(pg); }
 }
 function rerenderVisible() { for (const pg of visible) renderPage(pg); }
@@ -1415,7 +1424,7 @@ async function renderPage(pg) {
     pg.task?.cancel();
     const vp = pg.p.getViewport({scale: s, rotation: rotOf(pg)});
     const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
-    const task = pg.p.render({canvasContext: c.getContext('2d', {alpha: false}), viewport: vp, background: '#ffffff', annotationMode: pdfjsLib.AnnotationMode.ENABLE});
+    const task = pg.p.render({canvasContext: c.getContext('2d', {alpha: false}), viewport: vp, background: '#ffffff', annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE});
     pg.task = task;
     try { await task.promise; } catch (e) { return; }
     if (pg.task !== task || !visible.has(pg)) return;
@@ -1423,7 +1432,7 @@ async function renderPage(pg) {
     if (pg.canvas) { pg.canvas.width = pg.canvas.height = 0; pg.canvas.remove(); }
     pg.canvas = c; pg.rs = s; pg.rr = rotOf(pg); pg.el.prepend(c);
   }
-  renderText(pg);
+  renderText(pg); renderForm(pg);
 }
 async function renderText(pg) {
   const s = V.f * css, r = rotOf(pg);
@@ -1469,7 +1478,7 @@ async function renderThumb(pg) {
   const [w, h] = dims(pg), s = 320 / Math.max(w, h);
   const vp = pg.p.getViewport({scale: s, rotation: rotOf(pg)});
   const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
-  try { await pg.p.render({canvasContext: c.getContext('2d'), viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise; } catch (e) { pg.thDone = false; return; }
+  try { await pg.p.render({canvasContext: c.getContext('2d'), viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE}).promise; } catch (e) { pg.thDone = false; return; }
   const tw = pg.th.firstElementChild; tw.innerHTML = ''; tw.appendChild(c);
 }
 const selPages = new Set();
@@ -2803,7 +2812,7 @@ async function pageImage(pg, dpi, marks, type) {
     const s = Math.min(dpi / 72, Math.sqrt(120e6 / (b.width * b.height)), 30000 / Math.max(b.width, b.height));
     const vp = p.getViewport({scale: s}), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    await p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
+    await p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE}).promise;
     const blob = await new Promise(r => c.toBlob(r, type === 'jpg' ? 'image/jpeg' : 'image/png', 0.92)); c.width = c.height = 0;
     return blob;
   } finally { doc.destroy(); }
@@ -3410,6 +3419,70 @@ $('rGo').onclick = async () => {
 };
 
 /* --- build / save --- */
+/* --- fillable forms: type into text fields, tick boxes, pick options --- */
+// The canvas draws each field with its current value (pdf.js annotation storage); a see-through HTML control sits
+// on top to take the typing. Values are kept per document (d.form) and written into the PDF when it's saved.
+async function renderForm(pg) {
+  if (pg._fields === undefined) { pg._fields = null; try { pg._fields = (await pg.p.getAnnotations({intent: 'display'})).filter(a => a.subtype === 'Widget' && !a.hidden && (a.fieldType === 'Tx' || a.fieldType === 'Ch' || (a.fieldType === 'Btn' && (a.checkBox || a.radioButton)))); } catch (e) { pg._fields = []; } }
+  const F = pg._fields; if (!F?.length) return;
+  const s = V.f * css, r = rotOf(pg); if (pg.fl && pg.fls === s && pg.flr === r) return;
+  const vp = pg.p.getViewport({scale: s, rotation: r}), st = pg.d.pdf.annotationStorage, lay = document.createElement('div'); lay.className = 'flayer';
+  for (const a of F) {
+    const [x1, y1, x2, y2] = vp.convertToViewportRectangle(a.rect), L = Math.min(x1, x2), T = Math.min(y1, y2), W = Math.abs(x2 - x1), H = Math.abs(y2 - y1);
+    const val = st.getValue(a.id, {value: a.fieldValue}).value, ro = a.readOnly;
+    let el;
+    if (a.fieldType === 'Tx') {
+      el = document.createElement(a.multiLine ? 'textarea' : 'input'); el.value = val ?? ''; if (a.maxLen) el.maxLength = a.maxLen;
+      const fs = (a.defaultAppearanceData?.fontSize || 0) || Math.min(12, (a.multiLine ? 12 : (Math.abs(a.rect[3] - a.rect[1]) * 0.62)));
+      el.style.fontSize = fs * s + 'px'; el.style.textAlign = ['left', 'center', 'right'][a.textAlignment || 0];
+      el.addEventListener('focus', () => el.classList.add('on'));
+      const commit = () => { el.classList.remove('on'); if ((st.getValue(a.id, {value: a.fieldValue}).value ?? '') !== el.value) setField(pg, a, el.value); };
+      el.addEventListener('blur', commit);
+      el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !a.multiLine) { e.preventDefault(); el.blur(); } if (e.key === 'Escape') { el.value = st.getValue(a.id, {value: a.fieldValue}).value ?? ''; el.blur(); } });
+    } else if (a.fieldType === 'Ch') {
+      el = document.createElement('select'); if (a.multiSelect) el.multiple = true;
+      const cur = [].concat(val ?? []);
+      el.innerHTML = (a.combo && !a.multiSelect ? '<option value=""></option>' : '') + (a.options || []).map(o => `<option value="${esc(o.exportValue)}"${cur.includes(o.exportValue) ? ' selected' : ''}>${esc(o.displayValue)}</option>`).join('');
+      el.onchange = () => setField(pg, a, [...el.selectedOptions].map(o => o.value));
+    } else {
+      el = document.createElement('input'); el.type = a.radioButton ? 'radio' : 'checkbox';
+      const on = a.radioButton ? (val === true || (val !== false && a.fieldValue === a.buttonValue)) : (val === true || (val !== false && val != null && val !== 'Off' && val === a.exportValue));
+      el.checked = on; el.title = a.alternativeText || a.fieldName || '';
+      el.onclick = e => { e.preventDefault(); setField(pg, a, a.radioButton ? true : !on); };
+    }
+    el.className = 'fld' + (a.fieldType === 'Btn' ? ' fbtn' : ''); el.disabled = !!ro; el.dataset.name = a.fieldName || '';
+    if (a.fieldType === 'Tx' || a.fieldType === 'Ch') el.title = a.alternativeText || a.fieldName || '';
+    Object.assign(el.style, {left: L + 'px', top: T + 'px', width: W + 'px', height: H + 'px'});
+    el.addEventListener('pointerdown', e => e.stopPropagation());
+    lay.appendChild(el);
+  }
+  pg.fl?.remove(); pg.fl = lay; pg.fls = s; pg.flr = r; pg.el.insertBefore(lay, pg.svg);
+}
+function setField(pg, a, v) {
+  const d = pg.d, st = d.pdf.annotationStorage; d.form ||= new Map();
+  // every widget of the same field (it may appear on several pages) takes the new value
+  const same = V.pages.filter(p => p.d === d).flatMap(p => (p._fields || []).filter(f => f.fieldName === a.fieldName));
+  if (a.radioButton) { for (const f of same) st.setValue(f.id, {value: f.buttonValue === a.buttonValue}); d.form.set(a.fieldName, a.buttonValue); }
+  else { for (const f of same.length ? same : [a]) st.setValue(f.id, {value: v}); d.form.set(a.fieldName, a.fieldType === 'Btn' ? !!v : v); }
+  V.dirty = V.mod = true; updateDirty();
+  for (const p of V.pages) if (p.d === d) { p.rs = 0; p.fls = 0; p.thDone = false; if (visible.has(p)) renderPage(p); }
+}
+// When saving: write the filled values into the source PDF's real form fields before its pages are copied.
+function applyFormValues(doc, d) {
+  if (!d.form?.size) return;
+  let form; try { form = doc.getForm(); } catch (e) { return; }
+  for (const [name, v] of d.form) {
+    let f; try { f = form.getField(name); } catch (e) { continue; }
+    try {
+      const L = PDFLib;   // (class names are minified, so test with instanceof)
+      if (f instanceof L.PDFTextField) f.setText(String(v ?? ''));
+      else if (f instanceof L.PDFCheckBox) v ? f.check() : f.uncheck();
+      else if (f instanceof L.PDFRadioGroup) f.select(String(v));
+      else if (f instanceof L.PDFDropdown || f instanceof L.PDFOptionList) { const arr = [].concat(v).filter(Boolean); arr.length ? f.select(arr.length > 1 ? arr : arr[0]) : f.clear(); }
+    } catch (e) { console.warn('form field', name, e); }
+  }
+  try { form.updateFieldAppearances(); } catch (e) { console.warn('form appearances', e); }
+}
 async function buildBytes(list = V.pages, opts = {}) {
   const flatAll = !!opts.flatAll, editable = !opts.flat && !flatAll && SET.saveMode !== 'flat'; let madeAnnots = false;
   const uidRef = new Map(), pendLinks = [];
@@ -3418,7 +3491,7 @@ async function buildBytes(list = V.pages, opts = {}) {
   pdfFontCache = new Map();
   const out = await PDFDocument.create(), font = await out.embedFont(StandardFonts.Helvetica), bold = await out.embedFont(StandardFonts.HelveticaBold), times = await out.embedFont(StandardFonts.TimesRoman), courier = await out.embedFont(StandardFonts.Courier);
   const libs = new Map(), copied = new Map(), used = new Set();
-  const lib = async d => { if (!libs.has(d)) libs.set(d, await PDFDocument.load(d.enc ? await unlockForSave(d) : d.bytes, {ignoreEncryption: true})); return libs.get(d); };
+  const lib = async d => { if (!libs.has(d)) { const doc = await PDFDocument.load(d.enc ? await unlockForSave(d) : d.bytes, {ignoreEncryption: true}); applyFormValues(doc, d); libs.set(d, doc); } return libs.get(d); };
   for (const d of V.docs) {
     const idxs = [...new Set(list.filter(pg => pg.d === d).map(pg => pg.idx))]; if (!idxs.length) continue;
     const cps = await out.copyPages(await lib(d), idxs); idxs.forEach((ix, j) => copied.set(V.docs.indexOf(d) + ':' + ix, cps[j]));
@@ -3669,7 +3742,7 @@ async function previewCanvas(pg) {
   const vp = page.getViewport({scale: sc, rotation: doc ? undefined : rotOf(pg)});
   const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-  await page.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
+  await page.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE}).promise;
   doc?.destroy();
   const r = {c, wPt: vp0.width, hPt: vp0.height}; prCache.set(key, r); return r;
 }
@@ -3729,7 +3802,7 @@ async function printImages(list, o, run, each) {   // renders the pages (with or
       const px = Math.max(L.w, L.h) / 25.4 * o.dpi, s = Math.min(o.dpi / 72 * L.s, Math.sqrt(120e6 / (b.width * b.height)), 30000 / Math.max(b.width, b.height), px / Math.max(b.width, b.height) * 1.02);
       const vp = p.getViewport({scale: Math.max(0.5, s)}), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-      await p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
+      await p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE}).promise;
       if (o.gray) { const d = x.getImageData(0, 0, c.width, c.height), a = d.data; for (let j = 0; j < a.length; j += 4) { const v = a[j] * 0.299 + a[j + 1] * 0.587 + a[j + 2] * 0.114; a[j] = a[j + 1] = a[j + 2] = v; } x.putImageData(d, 0, 0); }
       const blob = await new Promise(r => c.toBlob(r, 'image/png')); c.width = c.height = 0;
       $('tMsg').textContent = `Preparing page ${i} of ${doc.numPages}…`;
@@ -3767,7 +3840,7 @@ async function doPrint(list, o, run) {
       const px = Math.max(L.w, L.h) / 25.4 * o.dpi, s = Math.min(o.dpi / 72 * L.s, Math.sqrt(120e6 / (b.width * b.height)), 30000 / Math.max(b.width, b.height), px / Math.max(b.width, b.height) * 1.02);
       const vp = p.getViewport({scale: Math.max(0.5, s)}), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-      await p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
+      await p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE}).promise;
       const blob = await new Promise(r => c.toBlob(r, 'image/png')); c.width = c.height = 0;
       const u = URL.createObjectURL(blob); urls.push(u);
       const d = document.createElement('div'); d.className = 'pp'; d.style.width = paper[0] + 'mm'; d.style.height = paper[1] + 'mm';
@@ -3965,7 +4038,7 @@ async function applyRedactions(noAsk) {
     const s = Math.min(300 / 72, Math.sqrt(100e6 / (W * H)));
     const vp = pg.p.getViewport({scale: s, rotation: 0}), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    await pg.p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
+    await pg.p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE}).promise;
     x.fillStyle = '#000';
     for (const a of pg.annots.filter(a => a.t === 'redact')) {
       const [px1, py1] = vp.convertToViewportPoint(a.x1, a.y1), [px2, py2] = vp.convertToViewportPoint(a.x2, a.y2);
@@ -4019,7 +4092,7 @@ async function renderInk(p, W, H, ox = 0, oy = 0) {   // darkness 0..1 of a page
   const vp0 = p.getViewport({scale: 1}), vp = p.getViewport({scale: Math.min(W / vp0.width, H / vp0.height), offsetX: ox, offsetY: oy});
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', {willReadFrequently: true});
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-  await p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
+  await p.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE}).promise;
   const d = x.getImageData(0, 0, W, H).data, ink = new Float32Array(W * H);
   for (let i = 0, j = 0; i < d.length; i += 4, j++) ink[j] = 1 - (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) / 255;
   c.width = c.height = 0; return ink;
@@ -4306,7 +4379,7 @@ async function combineAdd(list) {
         cPages.push(p);
         const s = 240 / Math.max(vp.width, vp.height), v2 = pg.getViewport({scale: s});
         const c = document.createElement('canvas'); c.width = Math.round(v2.width); c.height = Math.round(v2.height);
-        cThumbs.set(p.key, c); draws.push(pg.render({canvasContext: c.getContext('2d'), viewport: v2, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise.catch(() => {}));
+        cThumbs.set(p.key, c); draws.push(pg.render({canvasContext: c.getContext('2d'), viewport: v2, annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE}).promise.catch(() => {}));
       }
       cRender(); await Promise.all(draws); pdf.destroy();   // close the file only once its thumbnails are drawn
     } catch (e) { toast('Could not open ' + f.name + (e?.name === 'PasswordException' ? ' (password-protected)' : '')); }
@@ -4429,7 +4502,7 @@ async function runFlat(job) {
     let s = job.s.dpi / 72; if (Math.max(b.width, b.height) * s > 8000) s = 8000 / Math.max(b.width, b.height);
     const vp = pg.getViewport({scale: s}), c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    await pg.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE}).promise;
+    await pg.render({canvasContext: x, viewport: vp, annotationMode: pdfjsLib.AnnotationMode.ENABLE_STORAGE}).promise;
     if (job.s.gray) { x.globalCompositeOperation = 'saturation'; x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); }
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', job.s.dpi <= 72 ? 0.6 : 0.75));
     const img = await out.embedJpg(await blob.arrayBuffer()); out.addPage([b.width, b.height]).drawImage(img, {x: 0, y: 0, width: b.width, height: b.height});
