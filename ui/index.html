@@ -2754,7 +2754,8 @@ $('eUndo').onclick = vUndo; $('eRedo').onclick = vRedo;
 /* --- feedback and rating --- */
 const STORE_ID = '9NLKW2K5RRPV', FB_MAIL = 'asoshinsky@gmail.com', FB_REPO = 'https://github.com/asoshinsky/plain-pdf';
 let SYS = {version: '', os: '', store: false};
-(async () => { try { if (desktop?.native?.sysInfo) SYS = await desktop.native.sysInfo(); } catch (e) {} })();
+let sysP = null; const loadSys = () => sysP ||= (async () => { for (let i = 0; i < 50 && !desktop; i++) await new Promise(r => setTimeout(r, 100)); try { if (desktop?.native?.sysInfo) SYS = await desktop.native.sysInfo(); } catch (e) {} return SYS; })();
+loadSys();
 const sysLine = () => `Plain PDF ${SYS.version || $('verBtn')?.textContent?.replace(/^v/, '') || ''}${SYS.store ? ' (Microsoft Store)' : SYS.version ? ' (installer)' : ''} · ${SYS.os || navigator.userAgent.match(/Windows NT [\d.]+/)?.[0] || ''}`.trim();
 function openFeedback() { $('fbVer').textContent = 'Your message will include: ' + sysLine(); $('fbDlg').hidden = false; setTimeout(() => $('fbMail').focus(), 0); }
 const fbClose = () => { $('fbDlg').hidden = true; };
@@ -2764,8 +2765,8 @@ $('fbDlg').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPr
 $('fbMail').onclick = () => { fbClose(); open(`mailto:${FB_MAIL}?subject=${encodeURIComponent('Plain PDF feedback')}&body=${encodeURIComponent('\n\n\n—\n' + sysLine())}`); };
 $('fbGit').onclick = () => { fbClose(); open(`${FB_REPO}/issues/new?title=&body=${encodeURIComponent('**What happened, or what would you like?**\n\n\n**Steps to see it (if it is a bug)**\n1. \n\n—\n' + sysLine())}`); };
 // Rating prompt: Store version only, after the 10th file opened, never more than once every 15 opens, never again once rated or declined.
-function rateTick() {
-  if (!SYS.store) return;
+async function rateTick() {
+  await loadSys(); if (!SYS.store) return;
   const R = lsGet('pdfstudio.rate', {opens: 0, next: 10});
   if (R.done) return;
   R.opens = (R.opens || 0) + 1; lsSet('pdfstudio.rate', R);
