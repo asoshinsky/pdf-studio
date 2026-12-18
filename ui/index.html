@@ -808,6 +808,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
     <section data-sec="about" hidden><h3>About</h3>
       <div class="sabout"><img src="icon.png" alt="" width="56" height="56"><div><b>Plain PDF</b> <span id="stVer"></span><span>View, mark up, measure, combine, compress and print PDFs.</span></div></div>
       <div class="srow"><div><b>Made by</b><span>Anton Soshinskii</span></div></div>
+      <div class="srow"><div><b>Support</b><span>Plain PDF is free, with no ads. If it saves you time, you can buy me a coffee: <a class="lnk" href="https://ko-fi.com/asoshinsky" target="_blank" rel="noopener">Ko-fi</a> or <a class="lnk" href="https://github.com/sponsors/asoshinsky" target="_blank" rel="noopener">GitHub Sponsors</a>. ♥</span></div></div>
       <div class="srow"><div><b>Licence</b><span>Free and open source (AGPL-3.0). Source code: <a class="lnk" href="https://github.com/asoshinsky/plain-pdf" target="_blank" rel="noopener">github.com/asoshinsky/plain-pdf</a></span></div></div>
       <div class="srow"><div><b>Built with</b><span>PDF.js (Apache-2.0), pdf-lib (MIT), fontkit (MIT), JSZip (MIT), Sortable (MIT) and Ghostscript (AGPL-3.0).</span></div></div>
       <p class="snote">Measurements depend on the drawing being to scale – always check critical dimensions against the figured dimensions.</p>
@@ -2627,7 +2628,8 @@ function openAppMenu() {
     {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp},
     '-',
     {label: 'Send feedback…', act: openFeedback},
-    ...(SYS.store ? [{label: 'Rate Plain PDF', act: () => openRate()}] : [])
+    {label: 'Support Plain PDF ♥', act: () => open('https://ko-fi.com/asoshinsky')},
+    ...(SYS.store ? [{label: 'Rate Plain PDF', act: () => storeRate()}] : [])
   ];
   const m = $('appMenu');
   const FI = '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
@@ -2781,8 +2783,15 @@ const stars = [...$('rateStars').children], paint = n => stars.forEach((b, i) =>
 $('rateStars').addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b) paint(+b.dataset.n); });
 $('rateStars').addEventListener('pointerleave', () => paint(0));
 $('rateStars').addEventListener('focusin', e => { const b = e.target.closest('button'); if (b) paint(+b.dataset.n); });
-// The Store's own review page opens for every rating – Microsoft requires that, and it can't be pre-filled, so you pick the stars there.
-$('rateStars').onclick = e => { const b = e.target.closest('button'); if (!b) return; paint(+b.dataset.n); open(`ms-windows-store://review/?ProductId=${STORE_ID}`); rateDone(); toast('Thank you! Pick your stars again in the Store window – it can’t be filled in from here.'); };
+// Windows' own "Rate and review" window opens over the app (the rating goes to the Store, as Microsoft requires).
+// If Windows can't show it (older Windows, no Store sign-in), the Store's review page opens instead.
+async function storeRate() {
+  let r = null; try { r = await desktop?.native?.storeRate?.(); } catch (e) {}
+  if (r && r.status === 'Succeeded') { rateDone(); toast('Thank you for rating Plain PDF!'); return; }
+  if (r && r.status === 'CanceledByUser') return;
+  rateDone(); open(`ms-windows-store://review/?ProductId=${STORE_ID}`);
+}
+$('rateStars').onclick = e => { const b = e.target.closest('button'); if (!b) return; paint(+b.dataset.n); $('rateBar').hidden = true; storeRate(); };
 
 
 /* --- page tools (Pages menu) --- */

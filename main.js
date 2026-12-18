@@ -155,6 +155,25 @@ ipcMain.handle('print-native', async (_e, job) => {
     return await runHelper({PSP_MODE: 'print', PSP_PRINTER: job.printer, PSP_DEVFILE: await devFile(tmp, job.devmode), PSP_JOB: jf, PSP_DOC: job.name || 'Plain PDF'}, 30 * 60e3);
   } finally { setTimeout(() => fs.rm(tmp, {recursive: true, force: true}).catch(() => {}), 60e3); }
 });
+// --- Store rating: Microsoft's own "Rate and review" window, shown over the app (Store version only) ---
+ipcMain.handle('store-rate', async () => {
+  if (process.platform !== 'win32' || !process.windowsStore) return {error: 'not-store'};
+  const dir = path.join(app.getPath('userData'), 'print-helper'); await fs.mkdir(dir, {recursive: true});
+  const ps1 = path.join(dir, `rate-${HELPER_VER}.ps1`);
+  if (!fss.existsSync(ps1)) await fs.writeFile(ps1, await fs.readFile(path.join(__dirname, 'native', 'rate.ps1')));
+  const h = win.getNativeWindowHandle(), hwnd = (h.length >= 8 ? h.readBigUInt64LE(0) : BigInt(h.readUInt32LE(0))).toString();
+  const {spawn} = require('child_process');
+  return new Promise(res => {
+    const ps = spawn(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+      ['-NoProfile', '-NonInteractive', '-STA', '-ExecutionPolicy', 'Bypass', '-Command', '-'], {windowsHide: true, env: {...process.env, PSP_HWND: hwnd}});
+    let out = '';
+    const t = setTimeout(() => { try { ps.kill(); } catch (e) {} res({error: 'timeout'}); }, 10 * 60e3);
+    ps.stdout.on('data', d => { out += d; });
+    ps.on('error', e => { clearTimeout(t); res({error: e.message}); });
+    ps.on('close', () => { clearTimeout(t); const m = out.match(/\{[\s\S]*\}\s*$/); try { res(m ? JSON.parse(m[0]) : {error: 'no answer'}); } catch (e) { res({error: 'bad answer'}); } });
+    ps.stdin.end(`iex ([IO.File]::ReadAllText('${ps1.replace(/'/g, "''")}'))\n`);
+  });
+});
 // --- AI connector: a local, token-protected API that the Plain PDF MCP server (mcp/server.js) talks to ---
 const http = require('http'), crypto = require('crypto');
 // In the Store version Windows keeps the app's AppData private, so the connection file goes where the AI app can read it.

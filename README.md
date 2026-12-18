@@ -62,6 +62,15 @@ The easiest way is the **[Microsoft Store](https://apps.microsoft.com/detail/9NL
 
 You can also download the installer (`Plain-PDF-Setup-x.y.z.exe`) from the [Releases](../../releases/latest) page. It isn't code-signed, so Windows SmartScreen will warn the first time: choose *More info → Run anyway*. The installer version shows an **Update available** button when a new version comes out.
 
+## Support
+
+Plain PDF is free, with no ads and no account. If it saves you time, you can support it:
+
+- [Buy me a coffee on Ko-fi](https://ko-fi.com/asoshinsky)
+- [GitHub Sponsors](https://github.com/sponsors/asoshinsky)
+
+Rating it in the [Microsoft Store](https://apps.microsoft.com/detail/9NLKW2K5RRPV) helps a lot too.
+
 ## Feedback
 
 Found a bug or missing something? Use **Plain PDF menu → Send feedback…**, [open an issue](../../issues/new), or rate it in the [Microsoft Store](https://apps.microsoft.com/detail/9NLKW2K5RRPV?mode=direct).

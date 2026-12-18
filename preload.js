@@ -13,6 +13,7 @@ const desktop = {
     ready: () => inv('ready'),
     version: () => inv('version'),
     sysInfo: () => inv('sys-info'),
+    storeRate: () => inv('store-rate'),
     forceClose: () => inv('force-close'),
     onCloseRequest: cb => ipcRenderer.on('close-request', () => cb()),
     printers: () => inv('printers'),
