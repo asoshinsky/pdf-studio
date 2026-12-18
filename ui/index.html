@@ -407,7 +407,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
 .top .dtabs{flex:1 1 0;background:none;border:0;padding:0;align-items:center;gap:2px;overflow:hidden;app-region:no-drag}
 .top #docTabList{overflow-x:auto;scrollbar-width:none}
 .top #docTabList{flex:0 1 auto;min-width:0;scroll-behavior:smooth}
-.top .dtab{flex:0 1 220px;height:34px;border-radius:8px;min-width:118px;max-width:220px;background:#ffffff10;color:#aeb4bf}
+.top .dtab{flex:0 1 220px;height:34px;border-radius:8px;min-width:132px;max-width:220px;background:#ffffff10;color:#aeb4bf}
 .top .dtab:hover{background:#ffffff1c}
 .top .dtab.on{background:var(--bg);color:var(--ink);box-shadow:inset 0 -2px 0 var(--mag)}
 .top .dtab .dx{color:inherit}.top .dtab .dx:hover{background:#8884}
@@ -525,7 +525,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
         <button class="sw cur" id="colCur" style="--c:#e0306e" title="Current colour – click for more colours"></button><button class="sw more" id="colMore" aria-haspopup="true" style="--c:conic-gradient(#e0306e,#f08c1a,#f2c200,#1f9a4a,#18a3b8,#1f6fd6,#7a4fd6,#e0306e)" title="Colours"></button>
       </span>
       <select id="eWidth" aria-label="Line weight" title="Line weight for clouds, arrows, shapes, pen and measurements" class="sel"><option value="0.75">Line: Thin</option><option value="1.5" selected>Line: Medium</option><option value="3">Line: Thick</option></select>
-      <span class="grp ctx" id="ctxText" hidden><select id="eFont" class="sel" aria-label="Font" title="Font"></select><input id="eSize" type="number" min="3" max="300" step="0.5" class="sel" style="width:66px" title="Text size (pt)" aria-label="Text size"><button class="tb" id="eBold" aria-pressed="false" title="Bold"><b>B</b></button><button class="tb" id="eItal" aria-pressed="false" title="Italic"><i style="font-family:Georgia,serif">I</i></button></span>
+      <span class="grp ctx" id="ctxText" hidden><select id="eFont" class="sel" aria-label="Font" title="Font"></select><input id="eSize" type="number" min="3" max="300" step="0.5" class="sel" style="width:66px" title="Text size (pt)" aria-label="Text size"><button class="tb" id="eBold" aria-pressed="false" title="Bold"><b>B</b></button><button class="tb" id="eItal" aria-pressed="false" title="Italic"><i style="font-family:Georgia,serif">I</i></button><span class="segs ico" id="eAlign" role="group" aria-label="Text alignment"><button data-v="l" aria-pressed="true" title="Align left" aria-label="Align left"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button><button data-v="c" aria-pressed="false" title="Centre" aria-label="Centre"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button><button data-v="r" aria-pressed="false" title="Align right" aria-label="Align right"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button></span></span>
       <span class="grp ctx" id="ctxStamp" hidden><select id="eStamp" class="sel" aria-label="Stamp"><option>APPROVED</option><option>APPROVED AS NOTED</option><option>FOR COMMENT</option><option>REVIEWED</option><option>PRELIMINARY</option><option>FOR INFORMATION</option><option>FOR CONSTRUCTION</option><option>NOT FOR CONSTRUCTION</option><option>SUPERSEDED</option><option value="__custom">Custom…</option></select><select id="eStampSize" class="sel" aria-label="Stamp size" title="Stamp size"><option value="12">Small</option><option value="16" selected>Medium</option><option value="24">Large</option></select></span>
       <span class="grp ctx" id="ctxScale" hidden>
         <select id="eScale" class="sel" aria-label="Drawing scale" title="Scale of this page"><option value="auto">Auto scale</option><option value="1">1:1</option><option value="5">1:5</option><option value="10">1:10</option><option value="20">1:20</option><option value="25">1:25</option><option value="50">1:50</option><option value="100">1:100</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option><option value="1000">1:1000</option><option value="1250">1:1250</option><option value="2500">1:2500</option><option value="cal" hidden>Calibrated</option></select>
@@ -1564,7 +1564,8 @@ function snapPoint(pg, p, anchor, ev) {
   return q;
 }
 function annPoints(a) {
-  if (a.t === 'dim' || a.t === 'arrow' || a.t === 'line') return [[a.x1, a.y1], [a.x2, a.y2]];
+  if (a.t === 'arrow') return arrowPts(a);
+  if (a.t === 'dim' || a.t === 'line') return [[a.x1, a.y1], [a.x2, a.y2]];
   if ((a.t === 'area' || a.t === 'cloud' || a.t === 'perim' || a.t === 'angle') && a.pts && !a.open) return a.pts;
   if (a.t === 'radius') return [[a.x1, a.y1], [a.x2, a.y2]];
   return [];
@@ -1699,6 +1700,7 @@ function ldrSvg(a, path) {
   const L = a.ldr, w = a.lw || 1, h = headPts({x1: L[1][0], y1: L[1][1], x2: L[0][0], y2: L[0][1], w});
   return `<path d="${path(ldrShaft(a))}" stroke="${a.c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${path(h, true)}" fill="${a.c}"/>`;
 }
+const arrowPts = a => [...(a.via || []), [a.x1, a.y1], [a.x2, a.y2]];   // tail, bends…, point
 function headBase(a) {   // where the line meets the arrowhead: the shaft stops here so it never pokes through the point
   const ang = Math.atan2(a.y2 - a.y1, a.x2 - a.x1), L = Math.max(8, a.w * 5) * Math.cos(0.45) * 0.85, d = Math.hypot(a.x2 - a.x1, a.y2 - a.y1);
   const k = Math.min(L, d); return [a.x2 - k * Math.cos(ang), a.y2 - k * Math.sin(ang)];
@@ -1723,13 +1725,13 @@ function annSvg(a, pg) {
     case 'link': return `<rect ${box()} fill="#1f6fd6" fill-opacity="0.07" stroke="#1f6fd6" stroke-width="1" stroke-dasharray="4 3"/>`;
     case 'redact': return `<rect ${box()} fill="url(#rdx)" stroke="#d01c1c" stroke-width="1.5"/>`;
     case 'cloud': return a.open ? `<path d="${path(a.pts)}" ${st} stroke-dasharray="${a.w * 3} ${a.w * 2}"/>` : `<path d="${path(cloudPts(a), true)}" ${st}/>`;
-    case 'arrow': return `<path d="${path([[a.x1, a.y1], headBase(a)])}" ${st}/><path d="${path(headPts(a), true)}" fill="${a.c}"/>`;
+    case 'arrow': return `<path d="${path([...(a.via || []), [a.x1, a.y1], headBase(a)])}" ${st} stroke-linejoin="round"/><path d="${path(headPts(a), true)}" fill="${a.c}"/>`;
     case 'text': {
       if (a.ldr && a.ldr.length > 1 && a._editing) return ldrSvg(a, path);
       if (a._editing) return '';
       if (a.ldr && a.ldr.length > 1) return ldrSvg(a, path) + annSvg({...a, ldr: null}, pg);
-      const [x, y] = P(a.x, a.y), ang = (rotOf(pg) - (a.rot || 0) + 360) % 360, lh = a.size * 1.2;
-      return `<text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family='${fontCss(a.fam || 'Helvetica')}' font-weight="${a.b ? 700 : 400}" font-style="${a.i ? 'italic' : 'normal'}" transform="rotate(${ang} ${x} ${y})" style="white-space:pre">${String(a.s).split('\n').map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${esc(l) || ' '}</tspan>`).join('')}</text>`;
+      const [x, y] = P(a.x, a.y), ang = (rotOf(pg) - (a.rot || 0) + 360) % 360, lh = a.size * 1.2, k = {c: 0.5, r: 1}[a.al] || 0, T = k ? textBox(a) : null;
+      return `<text x="${x}" y="${y}" font-size="${a.size}" fill="${a.c}" font-family='${fontCss(a.fam || 'Helvetica')}' font-weight="${a.b ? 700 : 400}" font-style="${a.i ? 'italic' : 'normal'}" transform="rotate(${ang} ${x} ${y})" style="white-space:pre">${String(a.s).split('\n').map((l, i) => `<tspan x="${x + (T ? (T.w - T.lw[i]) * k : 0)}" dy="${i ? lh : 0}">${esc(l) || ' '}</tspan>`).join('')}</text>`;
     }
     case 'line': return `<path d="${path([[a.x1, a.y1], [a.x2, a.y2]])}" ${st}/>`;
     case 'ellipse': { const E = []; for (let i = 0; i < 72; i++) { const t = i / 72 * 2 * Math.PI; E.push([a.cx + a.rx * Math.cos(t), a.cy + a.ry * Math.sin(t)]); } return `<path d="${path(E, true)}" ${st}/>`; }
@@ -1779,7 +1781,7 @@ function drawAnn0(pg) {
   pg.svg.setAttribute('viewBox', `0 0 ${vp.width} ${vp.height}`);
   let wm = '';
   if (V.wm) { const W = wmGeom(pg), [x, y] = vp.convertToViewportPoint(W.cx, W.cy); wm = `<text x="${x}" y="${y}" font-size="${W.size}" fill="${V.wm.c}" fill-opacity="${V.wm.op}" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central" transform="rotate(${-(W.th - rotOf(pg))} ${x} ${y})" pointer-events="none">${esc(V.wm.s)}</text>`; }
-  pg.svg.innerHTML = (pg.annots.some(a => a.t === 'redact') || pg.draft?.t === 'redact' ? '<defs><pattern id="rdx" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#d01c1c" fill-opacity="0.12"/><line x1="0" y1="0" x2="0" y2="8" stroke="#d01c1c" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>' : '') + wm + hfSvg(pg, vp) + pg.annots.map((a, k) => `<g data-k="${k}">${annSvg(a, pg)}</g>`).join('') + (pg.draft ? annSvg(pg.draft, pg) : '') + snapSvg(pg) + selSvg(pg);
+  pg.svg.innerHTML = (pg.annots.some(a => a.t === 'redact') || pg.draft?.t === 'redact' ? '<defs><pattern id="rdx" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#d01c1c" fill-opacity="0.12"/><line x1="0" y1="0" x2="0" y2="8" stroke="#d01c1c" stroke-width="2" stroke-opacity="0.45"/></pattern></defs>' : '') + wm + hfSvg(pg, vp) + pg.annots.map((a, k) => `<g data-k="${k}">${annSvg(a, pg)}</g>`).join('') + (pg.draft ? annSvg(pg.draft, pg) : '') + snapSvg(pg) + selSvg(pg) + guideSvg(pg);
 }
 /* geometry helpers for stamps, dimensions, areas, watermark */
 const mctx = document.createElement('canvas').getContext('2d');
@@ -1862,7 +1864,8 @@ function hitAnn(pg, p) {
     }
     else if (a.t === 'perim' || a.t === 'angle') { const q = a.loop ? [...a.pts, a.pts[0]] : a.pts; for (let i = 1; i < q.length; i++) if (segDist(p, q[i - 1], q[i]) < tol + a.w + a.size * 0.6) return k; }
     else if (a.t === 'radius') { const r = Math.hypot(a.x2 - a.x1, a.y2 - a.y1); if (Math.abs(Math.hypot(p[0] - a.x1, p[1] - a.y1) - r) < tol + a.w || segDist(p, [a.x1, a.y1], [a.x2, a.y2]) < tol + a.w + a.size) return k; }
-    else if (a.t === 'arrow' || a.t === 'dim') { if (segDist(p, [a.x1, a.y1], [a.x2, a.y2]) < tol + a.w + (a.size || 0)) return k; }
+    else if (a.t === 'arrow') { const q = arrowPts(a); for (let i = 1; i < q.length; i++) if (segDist(p, q[i - 1], q[i]) < tol + a.w + 2) return k; }
+    else if (a.t === 'dim') { if (segDist(p, [a.x1, a.y1], [a.x2, a.y2]) < tol + a.w + (a.size || 0)) return k; }
     else if (a.t === 'edit') { const r = a.ang * Math.PI / 180, dx = p[0] - a.x, dy = p[1] - a.y, u = dx * Math.cos(r) + dy * Math.sin(r), v = -dx * Math.sin(r) + dy * Math.cos(r); if (u > -tol && u < Math.max(a.ow, textW(a.s, a.size)) + tol && v > -a.size * 0.3 - tol && v < a.size + tol) return k; }
     else if (a.t === 'hl' && a.rects) { if (a.rects.some(r => p[0] > Math.min(r[0], r[2]) - tol && p[0] < Math.max(r[0], r[2]) + tol && p[1] > Math.min(r[1], r[3]) - tol && p[1] < Math.max(r[1], r[3]) + tol)) return k; }
     else if (a.t === 'area') { const xs = a.pts.map(q => q[0]), ys = a.pts.map(q => q[1]); if (p[0] > Math.min(...xs) - tol && p[0] < Math.max(...xs) + tol && p[1] > Math.min(...ys) - tol && p[1] < Math.max(...ys) + tol) return k; }
@@ -1926,6 +1929,11 @@ pagesEl.addEventListener('pointerdown', e => {
     coDraw(coD.pts[coD.pts.length - 1]); return;
   }
   if (V.tool === 'link' || V.tool === 'redact' || V.tool === 'arrow' || (V.tool === 'cloud' && V.cloudMode !== 'poly') || (V.tool === 'pen' && V.penShape !== 'free')) {   // click start, click end (drag also works)
+    if (lineD && lineD.pg === pg && lineD.a.t === 'arrow') {   // arrow: each click adds a bend; double-click (or Enter) puts the point there
+      const a = lineD.a, q = shapePt(a, p, e);
+      if (Math.hypot(q[0] - a.x1, q[1] - a.y1) < 4 / V.f) { if (a.via?.length) { const last = [a.x1, a.y1], prev = a.via.pop(); a.x1 = prev[0]; a.y1 = prev[1]; if (!a.via.length) delete a.via; finishLine(last); } else { cancelDraft(); } return; }
+      (a.via ||= []).push([a.x1, a.y1]); a.x1 = a.x2 = q[0]; a.y1 = a.y2 = q[1]; lineD.down = [e.clientX, e.clientY]; lineD.dragged = false; drawAnn(pg); return;
+    }
     if (lineD && lineD.pg === pg) { finishLine(shapePt(lineD.a, p, e)); return; }
     cancelDraft();
     const t = V.tool === 'pen' ? V.penShape : V.tool;
@@ -1943,7 +1951,7 @@ function finishCallout() {
   const {pg, pts} = coD; coD = null; pg.draft = null; drawAnn(pg);
   const P = pts.filter((q, i) => !i || Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) > 0.5);
   if (P.length < 2) { toast('Click where the arrow points, then each bend, then double-click where the text goes.'); return; }
-  const w = {t: 'text', x: 0, y: 0, s: '', c: V.color, size: V.txt.size, rot: rotOf(pg), fam: V.txt.fam, b: V.txt.b, i: V.txt.i, ldr: P, lw: V.width};
+  const w = {t: 'text', x: 0, y: 0, s: '', c: V.color, size: V.txt.size, rot: rotOf(pg), fam: V.txt.fam, b: V.txt.b, i: V.txt.i, al: V.txt.al, ldr: P, lw: V.width};
   placeCallout(w); openTextEditor(pg, w, true);
 }
 function shapePt(a, p, e) {   // Shift: 0/45/90° for lines and arrows, square / circle for boxes
@@ -1989,7 +1997,7 @@ pagesEl.addEventListener('pointermove', e => {
         const q = HSNAP.has(mv.orig.t) ? snapPoint(mv.pg, p, null, e) : p;
         mv.pg.annots[mv.k] = dragHandle(mv.orig, mv.h, q); drawAnn(mv.pg); return;
       }
-      mv.pg.annots[mv.k] = moveAnn(mv.orig, dx, dy); drawAnn(mv.pg); return;
+      mv.pg.annots[mv.k] = e.altKey ? moveAnn(mv.orig, dx, dy) : alignText(mv.pg, mv.k, moveAnn(mv.orig, dx, dy)); drawAnn(mv.pg); return;
     }
     const pgEl = e.target.closest('.pg');
     if (pgEl && !(e.buttons & 1)) { const q = toPdf(pgEl._pg, e), onH = !!handleAt(pgEl._pg, q); pgEl.classList.toggle('onhandle', onH); pgEl.classList.toggle('annhover', !onH && hitAnn(pgEl._pg, q) >= 0); }
@@ -2029,7 +2037,7 @@ const SNAPTOOLS = new Set(['dim', 'cal', 'area', 'cloud', 'perim', 'angle', 'rad
 const MEAS = new Set(['dim', 'area', 'perim', 'count', 'angle', 'radius']);
 let cntGroup = null;   // the Count markup that new clicks add to
 const endDrag = e => {
-  if (mv) { if (mv.h) setSnapMark(null); mv = null; return; }
+  if (mv) { if (mv.h) setSnapMark(null); if (mv.pg._guide) { mv.pg._guide = null; drawAnn(mv.pg); } mv = null; return; }
   clearTimeout(penT);
   if (lineD && lineD.dragged) { finishLine([lineD.a.x2, lineD.a.y2]); return; }
   if (!drag || e.pointerId !== drag.id) return;
@@ -2177,7 +2185,7 @@ function setTool(t) {
 const STD_FONTS = [{fam: 'Helvetica', css: 'Helvetica, Arial, sans-serif'}, {fam: 'Times', css: '"Times New Roman", Times, serif'}, {fam: 'Courier', css: '"Courier New", Courier, monospace'}];
 let FONTS = STD_FONTS.slice();
 const fontCss = fam => (FONTS.find(f => f.fam === fam) || STD_FONTS.find(f => f.fam === fam) || {css: `"${fam}", Helvetica, Arial, sans-serif`}).css;
-V.txt = Object.assign({fam: 'Helvetica', size: 10, b: false, i: false}, lsGet('pdfstudio.text2', {}));
+V.txt = Object.assign({fam: 'Helvetica', size: 10, b: false, i: false, al: 'l'}, lsGet('pdfstudio.text2', {}));
 async function loadFonts() {
   if (desktop?.native?.fonts) {
     try {
@@ -2194,14 +2202,15 @@ function syncTextUi(a) {
   const t = a || V.txt;
   $('eFont').value = t.fam || 'Helvetica'; $('eSize').value = Math.round((t.size || 10) * 10) / 10;
   $('eBold').setAttribute('aria-pressed', !!t.b); $('eItal').setAttribute('aria-pressed', !!t.i);
+  for (const x of $('eAlign').children) x.setAttribute('aria-pressed', x.dataset.v === (t.al || 'l')); $('eAlign').hidden = t.t === 'edit';
 }
 function textBox(a) {   // width/height of a text markup and its corners in PDF space
   const lines = String(a.s).split('\n'), lh = a.size * 1.2;
   mctx.font = `${a.i ? 'italic ' : ''}${a.b ? 'bold ' : ''}100px ${fontCss(a.fam || 'Helvetica')}`;
-  const w = Math.max(...lines.map(l => mctx.measureText(l).width)) * a.size / 100;
+  const lw = lines.map(l => mctx.measureText(l).width * a.size / 100), w = Math.max(...lw);
   const r = (a.rot || 0) * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), P = (u, v) => [a.x + u * c - v * sn, a.y + u * sn + v * c];
   const top = a.size * 0.9, bot = -(lines.length - 1) * lh - a.size * 0.28;
-  return {w, lines, lh, corners: [P(0, bot), P(w, bot), P(w, top), P(0, top)], local: (px, py) => { const dx = px - a.x, dy = py - a.y; return [dx * c + dy * sn, -dx * sn + dy * c]; }, top, bot};
+  return {w, lw, lines, lh, corners: [P(0, bot), P(w, bot), P(w, top), P(0, top)], local: (px, py) => { const dx = px - a.x, dy = py - a.y; return [dx * c + dy * sn, -dx * sn + dy * c]; }, top, bot};
 }
 let pdfFontCache = null;
 async function pdfFont(out, fam, b, i) {
@@ -2230,7 +2239,7 @@ function openTextEditor(pg, a, isNew) {
   const restyle = () => {
     const [bx, by] = vp.convertToViewportPoint(w.x, w.y);
     fz = w.size * k; css2 = fontCss(w.fam);
-    Object.assign(ta.style, {left: bx * k - 3 + 'px', top: by * k - w.size * 0.92 * k - 2 + 'px', fontSize: fz + 'px', lineHeight: '1.2', fontFamily: css2, fontWeight: w.b ? '700' : '400', fontStyle: w.i ? 'italic' : 'normal', color: w.c});
+    Object.assign(ta.style, {left: bx * k - 3 + 'px', top: by * k - w.size * 0.92 * k - 2 + 'px', fontSize: fz + 'px', lineHeight: '1.2', fontFamily: css2, fontWeight: w.b ? '700' : '400', fontStyle: w.i ? 'italic' : 'normal', color: w.c, textAlign: {c: 'center', r: 'right'}[w.al] || 'left'});
     fit(); if (w.ldr) { const s0 = w.s; w.s = ta.value || ' '; placeCallout(w); w.s = s0; Object.assign(ta.style, (() => { const [x2, y2] = vp.convertToViewportPoint(w.x, w.y); return {left: x2 * k - 3 + 'px', top: y2 * k - w.size * 0.92 * k - 2 + 'px'}; })()); drawLeaderDraft(pg, w); }
   };
   ta.addEventListener('input', () => { fit(); if (w.ldr) restyle(); }); restyle();
@@ -2272,7 +2281,7 @@ function closeTextEditor() { textEd?.commit(true); }
 function newTextAt(pg, e) {
   const vp = vp1(pg), r = pg.svg.getBoundingClientRect(), k = vp.width / r.width, size = V.txt.size;
   const vx = (e.clientX - r.left) * k, vy = (e.clientY - r.top) * k, b = vp.convertToPdfPoint(vx, vy + size * 0.9);
-  openTextEditor(pg, {t: 'text', x: b[0], y: b[1], s: '', c: V.color, size, rot: rotOf(pg), fam: V.txt.fam, b: V.txt.b, i: V.txt.i}, true);
+  openTextEditor(pg, {t: 'text', x: b[0], y: b[1], s: '', c: V.color, size, rot: rotOf(pg), fam: V.txt.fam, b: V.txt.b, i: V.txt.i, al: V.txt.al}, true);
 }
 
 /* --- selecting, moving and restyling markups with the Select tool --- */
@@ -2292,10 +2301,38 @@ function annBox(a, pg) {   // corner points of a markup in PDF space (for the se
   if (a.t === 'ellipse') return [[a.cx - a.rx, a.cy - a.ry], [a.cx + a.rx, a.cy + a.ry]];
   if (a.t === 'radius') { const r = Math.hypot(a.x2 - a.x1, a.y2 - a.y1); return [[a.x1 - r, a.y1 - r], [a.x1 + r, a.y1 + r]]; }
   if (a.t === 'count') return a.pts.flatMap(q => [[q[0] - a.size, q[1] - a.size], [q[0] + a.size, q[1] + a.size]]);
+  if (a.t === 'arrow') return arrowPts(a);
   if (a.pts) return a.pts;
   if (a.rects) return a.rects.flatMap(r => [[r[0], r[1]], [r[2], r[3]]]);
   if (a.x1 != null) return [[a.x1, a.y1], [a.x2, a.y2]];
   return [[a.x, a.y]];
+}
+// Alignment guides: while a text box is dragged, its left edge, centre or right edge snaps to those of the
+// other text boxes on the page (same rotation), and a dashed line shows what it lined up with.
+function guideSvg(pg) {
+  const g = pg._guide; if (!g) return '';
+  const vp = vp1(pg), u = 1 / (V.f * css), a = vp.convertToViewportPoint(g[0][0], g[0][1]), b = vp.convertToViewportPoint(g[1][0], g[1][1]);
+  return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#14a8d6" stroke-width="${1.2 * u}" stroke-dasharray="${5 * u} ${3 * u}"/>`;
+}
+function alignText(pg, k, a) {   // returns the nudged copy of text markup a (being moved), and sets pg._guide
+  pg._guide = null;
+  if (a.t !== 'text' || a.ldr) return a;
+  const r = (a.rot || 0) * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r), U = q => q[0] * c + q[1] * sn, Vv = q => -q[0] * sn + q[1] * c;
+  const me = textBox(a), mu = U([a.x, a.y]), mine = [mu, mu + me.w / 2, mu + me.w];
+  let best = null, tol = 6 / V.f;
+  pg.annots.forEach((o, j) => {
+    if (j === k || o.t !== 'text' || o.ldr || Math.abs(((o.rot || 0) - (a.rot || 0)) % 360) > 0.5) return;
+    const T = textBox(o), ou = U([o.x, o.y]), theirs = [ou, ou + T.w / 2, ou + T.w];
+    for (let m = 0; m < 3; m++) { const t = m;   // left↔left, centre↔centre, right↔right
+      const d = theirs[t] - mine[m]; if (Math.abs(d) < tol && (!best || Math.abs(d) < Math.abs(best.d))) best = {d, at: theirs[t], o, T};
+    }
+  });
+  if (!best) return a;
+  const b = {...a, x: a.x + best.d * c, y: a.y + best.d * sn};
+  const vs = [Vv([b.x, b.y]) + me.top, Vv([b.x, b.y]) + me.bot, Vv([best.o.x, best.o.y]) + best.T.top, Vv([best.o.x, best.o.y]) + best.T.bot];
+  const v0 = Math.min(...vs) - 6, v1 = Math.max(...vs) + 6, P = (uu, vv) => [uu * c - vv * sn, uu * sn + vv * c];
+  pg._guide = [P(best.at, v0), P(best.at, v1)];
+  return b;
 }
 function selSvg(pg) {
   const s = V.selA; if (!s || s.pg !== pg || !pg.annots[s.k]) return '';
@@ -2311,6 +2348,7 @@ const HSNAP = new Set(['dim', 'area', 'perim', 'angle', 'radius', 'count']);
 function annHandles(a) {
   if (!a) return [];
   if (a.ldr) return a.ldr.length > 1 ? a.ldr.slice(0, -1).map((q, i) => ({id: 'l' + i, q})) : [];
+  if (a.t === 'arrow' && a.via?.length) return [...a.via.map((q, i) => ({id: 'w' + i, q})), {id: 'p1', q: [a.x1, a.y1]}, {id: 'p2', q: [a.x2, a.y2]}];
   if (LINEISH.has(a.t) && a.x1 != null) return [{id: 'p1', q: [a.x1, a.y1]}, {id: 'p2', q: [a.x2, a.y2]}];
   if (RECTISH.has(a.t) && !a.pts && !a.rects) {
     let {x1, y1, x2, y2} = a; if (x1 == null && a.t === 'ellipse') { x1 = a.cx - a.rx; x2 = a.cx + a.rx; y1 = a.cy - a.ry; y2 = a.cy + a.ry; }
@@ -2332,6 +2370,7 @@ function dragHandle(a, id, p) {
   if (id === 'p1') { b.x1 = p[0]; b.y1 = p[1]; return b; }
   if (id === 'p2') { b.x2 = p[0]; b.y2 = p[1]; return b; }
   if (id[0] === 'v') { b.pts[+id.slice(1)] = p.slice(); return b; }
+  if (id[0] === 'w') { b.via[+id.slice(1)] = p.slice(); return b; }
   if (b.x1 == null) { b.x1 = b.cx - b.rx; b.x2 = b.cx + b.rx; b.y1 = b.cy - b.ry; b.y2 = b.cy + b.ry; }
   if (id === 'a' || id === 'd') b.x1 = p[0]; else b.x2 = p[0];   // a=(x1,y1) b=(x2,y1) c=(x2,y2) d=(x1,y2)
   if (id === 'a' || id === 'b') b.y1 = p[1]; else b.y2 = p[1];
@@ -2343,6 +2382,7 @@ function moveAnn(a, dx, dy, whole) {
   if (b.ldr) { if (whole) b.ldr = b.ldr.map(q => [q[0] + dx, q[1] + dy]); else { const q = b.ldr[b.ldr.length - 1]; q[0] += dx; q[1] += dy; } placeCallout(b); return b; }
   for (const [kx, ky] of [['x', 'y'], ['x1', 'y1'], ['x2', 'y2'], ['cx', 'cy']]) if (b[kx] != null) { b[kx] += dx; b[ky] += dy; }
   if (b.pts) b.pts = b.pts.map(q => [q[0] + dx, q[1] + dy]);
+  if (b.via) b.via = b.via.map(q => [q[0] + dx, q[1] + dy]);
   if (b.rects) b.rects = b.rects.map(r => [r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy]);
   return b;
 }
@@ -2409,11 +2449,11 @@ function penMoved(pg, e) {
 
 /* --- tools: names, keys and descriptions (tooltips + help panel) --- */
 const TOOLDEF = [
-  ['hand', 'V', 'Select', 'Select text to copy, or click a markup to select it. Drag to move, double-click text to edit, Delete removes it, Ctrl+C / Ctrl+V copies it.'],
+  ['hand', 'V', 'Select', 'Select text to copy, or click a markup to select it. Drag to move (text boxes line up with each other; hold Alt to place freely), double-click text to edit, Delete removes it, Ctrl+C / Ctrl+V copies it.'],
   ['pen', 'P', 'Pen', 'Freehand, Line, Rectangle or Circle — choose in the bar. Shapes: click the start, click the end (or drag); Shift makes squares, circles and 0/45/90° lines. Freehand: hold Shift for a straight line (0/45/90°), or hold still for 1 second at the end to straighten the stroke into a line, circle or rectangle.'],
   ['hl', 'H', 'Highlight', 'Drag across text to highlight it line by line, or drag over an empty area for a highlighted box.'],
   ['cloud', 'C', 'Revision cloud', 'Rectangle: click one corner, then the opposite corner (or drag). Polygon: click the corners, then double-click or press Enter.'],
-  ['arrow', 'A', 'Arrow', 'Click the tail, then click the point (or drag). Shift locks 0/45/90°.'],
+  ['arrow', 'A', 'Arrow', 'Click the tail, click each bend, then double-click the point (or press Enter). For a straight arrow, drag from tail to point. Shift locks 0/45/90°.'],
   ['link', 'U', 'Link', 'Draw a box over a sheet reference (click one corner, then the other) and choose the page or web address it opens. Click a link to follow it; Ctrl+click selects it. Pages menu → Link sheet references automatically does a whole set at once.'],
   ['redact', 'X', 'Redact', 'Mark areas to remove for good (click one corner, then the other). Then Pages menu → Apply redactions, or you are asked when saving.'],
   ['callout', 'L', 'Callout', 'Text with a leader: click where the arrow points, click each bend, then double-click (or press Enter) where the text goes and type. Press Enter to finish; Ctrl+Enter (or Shift+Enter) starts a new line. Shift keeps each leg horizontal or vertical. Drag the text later to move it — the arrow point stays put.'],
@@ -2657,6 +2697,7 @@ $('eFont').onchange = e => { e.target.blur(); const v = e.target.value; if (!edi
 $('eSize').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('eSize').onchange = e => { const v = Math.max(3, Math.min(300, +e.target.value || 10)); if (!editSel()) { V.txt.size = v; saveTxt(); } if (liveTxt(a => a.size = v)) return; applyStyle(a => isTxt(a) ? (a.size = v, a) : null); };
 $('eBold').onclick = () => { const a = textEd?.live ? textEd.a : selected(); const v = !(isTxt(a) ? a.b : V.txt.b); if (!editSel()) { V.txt.b = v; saveTxt(); } $('eBold').setAttribute('aria-pressed', v); if (liveTxt(x => x.b = v)) return; applyStyle(x => isTxt(x) ? (x.b = v, x) : null); };
+$('eAlign').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; const v = b.dataset.v; if (!editSel()) { V.txt.al = v; saveTxt(); } for (const x of $('eAlign').children) x.setAttribute('aria-pressed', x === b); if (liveTxt(x => x.al = v)) return; applyStyle(x => x.t === 'text' ? (x.al = v, x) : null); };
 $('eItal').onclick = () => { const a = textEd?.live ? textEd.a : selected(); const v = !(isTxt(a) ? a.i : V.txt.i); if (!editSel()) { V.txt.i = v; saveTxt(); } $('eItal').setAttribute('aria-pressed', v); if (liveTxt(x => x.i = v)) return; applyStyle(x => isTxt(x) ? (x.i = v, x) : null); };
 $('eWidth').onchange = e => { V.width = +e.target.value; applyStyle(a => a.ldr ? (a.lw = V.width, a) : a.w != null && a.t !== 'hl' && a.t !== 'text' && a.t !== 'edit' ? (a.w = V.width, a) : null); };
 $('eUndo').onclick = vUndo; $('eRedo').onclick = vRedo;
@@ -2816,7 +2857,7 @@ function currentToolSpec() {
   const base = a ? toolOf(a) : V.tool === 'hand' || V.tool === 'erase' ? null : {tool: V.tool, penShape: V.penShape, cloudMode: V.cloudMode};
   if (!base) return null;
   const w = a ? (a.ldr ? a.lw : a.w) ?? V.width : V.width, src = a || {};
-  return {...base, c: src.c || V.color, w: [0.75, 1.5, 3].includes(w) ? w : V.width, txt: ['text', 'callout'].includes(base.tool) ? {fam: src.fam || V.txt.fam, size: src.size || V.txt.size, b: src.b ?? V.txt.b, i: src.i ?? V.txt.i} : undefined, stamp: base.tool === 'stamp' ? src.s || V.stamp : undefined};
+  return {...base, c: src.c || V.color, w: [0.75, 1.5, 3].includes(w) ? w : V.width, txt: ['text', 'callout'].includes(base.tool) ? {fam: src.fam || V.txt.fam, size: src.size || V.txt.size, b: src.b ?? V.txt.b, i: src.i ?? V.txt.i, al: src.al || V.txt.al} : undefined, stamp: base.tool === 'stamp' ? src.s || V.stamp : undefined};
 }
 const toolLabel = T => ({pen: {free: 'Pen', line: 'Line', rect: 'Rectangle', ellipse: 'Circle'}[T.penShape || 'free'], cloud: 'Cloud', callout: 'Callout'}[T.tool] || MKNAME[T.tool] || TOOLDEF.find(d => d[0] === T.tool)?.[2] || T.tool);
 function renderChest() {
@@ -2862,7 +2903,7 @@ async function makeAnnot(out, cp, dp, pg, a, ox, oy) {
   l += ox - pad; r += ox + pad; b += oy - pad; t += oy + pad;
   const emb = await out.embedPage(dp, {left: l, bottom: b, right: r, top: t});
   out.removePage(out.getPageCount() - 1);
-  const v = annValue(pg, a), sub = a.t === 'cloud' && a.pts ? 'Polygon' : a.t === 'text' && a.ldr ? 'FreeText' : SUBTYPE[a.t] || 'Square';
+  const v = annValue(pg, a), sub = a.t === 'arrow' && a.via?.length ? 'PolyLine' : a.t === 'cloud' && a.pts ? 'Polygon' : a.t === 'text' && a.ldr ? 'FreeText' : SUBTYPE[a.t] || 'Square';
   const contents = [v?.text, a.t === 'text' || a.t === 'stamp' ? String(a.s || '') : '', a.note].filter(Boolean).join('\n');
   const [cr, cg, cb] = hexRgb(a.c || '#000000');
   const d = {Type: 'Annot', Subtype: sub, Rect: [l, b, r, t], F: 4, C: [cr, cg, cb], AP: {N: emb.ref},
@@ -2872,6 +2913,7 @@ async function makeAnnot(out, cp, dp, pg, a, ox, oy) {
   if (a.w || a.lw) d.BS = {W: a.w || a.lw};
   if (a.t === 'cloud') d.BE = {S: 'C', I: 1};
   if (sub === 'Line') d.L = [a.x1 + ox, a.y1 + oy, a.x2 + ox, a.y2 + oy];
+  if (a.t === 'arrow') { d.LE = [PDFName.of('None'), PDFName.of('ClosedArrow')]; d.IC = [cr, cg, cb]; if (sub === 'PolyLine') d.Vertices = arrowPts(a).flatMap(q => [q[0] + ox, q[1] + oy]); }
   if ((sub === 'Polygon' || sub === 'PolyLine') && a.pts) d.Vertices = a.pts.flatMap(q => [q[0] + ox, q[1] + oy]);
   if (sub === 'Ink' && a.pts) d.InkList = [a.pts.flatMap(q => [q[0] + ox, q[1] + oy])];
   if (sub === 'FreeText') d.DA = PDFString.of(`${cr.toFixed(3)} ${cg.toFixed(3)} ${cb.toFixed(3)} rg /Helv ${a.size || 10} Tf`);
@@ -3147,7 +3189,7 @@ const API = (() => {
       else if (type === 'rectangle' || type === 'box') a = two('rect');
       else if (type === 'ellipse' || type === 'circle') { a = fixShape(two('ellipse')); delete a.x1; delete a.y1; delete a.x2; delete a.y2; }
       else if (type === 'line') a = two('line');
-      else if (type === 'arrow') a = two('arrow');
+      else if (type === 'arrow') { a = two('arrow'); if (pts.length > 2) { const P = pts; a = {t: 'arrow', via: P.slice(0, -2), x1: P.at(-2)[0], y1: P.at(-2)[1], x2: P.at(-1)[0], y2: P.at(-1)[1], c, w, size: a.size}; } }
       else if (type === 'length' || type === 'dimension' || type === 'measure') a = two('dim');
       else if (type === 'radius') a = two('radius');
       else if (type === 'area') { need(3); a = {t: 'area', pts, c, w, size: lsz}; }
@@ -3327,14 +3369,17 @@ async function buildBytes(list = V.pages, opts = {}) {
       const col = rgb(...hexRgb(a.c)), sp = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + (-p[1]).toFixed(2)).join(' ');
       if (a.t === 'pen') dp.drawSvgPath(sp(a.pts), {x: 0, y: 0, borderColor: col, borderWidth: a.w, borderLineCap: LineCapStyle.Round});
       else if (a.t === 'cloud') dp.drawSvgPath(sp(cloudPts(a)) + ' Z', {x: 0, y: 0, borderColor: col, borderWidth: a.w, borderLineCap: LineCapStyle.Round});
-      else if (a.t === 'arrow') { const hb = headBase(a); dp.drawLine({start: {x: a.x1, y: a.y1}, end: {x: hb[0], y: hb[1]}, thickness: a.w, color: col, lineCap: LineCapStyle.Round}); dp.drawSvgPath(sp(headPts(a)) + ' Z', {x: 0, y: 0, color: col}); }
+      else if (a.t === 'arrow') { const hb = headBase(a); dp.drawSvgPath(sp([...(a.via || []), [a.x1, a.y1], hb]), {x: 0, y: 0, borderColor: col, borderWidth: a.w, borderLineCap: LineCapStyle.Round}); dp.drawSvgPath(sp(headPts(a)) + ' Z', {x: 0, y: 0, color: col}); }
       else if (a.t === 'hl' && a.rects) { for (const r of a.rects) dp.drawRectangle({x: Math.min(r[0], r[2]), y: Math.min(r[1], r[3]), width: Math.abs(r[2] - r[0]), height: Math.abs(r[3] - r[1]), color: col, opacity: 0.4, blendMode: BlendMode.Multiply, borderWidth: 0}); }
       else if (a.t === 'rect' || a.t === 'hl') {
         const o = {x: Math.min(a.x1, a.x2), y: Math.min(a.y1, a.y2), width: Math.abs(a.x2 - a.x1), height: Math.abs(a.y2 - a.y1)};
         if (a.t === 'rect') dp.drawRectangle({...o, borderColor: col, borderWidth: a.w});
         else dp.drawRectangle({...o, color: col, opacity: 0.35, blendMode: BlendMode.Multiply, borderWidth: 0});
       }
-      else if (a.t === 'text') { if (a.ldr && a.ldr.length > 1) { const L = ldrShaft(a), lw = a.lw || 1; for (let i = 1; i < L.length; i++) dp.drawLine({start: {x: L[i - 1][0], y: L[i - 1][1]}, end: {x: L[i][0], y: L[i][1]}, thickness: lw, color: col, lineCap: LineCapStyle.Round}); dp.drawSvgPath(sp(headPts({x1: a.ldr[1][0], y1: a.ldr[1][1], x2: a.ldr[0][0], y2: a.ldr[0][1], w: lw})) + ' Z', {x: 0, y: 0, color: col}); } const F = await pdfFont(out, a.fam || 'Helvetica', a.b, a.i); const s2 = F.std ? String(a.s).replace(/[^\n\x20-\x7E\u00A0-\u00FF€]/g, '') : String(a.s); dp.drawText(s2, {x: a.x, y: a.y, size: a.size, font: F.font, color: col, rotate: degrees(a.rot || 0), lineHeight: a.size * 1.2}); }
+      else if (a.t === 'text') { if (a.ldr && a.ldr.length > 1) { const L = ldrShaft(a), lw = a.lw || 1; for (let i = 1; i < L.length; i++) dp.drawLine({start: {x: L[i - 1][0], y: L[i - 1][1]}, end: {x: L[i][0], y: L[i][1]}, thickness: lw, color: col, lineCap: LineCapStyle.Round}); dp.drawSvgPath(sp(headPts({x1: a.ldr[1][0], y1: a.ldr[1][1], x2: a.ldr[0][0], y2: a.ldr[0][1], w: lw})) + ' Z', {x: 0, y: 0, color: col}); } const F = await pdfFont(out, a.fam || 'Helvetica', a.b, a.i); const s2 = F.std ? String(a.s).replace(/[^\n\x20-\x7E\u00A0-\u00FF€]/g, '') : String(a.s); const k = {c: 0.5, r: 1}[a.al] || 0;
+          if (!k) dp.drawText(s2, {x: a.x, y: a.y, size: a.size, font: F.font, color: col, rotate: degrees(a.rot || 0), lineHeight: a.size * 1.2});
+          else { const L = s2.split('\n'), W = L.map(l => F.font.widthOfTextAtSize(l, a.size)), mw = Math.max(...W), r = (a.rot || 0) * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r);
+            L.forEach((l, i) => { if (!l) return; const u = (mw - W[i]) * k, v = -i * a.size * 1.2; dp.drawText(l, {x: a.x + u * c - v * sn, y: a.y + u * sn + v * c, size: a.size, font: F.font, color: col, rotate: degrees(a.rot || 0)}); }); } }
       else if (a.t === 'line') dp.drawLine({start: {x: a.x1, y: a.y1}, end: {x: a.x2, y: a.y2}, thickness: a.w, color: col, lineCap: LineCapStyle.Round});
       else if (a.t === 'ellipse') dp.drawEllipse({x: a.cx, y: a.cy, xScale: a.rx, yScale: a.ry, borderColor: col, borderWidth: a.w});
       else if (a.t === 'edit') {
@@ -4159,6 +4204,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Escape') { if (areaPg || lineD) cancelDraft(); else if (V.selA) selectAnn(null); else setTool('hand'); }
   else if (e.key === 'Enter' && areaPg) finishArea();
   else if (e.key === 'Enter' && coD) finishCallout();
+  else if (e.key === 'Enter' && lineD?.a.t === 'arrow') { const a = lineD.a; if (a.via?.length) finishLine([a.x2, a.y2]); }
   else if (e.key === 'Enter' && cntGroup) { cntGroup = null; toast('Count finished — the next click starts a new count.'); }
   else if (mod && key === 'r') { e.preventDefault(); rotate(e.shiftKey ? -90 : 90); }
   else if (!mod && !e.altKey && TOOLKEY[key] && !e.repeat) { e.preventDefault(); setTool(TOOLKEY[key]); }
