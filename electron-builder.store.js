@@ -11,7 +11,7 @@ module.exports = {
     publisherDisplayName: 'asoshinsky',
     applicationId: 'PlainPDF',
     displayName: 'Plain PDF',
-    backgroundColor: '#16181D',
+    backgroundColor: 'transparent',   // icons carry their own rounded tile (unplated taskbar variants in build/appx)
     languages: ['en-US'],
     minVersion: '10.0.17763.0',
     maxVersionTested: '10.0.26100.0',

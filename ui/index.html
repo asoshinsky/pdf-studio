@@ -406,10 +406,13 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
 .top{gap:12px;padding:6px 12px;min-height:50px}
 .top .dtabs{flex:1 1 0;background:none;border:0;padding:0;align-items:center;gap:2px;overflow:hidden;app-region:no-drag}
 .top #docTabList{overflow-x:auto;scrollbar-width:none}
-.top .dtab{height:34px;border-radius:8px;min-width:88px;max-width:220px;background:#ffffff10;color:#aeb4bf}
+.top #docTabList{flex:0 1 auto;min-width:0;scroll-behavior:smooth}
+.top .dtab{flex:0 1 220px;height:34px;border-radius:8px;min-width:118px;max-width:220px;background:#ffffff10;color:#aeb4bf}
 .top .dtab:hover{background:#ffffff1c}
 .top .dtab.on{background:var(--bg);color:var(--ink);box-shadow:inset 0 -2px 0 var(--mag)}
 .top .dtab .dx{color:inherit}.top .dtab .dx:hover{background:#8884}
+
+.top .dmore{flex:none;display:inline-flex;align-items:center;gap:2px;height:30px;padding:0 6px;border:0;border-radius:8px;background:#ffffff1c;color:#e9ebef;font-size:12px;cursor:pointer}.top .dmore:hover{background:#ffffff30}.top .dmore[hidden]{display:none}.top .dmore .i{width:16px;height:16px}
 .top .dnew{color:#aeb4bf;margin:0}.top .dnew:hover{background:#ffffff1c;color:#fff}
 #app:has(#p-view[hidden]) .top .dtabs{display:none}
 .top .sp{flex:0 1 0}.top .dtabs[hidden]+.sp{flex:1}
@@ -497,7 +500,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
       <button role="tab" data-tab="combine" aria-selected="false">Combine</button>
       <button role="tab" data-tab="compress" aria-selected="false">Compress</button>
     </nav>
-    <div class="dtabs" id="docTabs" hidden><div id="docTabList" role="tablist"></div><button class="dnew" id="docNew" title="Open another PDF (Ctrl+O)">+</button></div>
+    <div class="dtabs" id="docTabs" hidden><div id="docTabList" role="tablist"></div><button class="dmore" id="docMore" hidden title="All open PDFs" aria-label="All open PDFs"></button><button class="dnew" id="docNew" title="Open another PDF (Ctrl+O)">+</button></div>
     <span class="sp"></span>
     <span class="fname" id="vName" hidden></span>
     <span class="hbtns" id="vHead">
@@ -517,7 +520,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
     <div class="defban" id="defBanner" hidden><span id="defTxt"></span><button class="tb pri" id="defMake">Make default</button><button class="tb" id="defLater">Not now</button><button class="tb" id="defNever">Don’t ask again</button></div>
     
     <div class="bar edit opts" id="optBar">
-      <button class="tb" id="eUndo" disabled title="Undo (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><span class="sep"></span>
+      <button class="tb" id="eUndo" disabled title="Undo (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button><button class="tb" id="eRedo" disabled title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><span class="sep"></span>
             <span class="grp" id="eColors" role="group" aria-label="Colour">
         <button class="sw cur" id="colCur" style="--c:#e0306e" title="Current colour – click for more colours"></button><button class="sw more" id="colMore" aria-haspopup="true" style="--c:conic-gradient(#e0306e,#f08c1a,#f2c200,#1f9a4a,#18a3b8,#1f6fd6,#7a4fd6,#e0306e)" title="Colours"></button>
       </span>
@@ -753,7 +756,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
     <section data-sec="ai" hidden><h3>AI connector</h3>
       <p class="sdesc">Lets an AI app on this PC work in Plain PDF when you ask it to: open and read PDFs, look at pages, add clouds, text and measurements, find and replace, save, export and print. Works with desktop AI apps that support connectors (MCP).</p>
       <div class="srow"><label for="stAiOn"><b>Turn on the AI connector</b><span>Off unless you turn it on. Works only on this PC.</span></label><input type="checkbox" id="stAiOn" class="tog"></div>
-      <div class="sbtns"><button class="tb out" id="stAiClaude" title="Creates the Plain PDF connector file and opens it, so your AI app can install it">Install in my AI app…</button><button class="tb out" id="stAiCopy" title="For AI apps that are set up with a config file instead">Copy setup text</button></div>
+      <div class="sbtns"><button class="tb out" id="stAiClaude" title="Creates the Plain PDF connector file and opens it, so your AI app can install it">Install connector</button><button class="tb out" id="stAiCopy" title="For AI apps that are set up with a config file instead">Copy setup text</button></div>
       <p class="sdesc" id="stAiTxt"></p>
     </section>
     <section data-sec="about" hidden><h3>About</h3>
@@ -1100,7 +1103,7 @@ window.addEventListener('drop', e => {
 /* ---------- VIEWER ---------- */
 const SVGNS = 'http://www.w3.org/2000/svg';
 const V = {docs: [], pages: [], orig: null, name: '', f: 1, mode: 'page', cur: 1, timer: 0, dirty: false, two: false,
-  snapOn: true, cloudMode: 'rect', penShape: 'free', tool: 'hand', color: '#e0306e', width: 1.5, hist: [], search: {q: '', hits: [], i: -1}, path: null, outline: [], wm: null, defScale: 100 * 25.4 / 72, stamp: 'APPROVED'};
+  snapOn: true, cloudMode: 'rect', penShape: 'free', tool: 'hand', color: '#e0306e', width: 1.5, hist: [], redo: [], search: {q: '', hits: [], i: -1}, path: null, outline: [], wm: null, defScale: 100 * 25.4 / 72, stamp: 'APPROVED'};
 const scroller = $('scroller'), pagesEl = $('pages');
 const css = 4 / 3;   // CSS px per PDF point at 100%
 
@@ -1175,7 +1178,7 @@ async function resolveOutline(d) {
   return out;
 }
 /* ---------- document tabs ---------- */
-const DOCKEYS = ['docs', 'pages', 'orig', 'name', 'path', 'f', 'mode', 'cur', 'hist', 'dirty', 'mod', 'wm', 'hf', 'outline', 'defScale'];
+const DOCKEYS = ['docs', 'pages', 'orig', 'name', 'path', 'f', 'mode', 'cur', 'hist', 'redo', 'dirty', 'mod', 'wm', 'hf', 'outline', 'defScale'];
 let tabs = [], active = null, tabSeq = 0;
 function parkActive() {
   if (!active) return;
@@ -1197,7 +1200,7 @@ function showTab(t) {
 }
 function emptyState() {
   parkActive(); active = null;
-  V.docs = []; V.pages = []; V.orig = null; V.name = ''; V.path = null; V.hist = []; V.dirty = V.mod = false; V.wm = null; V.hf = null; V.outline = [];
+  V.docs = []; V.pages = []; V.orig = null; V.name = ''; V.path = null; V.hist = []; V.redo = []; V.dirty = V.mod = false; V.wm = null; V.hf = null; V.outline = [];
   pagesEl.replaceChildren(); $('thumbs').replaceChildren(); $('vEmpty').hidden = false; pagesEl.hidden = true;
   for (const id of ['vSave', 'vPrint', 'ePages']) $(id).disabled = true;
   $('vCount').textContent = '/ 0'; $('vPage').value = 0; $('vZoom').textContent = '–'; $('vName').textContent = '';
@@ -1207,6 +1210,7 @@ function renderTabs() {
   const bar = $('docTabs'); if (!bar) return;
   bar.hidden = !tabs.length;
   $('docTabList').innerHTML = tabs.map(t => `<div class="dtab${t === active ? ' on' : ''}" data-id="${t.id}" title="${esc(t.path || t.name + '.pdf')}" role="tab" aria-selected="${t === active}"><span class="dn">${esc((t === active ? V.name : t.name) + '.pdf')}</span>${(t === active ? V.dirty : t.dirty) ? '<i class="dd" title="Unsaved changes"></i>' : ''}<button class="dx" data-x="${t.id}" aria-label="Close">✕</button></div>`).join('');
+  requestAnimationFrame(fitTabs);
 }
 async function closeTab(t) {
   if (!t) return;
@@ -1231,6 +1235,19 @@ $('docTabList').addEventListener('click', e => {
   const x = e.target.closest('[data-x]'); if (x) { closeTab(tabs.find(t => t.id == x.dataset.x)); return; }
   const d = e.target.closest('.dtab'); if (d) showTab(tabs.find(t => t.id == d.dataset.id));
 });
+// Tabs shrink to share the bar; once they can't shrink further, a ⌄ button lists every open PDF.
+function fitTabs() {
+  const L = $('docTabList'), more = $('docMore'); if (!L || !more) return;
+  const over = L.scrollWidth > L.clientWidth + 2; more.hidden = !over;
+  if (over) { const r = L.getBoundingClientRect(); const hidden = [...L.children].filter(d => { const b = d.getBoundingClientRect(); return b.left < r.left - 2 || b.right > r.right + 2; }).length; more.innerHTML = `<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>${hidden ? `<span>${hidden}</span>` : ''}`; more.title = `All open PDFs (${tabs.length})`; }
+  L.querySelector('.dtab.on')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+}
+addEventListener('resize', () => requestAnimationFrame(fitTabs));
+$('docTabList').addEventListener('wheel', e => { const L = e.currentTarget; if (L.scrollWidth > L.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); L.scrollLeft += e.deltaY; } }, {passive: false});
+$('docMore').onclick = e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  showMenu(r.left, r.bottom + 4, tabs.map(t => ({label: ((t === active ? V.dirty : t.dirty) ? '● ' : '') + (t === active ? V.name : t.name) + '.pdf' + (t === active ? '   ✓' : ''), act: () => showTab(t)})));
+};
 $('docTabList').addEventListener('auxclick', e => { const d = e.target.closest('.dtab'); if (d && e.button === 1) { e.preventDefault(); closeTab(tabs.find(t => t.id == d.dataset.id)); } });
 $('docTabList').addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
 $('docNew').onclick = () => $('vOpen').click();
@@ -1257,7 +1274,7 @@ async function openBytes(bytes, name, path) {
   parkActive();
   const t = {id: ++tabSeq}; tabs.push(t); active = t;
   V.docs = docs;
-  V.orig = bytes; V.name = name; V.path = path || null; V.cur = 1; V.mode = SET.fit || 'page'; V.hist = []; V.dirty = V.mod = false; V.wm = null; V.hf = null; V.defScale = 100 * 25.4 / 72; clearSearch();
+  V.orig = bytes; V.name = name; V.path = path || null; V.cur = 1; V.mode = SET.fit || 'page'; V.hist = []; V.redo = []; V.dirty = V.mod = false; V.wm = null; V.hf = null; V.defScale = 100 * 25.4 / 72; clearSearch();
   V.pages = await makePages(d);
   V.outline = (await resolveOutline(d)).map(o => ({...o, pg: o.idx === null ? null : V.pages[o.idx]}));
   renderBookmarks();
@@ -1277,17 +1294,26 @@ function rebuild() {
 function updateDirty() {
   if (active) active.dirty = V.dirty; renderTabs();
   $('vName').textContent = (V.dirty ? '● ' : '') + V.name + '.pdf'; $('vName').title = V.dirty ? 'Unsaved changes' : V.name + '.pdf';
-  $('eUndo').disabled = !V.hist.length;
+  $('eUndo').disabled = !V.hist.length; $('eRedo').disabled = !V.redo?.length;
 }
+function capture() { const e = V.pages.map(pg => ({pg, a: pg.annots.slice(), rot: pg.rot})); e.wm = V.wm; e.hf = V.hf; return e; }
 function snap() {
-  const e = V.pages.map(pg => ({pg, a: pg.annots.slice(), rot: pg.rot})); e.wm = V.wm; e.hf = V.hf;
-  V.hist.push(e);
+  const e = capture();
+  V.hist.push(e); V.redo = [];
   if (V.hist.length > 80) V.hist.shift();
   V.dirty = true; V.mod = true; updateDirty();
 }
 function vUndo() {
   if (V.selA) { const p0 = V.selA.pg; V.selA = null; drawAnn(p0); }
   const s = V.hist.pop(); if (!s) return;
+  (V.redo ||= []).push(capture()); restoreState(s);
+}
+function vRedo() {   // Ctrl+Y / Ctrl+Shift+Z: put back what Undo took away
+  if (V.selA) { const p0 = V.selA.pg; V.selA = null; drawAnn(p0); }
+  const s = V.redo?.pop(); if (!s) return;
+  V.hist.push(capture()); V.dirty = V.mod = true; restoreState(s); updateDirty();
+}
+function restoreState(s) {
   const sameOrder = s.length === V.pages.length && s.every((x, i) => x.pg === V.pages[i]);
   if (sameOrder && s.every(x => x.pg.rot === x.rot) && s.wm === V.wm) {   // only markups changed: redraw just those pages
     for (const x of s) if (x.pg.annots !== x.a) { x.pg.annots = x.a; drawAnn(x.pg); }
@@ -1821,6 +1847,7 @@ function toPdf(pg, e) {
   return vp.convertToPdfPoint((e.clientX - r.left) * vp.width / r.width, (e.clientY - r.top) * vp.height / r.height);
 }
 function segDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy; let t = l ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+function inPoly(p, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c; } return c; }
 function hitAnn(pg, p) {
   const tol = 6 / V.f + 2;
   for (let k = pg.annots.length - 1; k >= 0; k--) {
@@ -1828,6 +1855,11 @@ function hitAnn(pg, p) {
     if (a.t === 'pen') { for (let i = 1; i < a.pts.length; i++) if (segDist(p, a.pts[i - 1], a.pts[i]) < tol + a.w) return k; if (a.pts.length === 1 && Math.hypot(p[0] - a.pts[0][0], p[1] - a.pts[0][1]) < tol) return k; }
     else if (a.t === 'link' || a.t === 'redact') { if (p[0] >= Math.min(a.x1, a.x2) - tol && p[0] <= Math.max(a.x1, a.x2) + tol && p[1] >= Math.min(a.y1, a.y2) - tol && p[1] <= Math.max(a.y1, a.y2) + tol) return k; }
     else if (a.t === 'count') { if (a.pts.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < a.size + tol)) return k; }
+    else if (a.t === 'cloud' && a.pts) {   // polygon cloud: its scalloped edge (or anywhere inside it)
+      const q = a.open ? a.pts : [...a.pts, a.pts[0]], bump = Math.max(4, a.w * 4);
+      for (let i = 1; i < q.length; i++) if (segDist(p, q[i - 1], q[i]) < tol + bump) return k;
+      if (!a.open && a.pts.length > 2 && inPoly(p, a.pts)) return k;
+    }
     else if (a.t === 'perim' || a.t === 'angle') { const q = a.loop ? [...a.pts, a.pts[0]] : a.pts; for (let i = 1; i < q.length; i++) if (segDist(p, q[i - 1], q[i]) < tol + a.w + a.size * 0.6) return k; }
     else if (a.t === 'radius') { const r = Math.hypot(a.x2 - a.x1, a.y2 - a.y1); if (Math.abs(Math.hypot(p[0] - a.x1, p[1] - a.y1) - r) < tol + a.w || segDist(p, [a.x1, a.y1], [a.x2, a.y2]) < tol + a.w + a.size) return k; }
     else if (a.t === 'arrow' || a.t === 'dim') { if (segDist(p, [a.x1, a.y1], [a.x2, a.y2]) < tol + a.w + (a.size || 0)) return k; }
@@ -1983,6 +2015,10 @@ pagesEl.addEventListener('pointermove', e => {
   }
   if (!drag || e.pointerId !== drag.id) return;
   const pg = drag.pg, p = toPdf(pg, e), a = pg.draft;
+  if (a.t === 'pen' && e.shiftKey) {   // Shift while drawing freehand: a straight line from the start, locked to 0/45/90° like the other tools
+    const q = snapPoint(pg, p, a.pts[0], {shiftKey: true, altKey: true}); clearTimeout(penT);
+    pg.draft = {t: 'line', x1: a.pts[0][0], y1: a.pts[0][1], x2: q[0], y2: q[1], c: a.c, w: a.w}; drag.shape = 'line'; setSnapMark(null); drawAnn(pg); return;
+  }
   if (a.t === 'pen') { const l = a.pts[a.pts.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 0.8 / V.f) a.pts.push(p); penMoved(pg, e); }
   else if (drag.shape && drag.shape !== 'line') return;
   else if (drag.shape === 'line') { const q = e.shiftKey ? snapPoint(pg, p, [a.x1, a.y1], {shiftKey: true, altKey: true}) : p; a.x2 = q[0]; a.y2 = q[1]; setSnapMark(null); }
@@ -2374,7 +2410,7 @@ function penMoved(pg, e) {
 /* --- tools: names, keys and descriptions (tooltips + help panel) --- */
 const TOOLDEF = [
   ['hand', 'V', 'Select', 'Select text to copy, or click a markup to select it. Drag to move, double-click text to edit, Delete removes it, Ctrl+C / Ctrl+V copies it.'],
-  ['pen', 'P', 'Pen', 'Freehand, Line, Rectangle or Circle — choose in the bar. Shapes: click the start, click the end (or drag); Shift makes squares, circles and 0/45/90° lines. Freehand: hold still for 1 second at the end to straighten the stroke into a line, circle or rectangle.'],
+  ['pen', 'P', 'Pen', 'Freehand, Line, Rectangle or Circle — choose in the bar. Shapes: click the start, click the end (or drag); Shift makes squares, circles and 0/45/90° lines. Freehand: hold Shift for a straight line (0/45/90°), or hold still for 1 second at the end to straighten the stroke into a line, circle or rectangle.'],
   ['hl', 'H', 'Highlight', 'Drag across text to highlight it line by line, or drag over an empty area for a highlighted box.'],
   ['cloud', 'C', 'Revision cloud', 'Rectangle: click one corner, then the opposite corner (or drag). Polygon: click the corners, then double-click or press Enter.'],
   ['arrow', 'A', 'Arrow', 'Click the tail, then click the point (or drag). Shift locks 0/45/90°.'],
@@ -2400,7 +2436,7 @@ $('eCal').title = 'Calibrate (K) – click both ends of a known dimension, then 
 $('vRotR').title = 'Rotate right (Ctrl+R)'; $('vRotL').title = 'Rotate left (Ctrl+Shift+R)';
 const KEYS = [
   ['Ctrl+O', 'Open'], ['Ctrl+S', 'Save as'], ['Ctrl+P', 'Print'], ['Ctrl+W', 'Close tab'], ['Ctrl+Tab', 'Next tab'],
-  ['Ctrl+F', 'Search'], ['Ctrl+Z', 'Undo'], ['Ctrl+C / Ctrl+V', 'Copy / paste the selected markup'], ['Delete', 'Delete the selected markup (or selected pages in the side panel)'],
+  ['Ctrl+F', 'Search'], ['Ctrl+Z', 'Undo'], ['Ctrl+Y', 'Redo'], ['Ctrl+C / Ctrl+V', 'Copy / paste the selected markup'], ['Delete', 'Delete the selected markup (or selected pages in the side panel)'],
   ['Ctrl + mouse wheel', 'Zoom at the cursor'], ['Ctrl + / Ctrl −', 'Zoom in / out'], ['Ctrl+0', 'Fit page'], ['Middle button drag', 'Pan'],
   ['Ctrl+R / Ctrl+Shift+R', 'Rotate page right / left'], ['Page Up / Page Down', 'Previous / next page'], ['Home / End', 'First / last page'],
   ['Esc', 'Cancel the current drawing, clear the selection, back to Select'], ['? or F1', 'This help']
@@ -2456,7 +2492,7 @@ function aiShow(r) {
   if (!r) return; if (r.error) { $('stAiTxt').textContent = r.error; return; }
   aiSnippet = r.snippet || ''; $('stAiOn').checked = !!r.on;
   $('stAiTxt').textContent = r.bundle ? (r.opened ? 'Your AI app should now ask to install “Plain PDF” – accept it, then restart the app if asked.' : 'Your AI app didn’t open the connector by itself. In its settings, find Extensions or Connectors, choose install from file and pick “Plain PDF.mcpb” (now in your Downloads folder).') + ' Then ask it things like “cloud the changes on sheet A-200 in Plain PDF”.'
-    : r.on ? 'The connector is on. If your AI app doesn’t list Plain PDF yet, press Install in my AI app.' : 'The connector is off.';
+    : r.on ? 'The connector is on. If your AI app doesn’t list Plain PDF yet, press Install connector.' : 'The connector is off.';
 }
 async function aiStatus() { if (desktop?.native?.aiConnector) aiShow(await desktop.native.aiConnector('status')); }
 $('stAiOn').onchange = async e => aiShow(await desktop.native.aiConnector(e.target.checked ? 'on' : 'off'));
@@ -2623,7 +2659,7 @@ $('eSize').onchange = e => { const v = Math.max(3, Math.min(300, +e.target.value
 $('eBold').onclick = () => { const a = textEd?.live ? textEd.a : selected(); const v = !(isTxt(a) ? a.b : V.txt.b); if (!editSel()) { V.txt.b = v; saveTxt(); } $('eBold').setAttribute('aria-pressed', v); if (liveTxt(x => x.b = v)) return; applyStyle(x => isTxt(x) ? (x.b = v, x) : null); };
 $('eItal').onclick = () => { const a = textEd?.live ? textEd.a : selected(); const v = !(isTxt(a) ? a.i : V.txt.i); if (!editSel()) { V.txt.i = v; saveTxt(); } $('eItal').setAttribute('aria-pressed', v); if (liveTxt(x => x.i = v)) return; applyStyle(x => isTxt(x) ? (x.i = v, x) : null); };
 $('eWidth').onchange = e => { V.width = +e.target.value; applyStyle(a => a.ldr ? (a.lw = V.width, a) : a.w != null && a.t !== 'hl' && a.t !== 'text' && a.t !== 'edit' ? (a.w = V.width, a) : null); };
-$('eUndo').onclick = vUndo;
+$('eUndo').onclick = vUndo; $('eRedo').onclick = vRedo;
 
 /* --- page tools (Pages menu) --- */
 $('ePages').onclick = e => { e.stopPropagation(); const m = $('pMenu'); m.hidden = !m.hidden; $('mBmSplit').disabled = !V.outline.some(o => o.depth === 0 && o.pg && V.pages.includes(o.pg)); };
@@ -4114,6 +4150,7 @@ document.addEventListener('keydown', e => {
   if (tab === 'view' && selected() && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); const {pg, k} = V.selA; snap(); pg.annots.splice(k, 1); V.selA = null; drawAnn(pg); return; }
   if (tab === 'view' && mod && key === 'c' && selected() && !getSelection().toString()) { V.clip = JSON.parse(JSON.stringify(selected())); toast('Markup copied. Ctrl+V pastes it.'); return; }
   if (tab === 'view' && mod && key === 'v' && V.clip && V.pages.length) { e.preventDefault(); const pg = V.pages[V.cur - 1], b = moveAnn(V.clip, 12, -12, true); V.clip = b; snap(); pg.annots.push(b); setTool('hand'); selectAnn(pg, pg.annots.length - 1); return; }
+  if (mod && (key === 'y' || (key === 'z' && e.shiftKey))) { e.preventDefault(); if (tab !== 'combine') vRedo(); return; }
   if (mod && key === 'z') { e.preventDefault(); tab === 'combine' ? cUndo() : vUndo(); return; }
   if (tab !== 'view' || !V.pages.length) return;
   if (mod && (e.key === '=' || e.key === '+')) { e.preventDefault(); setZoom(V.f * 1.25); }

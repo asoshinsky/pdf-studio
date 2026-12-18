@@ -80,7 +80,11 @@
         "from": "build/pdf.ico",
         "to": "pdf.ico"
       }
-    ]
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum"
   },
   "repository": {
     "type": "git",
