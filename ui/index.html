@@ -509,11 +509,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
 .ratebar[hidden]{display:none}
 .ratebar p{margin:0 18px 0 0;font-size:13.5px;line-height:1.4}
 .ratebar .rx{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--mute);width:26px;height:26px;border-radius:7px;font-size:11px;cursor:pointer}.ratebar .rx:hover{background:var(--card);color:var(--ink)}
-.ratebar .stars{display:flex;gap:2px}
-.ratebar .stars button{border:0;background:none;padding:3px;cursor:pointer;border-radius:6px;color:var(--mute)}
-.ratebar .stars svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;display:block}
-.ratebar .stars button.on{color:var(--mag)}.ratebar .stars button.on svg{fill:var(--mag)}
-.ratebar .stars button:focus-visible{outline:2px solid var(--cyan)}
+.ratebar .rgo{justify-self:start;display:inline-flex;align-items:center;gap:6px}.ratebar .rgo svg{width:16px;height:16px;fill:currentColor}
 .ratebar .rbtns{display:flex;gap:14px}.ratebar .lnk{font-size:12.5px;color:var(--mute)}.ratebar .lnk:hover{color:var(--ink)}
 @keyframes rateIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ratebar{animation:none}}
@@ -761,7 +757,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
 <div id="rateBar" class="ratebar" hidden role="dialog" aria-labelledby="rateTxt">
   <button class="rx" id="rateX" aria-label="Close" title="Later">✕</button>
   <p id="rateTxt">Enjoying it more than Adobe? Help me and rate it in the Microsoft Store.</p>
-  <div class="stars" id="rateStars" role="group" aria-label="Rate Plain PDF"><button data-n="1" aria-label="1 star" title="1 star"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button><button data-n="2" aria-label="2 stars" title="2 stars"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button><button data-n="3" aria-label="3 stars" title="3 stars"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button><button data-n="4" aria-label="4 stars" title="4 stars"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button><button data-n="5" aria-label="5 stars" title="5 stars"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button></div>
+  <button class="tb pri rgo" id="rateGo"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg>Rate Plain PDF</button>
   <div class="rbtns"><button class="lnk" id="rateLater">Later</button><button class="lnk" id="rateNever">Don’t ask again</button></div>
 </div>
 <div id="hDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="hTitle"><div class="box help"><h2 id="hTitle">Tools and shortcuts</h2><div id="hBody"></div><div class="dfoot"><button class="tb pri" id="hClose">Close</button></div></div></div>
@@ -2779,10 +2775,6 @@ function rateLater() { const R = lsGet('pdfstudio.rate', {opens: 0}); R.next = (
 function rateDone() { const R = lsGet('pdfstudio.rate', {opens: 0}); R.done = true; lsSet('pdfstudio.rate', R); $('rateBar').hidden = true; }
 $('rateX').onclick = $('rateLater').onclick = rateLater;
 $('rateNever').onclick = rateDone;
-const stars = [...$('rateStars').children], paint = n => stars.forEach((b, i) => b.classList.toggle('on', i < n));
-$('rateStars').addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b) paint(+b.dataset.n); });
-$('rateStars').addEventListener('pointerleave', () => paint(0));
-$('rateStars').addEventListener('focusin', e => { const b = e.target.closest('button'); if (b) paint(+b.dataset.n); });
 // Windows' own "Rate and review" window opens over the app (the rating goes to the Store, as Microsoft requires).
 // If Windows can't show it (older Windows, no Store sign-in), the Store's review page opens instead.
 async function storeRate() {
@@ -2791,7 +2783,7 @@ async function storeRate() {
   if (r && r.status === 'CanceledByUser') return;
   rateDone(); open(`ms-windows-store://review/?ProductId=${STORE_ID}`);
 }
-$('rateStars').onclick = e => { const b = e.target.closest('button'); if (!b) return; paint(+b.dataset.n); $('rateBar').hidden = true; storeRate(); };
+$('rateGo').onclick = () => { $('rateBar').hidden = true; storeRate(); };
 
 
 /* --- page tools (Pages menu) --- */
