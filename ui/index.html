@@ -560,7 +560,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
         <label class="check" title="Snap to line ends, corners and intersections (hold Alt to switch off while drawing; Shift locks 0/45/90°)"><input type="checkbox" id="eSnap" checked> Snap</label>
       </span>
       <span class="grp ctx" id="ctxMeasure" hidden><span class="segs ico" id="eMeasKind"><button data-v="dim" aria-pressed="false" title="Length"><svg class="i" viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Length</span></button><button data-v="perim" aria-pressed="false" title="Perimeter"><svg class="i" viewBox="0 0 24 24"><path d="M4 18V7l6-3 9 4v8l-7 4z" stroke-dasharray="3 2"/></svg><span>Perimeter</span></button><button data-v="area" aria-pressed="false" title="Area"><svg class="i" viewBox="0 0 24 24"><path d="M3 7.5L11.5 3 21 8l-1.8 12.5H4.5z"/><text x="12" y="15.8" text-anchor="middle" font-size="7.6" font-weight="700" font-family="Arial, sans-serif" fill="currentColor" stroke="none">m²</text></svg><span>Area</span></button><button data-v="count" aria-pressed="false" title="Count"><svg class="i" viewBox="0 0 24 24"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="17" r="3"/></svg><span>Count</span></button><button data-v="angle" aria-pressed="false" title="Angle"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M4 20L15 6"/><path d="M10 20a6 6 0 0 0-1.6-4.2"/></svg><span>Angle</span></button><button data-v="radius" aria-pressed="false" title="Radius"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg><span>Radius</span></button></span></span>
-      <span class="grp ctx" id="ctxPen" hidden><span class="segs ico" id="ePenShape"><button data-v="free" aria-pressed="true" title="Freehand"><svg class="i" viewBox="0 0 24 24"><path d="M3 16c3-8 5 4 8-3s5 3 10-5"/></svg><span>Freehand</span></button><button data-v="line" aria-pressed="false" title="Line"><svg class="i" viewBox="0 0 24 24"><path d="M4 20L20 4"/></svg><span>Line</span></button><button data-v="rect" aria-pressed="false" title="Rectangle"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="0.5"/></svg><span>Rectangle</span></button><button data-v="ellipse" aria-pressed="false" title="Circle / ellipse"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg><span>Circle</span></button></span></span>
+      <span class="grp ctx" id="ctxPen" hidden><span class="segs ico" id="ePenShape"><button data-v="free" aria-pressed="true" title="Freehand"><svg class="i" viewBox="0 0 24 24"><path d="M3 16c3-8 5 4 8-3s5 3 10-5"/></svg><span>Freehand</span></button><button data-v="rect" aria-pressed="false" title="Rectangle"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="0.5"/></svg><span>Rectangle</span></button><button data-v="ellipse" aria-pressed="false" title="Circle / ellipse"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8.5" ry="6.5"/></svg><span>Circle</span></button></span></span>
       <span class="grp ctx" id="ctxCloud" hidden><span class="segs" id="eCloudMode"><button data-v="rect" aria-pressed="true">Rectangle</button><button data-v="poly" aria-pressed="false">Polygon</button></span></span>
       
       <span class="menuwrap"><button class="tb" id="eChest" aria-haspopup="menu" title="My tools – markups you have saved with their colour, line weight, font and settings"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg><span class="lb">My tools</span></button>
@@ -2493,7 +2493,7 @@ function penMoved(pg, e) {
 /* --- tools: names, keys and descriptions (tooltips + help panel) --- */
 const TOOLDEF = [
   ['hand', 'V', 'Select', 'Select text to copy, or click a markup to select it. Drag to move (text boxes line up with each other; hold Alt to place freely), double-click text to edit, Delete removes it, Ctrl+C / Ctrl+V copies it.'],
-  ['pen', 'P', 'Pen', 'Freehand, Line, Rectangle or Circle — choose in the bar. Shapes: click the start, click the end (or drag); Shift makes squares, circles and 0/45/90° lines. Freehand: hold Shift for a straight line (0/45/90°), or hold still for 1 second at the end to straighten the stroke into a line, circle or rectangle.'],
+  ['pen', 'P', 'Pen', 'Freehand, Rectangle or Circle — choose in the bar. Shapes: click the start, click the end (or drag); Shift makes squares and circles. Freehand: hold Shift for a straight line (0/45/90°), or hold still for 1 second at the end to straighten the stroke into a line, circle or rectangle.'],
   ['hl', 'H', 'Highlight', 'Drag across text to highlight it line by line, or drag over an empty area for a highlighted box.'],
   ['cloud', 'C', 'Revision cloud', 'Rectangle: click one corner, then the opposite corner (or drag). Polygon: click the corners, then double-click or press Enter.'],
   ['arrow', 'A', 'Arrow', 'Click the tail, click each bend, then double-click the point (or press Enter). For a straight arrow, drag from tail to point. Shift locks 0/45/90°.'],
@@ -2677,7 +2677,7 @@ $('eScaleAll').onclick = () => {
 };
 $('eSnap').onchange = e => { V.snapOn = e.target.checked; if (!V.snapOn) setSnapMark(null); };
 V.penShape = lsGet('pdfstudio.penShape', 'free');
-function setPenShape(v) { V.penShape = v; lsSet('pdfstudio.penShape', v); for (const x of $('ePenShape').children) x.setAttribute('aria-pressed', x.dataset.v === v); cancelDraft(); }
+function setPenShape(v) { if (v === 'line') v = 'free'; V.penShape = v; lsSet('pdfstudio.penShape', v); for (const x of $('ePenShape').children) x.setAttribute('aria-pressed', x.dataset.v === v); cancelDraft(); }
 setPenShape(V.penShape);
 $('ePenShape').onclick = e => { const b = e.target.closest('button'); if (b) setPenShape(b.dataset.v); };
 $('eCloudMode').onclick = e => { const b = e.target.closest('button'); if (!b) return; V.cloudMode = b.dataset.v; for (const x of $('eCloudMode').children) x.setAttribute('aria-pressed', x === b); cancelDraft(); };
@@ -2934,7 +2934,7 @@ $('mkCsv').onclick = async () => {
 };
 /* --- My tools: saved markup styles to reuse --- */
 let CHEST = lsGet('pdfstudio.tools', []) || [];
-const toolOf = a => a.t === 'rect' ? {tool: 'pen', penShape: 'rect'} : a.t === 'ellipse' ? {tool: 'pen', penShape: 'ellipse'} : a.t === 'line' ? {tool: 'pen', penShape: 'line'} : a.t === 'pen' ? {tool: 'pen', penShape: 'free'}
+const toolOf = a => a.t === 'rect' ? {tool: 'pen', penShape: 'rect'} : a.t === 'ellipse' ? {tool: 'pen', penShape: 'ellipse'} : a.t === 'line' ? {tool: 'pen', penShape: 'free'} : a.t === 'pen' ? {tool: 'pen', penShape: 'free'}
   : a.t === 'cloud' ? {tool: 'cloud', cloudMode: a.pts ? 'poly' : 'rect'} : a.t === 'text' ? {tool: a.ldr ? 'callout' : 'text'} : a.t === 'edit' ? null : {tool: a.t};
 function currentToolSpec() {
   const a = selected();
