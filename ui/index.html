@@ -488,6 +488,26 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
 .startbox #recent h4{margin:8px 4px 6px}
 .startbox #recentList{max-height:232px;overflow:auto;border:1px solid var(--line)}
 @media(max-width:600px){.vbody{grid-template-columns:auto minmax(0,1fr)}}
+.fbbox{width:min(460px,100%)}
+.fbopts{display:grid;gap:10px;margin:4px 0}
+.fbopt{display:flex;gap:14px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;padding:14px 16px;cursor:pointer}
+.fbopt:hover{border-color:var(--mag);background:color-mix(in srgb,var(--mag) 4%,var(--bg))}
+.fbopt:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.fbopt .i{width:24px;height:24px;flex:none;color:var(--mag);margin-top:1px}
+.fbopt span{display:grid;gap:2px}.fbopt b{font-size:15px}.fbopt small{font-size:13px;color:var(--mute)}
+.fbver{font-size:12px!important;margin:2px 0 0!important}
+.ratebar{position:fixed;right:18px;bottom:48px;z-index:25;width:300px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0002,0 2px 6px #0001;padding:14px 16px 10px;display:grid;gap:8px;animation:rateIn .35s ease-out}
+.ratebar[hidden]{display:none}
+.ratebar p{margin:0 18px 0 0;font-size:13.5px;line-height:1.4}
+.ratebar .rx{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--mute);width:26px;height:26px;border-radius:7px;font-size:11px;cursor:pointer}.ratebar .rx:hover{background:var(--card);color:var(--ink)}
+.ratebar .stars{display:flex;gap:2px}
+.ratebar .stars button{border:0;background:none;padding:3px;cursor:pointer;border-radius:6px;color:var(--mute)}
+.ratebar .stars svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;display:block}
+.ratebar .stars button.on{color:#f2b01e}.ratebar .stars button.on svg{fill:#f2b01e}
+.ratebar .stars button:focus-visible{outline:2px solid var(--cyan)}
+.ratebar .rbtns{display:flex;gap:14px}.ratebar .lnk{font-size:12.5px;color:var(--mute)}.ratebar .lnk:hover{color:var(--ink)}
+@keyframes rateIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ratebar{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -718,6 +738,21 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
   <div class="ubar" id="uBar" hidden><i id="uFill"></i></div><p class="sub" id="uMsg" style="margin:0"></p>
   <div class="dfoot"><button class="tb out" id="uLater">Not now</button><button class="tb pri" id="uGo">Download and install</button></div></div></div>
 <div id="uOverlay" hidden><canvas id="uLogo2" width="160" height="160"></canvas><h2>Installing Plain PDF <span id="uOvVer"></span></h2><p>The app will reopen by itself in a few seconds.</p></div>
+<div id="fbDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="fbTitle"><div class="box fbbox">
+  <h2 id="fbTitle">Send feedback</h2>
+  <p class="sub">Found a bug, or missing something? I read everything.</p>
+  <div class="fbopts">
+    <button class="fbopt" id="fbMail"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><span><b>Email</b><small>Opens your email app with a short message ready to write.</small></span></button>
+    <button class="fbopt" id="fbGit"><svg class="i" viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg><span><b>GitHub</b><small>Report it publicly as an issue. Needs a free GitHub account.</small></span></button>
+  </div>
+  <p class="sub fbver" id="fbVer"></p>
+  <div class="dfoot"><button class="tb out" id="fbCancel">Cancel</button></div></div></div>
+<div id="rateBar" class="ratebar" hidden role="dialog" aria-labelledby="rateTxt">
+  <button class="rx" id="rateX" aria-label="Close" title="Later">✕</button>
+  <p id="rateTxt">Enjoying it more than Adobe? Help me and rate it in the Microsoft Store.</p>
+  <div class="stars" id="rateStars" role="group" aria-label="Rate Plain PDF"><button data-n="1" aria-label="1 star" title="1 star"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button><button data-n="2" aria-label="2 stars" title="2 stars"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button><button data-n="3" aria-label="3 stars" title="3 stars"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button><button data-n="4" aria-label="4 stars" title="4 stars"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button><button data-n="5" aria-label="5 stars" title="5 stars"><svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg></button></div>
+  <div class="rbtns"><button class="lnk" id="rateLater">Later</button><button class="lnk" id="rateNever">Don’t ask again</button></div>
+</div>
 <div id="hDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="hTitle"><div class="box help"><h2 id="hTitle">Tools and shortcuts</h2><div id="hBody"></div><div class="dfoot"><button class="tb pri" id="hClose">Close</button></div></div></div>
 <div id="stDlg" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="box sets">
   <nav class="snav" aria-label="Settings sections"><h2 id="stTitle">Settings</h2>
@@ -1281,7 +1316,7 @@ async function openBytes(bytes, name, path) {
   $('vEmpty').hidden = true; pagesEl.hidden = false;
   document.title = name + ' – Plain PDF';
   for (const id of ['vSave', 'vPrint', 'ePages']) $(id).disabled = false;
-  pagesEl.replaceChildren(); rebuild(); layout(true); scroller.scrollTo(0, 0); updateCur(); renderTabs(); showScaleSrc();
+  pagesEl.replaceChildren(); rebuild(); layout(true); scroller.scrollTo(0, 0); updateCur(); renderTabs(); showScaleSrc(); rateTick();
 }
 function rebuild() {
   const same = pagesEl.children.length === V.pages.length && V.pages.every((p, i) => pagesEl.children[i] === p.el);
@@ -2578,7 +2613,10 @@ function openAppMenu() {
     '-',
     {label: 'Settings…', act: openSettings},
     '-',
-    {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp}
+    {label: 'Keyboard shortcuts and tools', key: '?', act: openHelp},
+    '-',
+    {label: 'Send feedback…', act: openFeedback},
+    ...(SYS.store ? [{label: 'Rate Plain PDF', act: () => openRate()}] : [])
   ];
   const m = $('appMenu');
   const FI = '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
@@ -2701,6 +2739,39 @@ $('eAlign').onclick = e => { const b = e.target.closest('button[data-v]'); if (!
 $('eItal').onclick = () => { const a = textEd?.live ? textEd.a : selected(); const v = !(isTxt(a) ? a.i : V.txt.i); if (!editSel()) { V.txt.i = v; saveTxt(); } $('eItal').setAttribute('aria-pressed', v); if (liveTxt(x => x.i = v)) return; applyStyle(x => isTxt(x) ? (x.i = v, x) : null); };
 $('eWidth').onchange = e => { V.width = +e.target.value; applyStyle(a => a.ldr ? (a.lw = V.width, a) : a.w != null && a.t !== 'hl' && a.t !== 'text' && a.t !== 'edit' ? (a.w = V.width, a) : null); };
 $('eUndo').onclick = vUndo; $('eRedo').onclick = vRedo;
+
+/* --- feedback and rating --- */
+const STORE_ID = '9NLKW2K5RRPV', FB_MAIL = 'asoshinsky@gmail.com', FB_REPO = 'https://github.com/asoshinsky/plain-pdf';
+let SYS = {version: '', os: '', store: false};
+(async () => { try { if (desktop?.native?.sysInfo) SYS = await desktop.native.sysInfo(); } catch (e) {} })();
+const sysLine = () => `Plain PDF ${SYS.version || $('verBtn')?.textContent?.replace(/^v/, '') || ''}${SYS.store ? ' (Microsoft Store)' : SYS.version ? ' (installer)' : ''} · ${SYS.os || navigator.userAgent.match(/Windows NT [\d.]+/)?.[0] || ''}`.trim();
+function openFeedback() { $('fbVer').textContent = 'Your message will include: ' + sysLine(); $('fbDlg').hidden = false; setTimeout(() => $('fbMail').focus(), 0); }
+const fbClose = () => { $('fbDlg').hidden = true; };
+$('fbCancel').onclick = fbClose;
+$('fbDlg').addEventListener('click', e => { if (e.target.id === 'fbDlg') fbClose(); });
+$('fbDlg').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); fbClose(); } });
+$('fbMail').onclick = () => { fbClose(); open(`mailto:${FB_MAIL}?subject=${encodeURIComponent('Plain PDF feedback')}&body=${encodeURIComponent('\n\n\n—\n' + sysLine())}`); };
+$('fbGit').onclick = () => { fbClose(); open(`${FB_REPO}/issues/new?title=&body=${encodeURIComponent('**What happened, or what would you like?**\n\n\n**Steps to see it (if it is a bug)**\n1. \n\n—\n' + sysLine())}`); };
+// Rating prompt: Store version only, after the 10th file opened, never more than once every 15 opens, never again once rated or declined.
+function rateTick() {
+  if (!SYS.store) return;
+  const R = lsGet('pdfstudio.rate', {opens: 0, next: 10});
+  if (R.done) return;
+  R.opens = (R.opens || 0) + 1; lsSet('pdfstudio.rate', R);
+  if (R.opens >= (R.next || 10)) setTimeout(() => { if ($('fbDlg').hidden && document.querySelectorAll('.modal:not([hidden])').length === 0) openRate(true); }, 4000);
+}
+function openRate(auto) { $('rateBar').hidden = false; $('rateBar').dataset.auto = auto ? 1 : ''; }
+function rateLater() { const R = lsGet('pdfstudio.rate', {opens: 0}); R.next = (R.opens || 0) + 15; lsSet('pdfstudio.rate', R); $('rateBar').hidden = true; }
+function rateDone() { const R = lsGet('pdfstudio.rate', {opens: 0}); R.done = true; lsSet('pdfstudio.rate', R); $('rateBar').hidden = true; }
+$('rateX').onclick = $('rateLater').onclick = rateLater;
+$('rateNever').onclick = rateDone;
+const stars = [...$('rateStars').children], paint = n => stars.forEach((b, i) => b.classList.toggle('on', i < n));
+$('rateStars').addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b) paint(+b.dataset.n); });
+$('rateStars').addEventListener('pointerleave', () => paint(0));
+$('rateStars').addEventListener('focusin', e => { const b = e.target.closest('button'); if (b) paint(+b.dataset.n); });
+// The Store's own review page opens for every rating – Microsoft requires that, and it can't be pre-filled, so you pick the stars there.
+$('rateStars').onclick = e => { const b = e.target.closest('button'); if (!b) return; paint(+b.dataset.n); open(`ms-windows-store://review/?ProductId=${STORE_ID}`); rateDone(); toast('Thank you! Pick your stars again in the Store window – it can’t be filled in from here.'); };
+
 
 /* --- page tools (Pages menu) --- */
 $('ePages').onclick = e => { e.stopPropagation(); const m = $('pMenu'); m.hidden = !m.hidden; $('mBmSplit').disabled = !V.outline.some(o => o.depth === 0 && o.pg && V.pages.includes(o.pg)); };

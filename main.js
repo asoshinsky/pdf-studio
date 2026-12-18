@@ -59,7 +59,7 @@ function createWindow() {
     webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, spellcheck: false}
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
-  win.webContents.setWindowOpenHandler(({url}) => { if (/^(https?|mailto):/.test(url)) shell.openExternal(url); return {action: 'deny'}; });
+  win.webContents.setWindowOpenHandler(({url}) => { if (/^(https?|mailto):/.test(url) || /^ms-windows-store:\/\/(review|pdp)\/\?ProductId=9NLKW2K5RRPV$/.test(url)) shell.openExternal(url); return {action: 'deny'}; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); if (/^https:/.test(url)) shell.openExternal(url); } });
   win.on('page-title-updated', (e, t) => { e.preventDefault(); win.setTitle(t); });
   win.on('close', e => { if (!forceClose) { e.preventDefault(); win.webContents.send('close-request'); } });
@@ -230,6 +230,7 @@ ipcMain.handle('ai-connector', async (_e, op) => {
 });
 ipcMain.handle('printers', async () => (await win.webContents.getPrintersAsync()).map(p => ({name: p.name, displayName: p.displayName, isDefault: !!(p.isDefault || p.options?.['is-default'] === 'true' || p.options?.isDefault === 'true')})));
 ipcMain.handle('version', () => app.getVersion());
+ipcMain.handle('sys-info', () => ({version: app.getVersion(), os: `Windows ${require('os').release()}`, arch: process.arch, store: !!process.windowsStore}));
 
 /* ---- fonts installed on this PC (for text markups; embedded into saved PDFs) ---- */
 const FAMILIES = [
