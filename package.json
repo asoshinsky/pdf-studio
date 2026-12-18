@@ -1,7 +1,7 @@
 {
   "name": "pdf-studio",
   "productName": "Plain PDF",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "View, mark up, measure, combine and compress PDFs",
   "main": "main.js",
   "author": "Anton Soshinskii",
@@ -73,7 +73,7 @@
       }
     ],
     "releaseInfo": {
-      "releaseNotes": "What's new in 1.5.0\n\n• New look: tools down the left with names, the Pages / Bookmarks / Search / Markups panel on the right, and Open, Print and Save buttons at the top – more room for the drawing.\n• Status bar at the bottom: page, zoom, fit, rotate and the drawing scale (click it to check or set the scale).\n• Start screen with a big Open button, your recent files, and Combine and Compress.\n• Dark mode: Settings → General → Appearance. Drawings stay white.\n• Reshape markups after drawing: select one and drag its handles – callout arrow points and bends, corners of boxes, clouds and ellipses, ends of lines and dimensions, corners of areas.\n• Compare lines up revisions that have shifted on the sheet, with an extra manual shift if needed.\n• Perimeter always closes the shape when you finish.\n• Line thickness no longer changes the size of measurement labels or stamps. Label size is in Settings → Measuring; stamps have their own size.\n• Fillable form fields stay fillable after saving.\n• Snapping prefers the point right under your cursor.\n• Clicking the version number opens the Microsoft Store's updates page. About is now in Settings."
+      "releaseNotes": "What's new in 1.6.0\n\n• Fill in PDF forms: type into text fields, tick boxes, pick from lists – the values are kept when you save.\n• Redo: Ctrl+Y (or Ctrl+Shift+Z) and a Redo button next to Undo.\n• Arrows can bend: click the tail, click each bend, then double-click the point. Dragging still makes a straight arrow.\n• Text and callouts can be aligned left, centre or right.\n• Text boxes snap into line with each other while you drag them (hold Alt to place freely).\n• Hold Shift with the pen for a straight line.\n• Polygon revision clouds can now be selected, moved, reshaped and erased.\n• Lots of open PDFs: tabs shrink to fit, and a list button shows them all.\n• Password protection now uses AES-256 encryption.\n• Import and export markups as XFDF (Page tools menu), to swap comments with other PDF apps.\n• Send feedback from the menu, by email or GitHub.\n• Rounder icon, and a smaller download."
     },
     "extraResources": [
       {
