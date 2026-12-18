@@ -585,6 +585,8 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
           <button data-m="wm" role="menuitem">Watermark…</button>
           <button data-m="hf" role="menuitem">Headers, footers and page numbers…</button>
           <button data-m="autolink" role="menuitem">Link sheet references automatically</button>
+          <hr><button data-m="xin" role="menuitem">Import markups (XFDF)…</button>
+          <button data-m="xout" role="menuitem">Export markups (XFDF)…</button>
           <hr><button data-m="del" role="menuitem">Delete this page</button>
           <button id="mBmSplit" hidden disabled></button>
         </div></span>
@@ -639,7 +641,7 @@ kbd{font:600 12px "IBM Plex Sans",sans-serif;background:var(--card);border:1px s
       <button class="tb" id="vThumbs" aria-pressed="true" title="Show or hide the side panel (pages, bookmarks, search, markups)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>Panel</button>
     </div>
     <input type="file" id="vPick" accept="application/pdf,.pdf" multiple hidden>
-    <input type="file" id="insPick" accept="application/pdf,.pdf" hidden><input type="file" id="repPick" accept="application/pdf,.pdf" hidden><input type="file" id="cmpPick" accept="application/pdf,.pdf" hidden>
+    <input type="file" id="xfdfPick" accept=".xfdf,application/vnd.adobe.xfdf,text/xml" hidden><input type="file" id="insPick" accept="application/pdf,.pdf" hidden><input type="file" id="repPick" accept="application/pdf,.pdf" hidden><input type="file" id="cmpPick" accept="application/pdf,.pdf" hidden>
   </section>
 
   <!-- COMBINE -->
@@ -2785,7 +2787,7 @@ $('rateStars').onclick = e => { const b = e.target.closest('button'); if (!b) re
 /* --- page tools (Pages menu) --- */
 $('ePages').onclick = e => { e.stopPropagation(); const m = $('pMenu'); m.hidden = !m.hidden; $('mBmSplit').disabled = !V.outline.some(o => o.depth === 0 && o.pg && V.pages.includes(o.pg)); };
 document.addEventListener('click', e => { if (!e.target.closest('#pMenu')) $('pMenu').hidden = true; });
-$('pMenu').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; $('pMenu').hidden = true; ({cmp: () => $('cmpPick').click(), redact: () => applyRedactions(false), rep: () => replacePagesFrom(null), ins: () => $('insPick').click(), ext: () => openRangeDlg('extract'), split: openSplit, del: delPage, wm: openWm, hf: openHf, autolink: autoLinkSheets, img: () => openExport()})[b.dataset.m](); });
+$('pMenu').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; $('pMenu').hidden = true; ({cmp: () => $('cmpPick').click(), redact: () => applyRedactions(false), rep: () => replacePagesFrom(null), ins: () => $('insPick').click(), ext: () => openRangeDlg('extract'), split: openSplit, del: delPage, wm: openWm, hf: openHf, autolink: autoLinkSheets, img: () => openExport(), xin: () => $('xfdfPick').click(), xout: exportXfdf})[b.dataset.m](); });
 function delPage() { deletePages([V.pages[V.cur - 1]]); }
 function delPageOld() {
   if (V.pages.length < 2) { toast('A PDF needs at least one page.'); return; }
@@ -4077,6 +4079,115 @@ $('pwOk').onclick = async () => {
 };
 /* --- overlay and compare two revisions --- */
 let cmpDoc = null, cmpName = '';
+/* --- XFDF: swap just the markups with Acrobat, Bluebeam and other PDF apps --- */
+// Coordinates are the PDF's own (same as ours). Each element also carries our full markup as plainpdf="…" so a
+// round trip through Plain PDF is exact; other apps ignore that attribute and read the standard geometry.
+const xn = v => (Math.round(v * 100) / 100).toString(), xpts = P => P.map(q => xn(q[0]) + ',' + xn(q[1])).join(';');
+const xesc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function xfdfDate(d = new Date()) { const z = n => String(n).padStart(2, '0'); return `D:${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; }
+function exportXfdfText() {
+  const out = [], skipped = new Set();
+  V.pages.forEach((pg, pi) => pg.annots.forEach(a => {
+    if (a.t === 'link' || a.t === 'redact' || a.t === 'edit') { skipped.add(MKNAME[a.t] || a.t); return; }
+    const box = annBox(a, pg), xs = box.map(q => q[0]), ys = box.map(q => q[1]), pad = (a.w || a.lw || 1) + 2;
+    const rect = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad].map(xn).join(',');
+    const v = annValue(pg, a), txt = [v?.text, a.t === 'text' || a.t === 'stamp' ? a.s : '', a.note].filter(Boolean).join('\n');
+    const common = `page="${pi}" rect="${rect}" color="${a.c || '#000000'}" width="${xn(a.w || a.lw || 1)}" name="plainpdf-${Math.random().toString(36).slice(2, 10)}" date="${xfdfDate()}" subject="${xesc(MKNAME[mkType(a)] || a.t)}"${SET.author ? ` title="${xesc(SET.author)}"` : ''} plainpdf="${xesc(JSON.stringify(a))}"`;
+    const body = txt ? `<contents>${xesc(txt)}</contents>` : '';
+    let el;
+    switch (a.t) {
+      case 'rect': el = `<square ${common}>${body}</square>`; break;
+      case 'hl': el = a.rects ? `<highlight ${common} opacity="0.4" coords="${a.rects.flatMap(r => { const x1 = Math.min(r[0], r[2]), x2 = Math.max(r[0], r[2]), y1 = Math.min(r[1], r[3]), y2 = Math.max(r[1], r[3]); return [x1, y2, x2, y2, x1, y1, x2, y1]; }).map(xn).join(',')}">${body}</highlight>` : `<square ${common} interior-color="${a.c}" opacity="0.35">${body}</square>`; break;
+      case 'cloud': el = a.pts ? `<polygon ${common} style="cloudy" intensity="1" vertices="${xpts(a.pts)}">${body}</polygon>` : `<square ${common} style="cloudy" intensity="1">${body}</square>`; break;
+      case 'ellipse': el = `<circle ${common}>${body}</circle>`; break;
+      case 'radius': { const r = Math.hypot(a.x2 - a.x1, a.y2 - a.y1); el = `<circle page="${pi}" ${common.replace(/^page="\d+" rect="[^"]*"/, `rect="${[a.x1 - r, a.y1 - r, a.x1 + r, a.y1 + r].map(xn).join(',')}"`)}>${body}</circle>`; break; }
+      case 'line': el = `<line ${common} start="${xn(a.x1)},${xn(a.y1)}" end="${xn(a.x2)},${xn(a.y2)}">${body}</line>`; break;
+      case 'dim': el = `<line ${common} start="${xn(a.x1)},${xn(a.y1)}" end="${xn(a.x2)},${xn(a.y2)}" IT="LineDimension" head="Butt" tail="Butt">${body}</line>`; break;
+      case 'arrow': el = a.via?.length ? `<polyline ${common} vertices="${xpts(arrowPts(a))}" head="ClosedArrow">${body}</polyline>` : `<line ${common} start="${xn(a.x1)},${xn(a.y1)}" end="${xn(a.x2)},${xn(a.y2)}" head="ClosedArrow" tail="None">${body}</line>`; break;
+      case 'pen': el = `<ink ${common}><inklist><gesture>${xpts(a.pts)}</gesture></inklist>${body}</ink>`; break;
+      case 'area': el = `<polygon ${common} IT="PolygonDimension" vertices="${xpts(a.pts)}">${body}</polygon>`; break;
+      case 'perim': case 'angle': el = `<polyline ${common}${a.t === 'perim' ? ' IT="PolyLineDimension"' : ''} vertices="${xpts(a.loop ? [...a.pts, a.pts[0]] : a.pts)}">${body}</polyline>`; break;
+      case 'count': el = a.pts.map(q => `<circle ${common.replace(/rect="[^"]*"/, `rect="${[q[0] - a.size, q[1] - a.size, q[0] + a.size, q[1] + a.size].map(xn).join(',')}"`)} interior-color="${a.c}">${body}</circle>`).join('\n'); break;
+      case 'stamp': el = `<stamp ${common} icon="Draft">${body}</stamp>`; break;
+      case 'text': {
+        const [r, g, b] = hexRgb(a.c || '#000000'), da = `<defaultappearance>${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg /Helv ${xn(a.size || 10)} Tf</defaultappearance>`;
+        el = a.ldr?.length > 1 ? `<freetext ${common} intent="FreeTextCallout" callout="${[a.ldr[0], ...(a.ldr.length > 2 ? [a.ldr.at(-2)] : []), a.ldr.at(-1)].map(q => xn(q[0]) + ',' + xn(q[1])).join(',')}" head="OpenArrow">${body}${da}</freetext>` : `<freetext ${common}>${body}${da}</freetext>`; break;
+      }
+      default: skipped.add(MKNAME[a.t] || a.t); return;
+    }
+    out.push(el);
+  }));
+  const file = V.path ? V.path.split('/').pop() : V.name + '.pdf';
+  return {n: out.length, skipped: [...skipped], xml: `<?xml version="1.0" encoding="UTF-8"?>\n<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve">\n<f href="${xesc(file)}"/>\n<annots>\n${out.join('\n')}\n</annots>\n</xfdf>\n`};
+}
+async function exportXfdf() {
+  if (!V.pages.length) return;
+  const {n, xml, skipped} = exportXfdfText();
+  if (!n) { toast('There are no markups to export.'); return; }
+  const bytes = new TextEncoder().encode(xml), name = (V.name || 'markups').replace(/[\\/:*?"<>|]+/g, '-') + ' markups.xfdf';
+  const note = skipped.length ? ` (${skipped.join(', ')} left out – XFDF has no equivalent)` : '';
+  try {
+    if (desktop?.native) {
+      const p = await desktop.native.saveDialog({defaultPath: join(V.path ? dirOf(V.path) : await startDir(), name).replace(/\//g, '\\'), filters: [{name: 'XFDF markups', extensions: ['xfdf']}]});
+      if (!p) return; await desktop.fs.writeFile(p, bytes); toast(`Exported ${n} markup${n === 1 ? '' : 's'} to ${p.split('/').pop()}${note}`, p); return;
+    }
+    if (!downloads) { try { downloads = await window.claude?.use?.('downloads'); } catch (e) {} }
+    if (downloads) { await downloads.save({filename: name, data: new Blob([bytes], {type: 'application/vnd.adobe.xfdf'})}); toast(`Exported ${n} markup${n === 1 ? '' : 's'}${note}`); }
+  } catch (e) { if (e?.code !== 'declined') toast('Could not export: ' + (e?.message || e)); }
+}
+const XFDF_TYPES = new Set(['pen', 'hl', 'rect', 'cloud', 'arrow', 'text', 'stamp', 'dim', 'area', 'perim', 'count', 'angle', 'radius', 'line', 'ellipse']);
+function importXfdfText(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  if (doc.querySelector('parsererror') || doc.documentElement.localName !== 'xfdf') throw new Error('This is not an XFDF file.');
+  const num = s => (s || '').split(/[\s,;]+/).filter(Boolean).map(Number), pairs = arr => { const o = []; for (let i = 0; i + 1 < arr.length; i += 2) o.push([arr[i], arr[i + 1]]); return o; };
+  const els = [...(doc.getElementsByTagNameNS('*', 'annots')[0]?.children || [])];
+  let added = 0, skipped = 0; const touched = new Set(), adds = [];
+  for (const e of els) {
+    const pg = V.pages[+e.getAttribute('page') || 0]; if (!pg) { skipped++; continue; }
+    const c = /^#[0-9a-f]{6}$/i.test(e.getAttribute('color') || '') ? e.getAttribute('color') : '#e0306e', w = +e.getAttribute('width') || 1;
+    const R = num(e.getAttribute('rect')), contents = e.getElementsByTagNameNS('*', 'contents')[0]?.textContent || '';
+    let a = null;
+    const own = e.getAttribute('plainpdf');
+    if (own) { try { const o = JSON.parse(own); if (o && XFDF_TYPES.has(o.t)) a = o; } catch (err) {} }
+    if (!a) {
+      const tag = e.localName, cloudy = e.getAttribute('style') === 'cloudy', it = e.getAttribute('IT') || '', head = e.getAttribute('head') || '';
+      const box = R.length === 4 ? {x1: R[0] + w, y1: R[1] + w, x2: R[2] - w, y2: R[3] - w} : null;
+      if (tag === 'square' && box) a = cloudy ? {t: 'cloud', ...box, c, w} : +e.getAttribute('opacity') < 1 && e.getAttribute('interior-color') ? {t: 'hl', ...box, c, w: 0} : {t: 'rect', ...box, c, w};
+      else if (tag === 'circle' && box) a = {t: 'ellipse', cx: (box.x1 + box.x2) / 2, cy: (box.y1 + box.y2) / 2, rx: Math.abs(box.x2 - box.x1) / 2, ry: Math.abs(box.y2 - box.y1) / 2, c, w};
+      else if (tag === 'line') { const [x1, y1] = num(e.getAttribute('start')), [x2, y2] = num(e.getAttribute('end')); if (x2 != null) a = /Arrow/i.test(head) ? {t: 'arrow', x1, y1, x2, y2, c, w, size: 9} : /Arrow/i.test(e.getAttribute('tail') || '') ? {t: 'arrow', x1: x2, y1: y2, x2: x1, y2: y1, c, w, size: 9} : it === 'LineDimension' ? {t: 'dim', x1, y1, x2, y2, c, w, size: SET.labelSize || 9} : {t: 'line', x1, y1, x2, y2, c, w}; }
+      else if (tag === 'polyline' || tag === 'polygon') {
+        const P = pairs(num(e.getAttribute('vertices'))); if (P.length >= 2) {
+          if (tag === 'polyline' && /Arrow/i.test(head)) a = {t: 'arrow', via: P.slice(0, -2), x1: P.at(-2)[0], y1: P.at(-2)[1], x2: P.at(-1)[0], y2: P.at(-1)[1], c, w, size: 9};
+          else if (tag === 'polygon' && cloudy) a = {t: 'cloud', pts: P, c, w};
+          else if (tag === 'polygon' && it === 'PolygonDimension' && P.length >= 3) a = {t: 'area', pts: P, c, w, size: SET.labelSize || 9};
+          else a = {t: 'pen', pts: tag === 'polygon' ? [...P, P[0]] : P, c, w};
+        }
+      }
+      else if (tag === 'ink') { for (const g of e.getElementsByTagNameNS('*', 'gesture')) { const P = pairs(num(g.textContent)); if (P.length) adds.push([pg, {t: 'pen', pts: P, c, w}]); } }
+      else if (tag === 'highlight') { const q = num(e.getAttribute('coords')), rects = []; for (let i = 0; i + 7 < q.length; i += 8) { const xs = [q[i], q[i + 2], q[i + 4], q[i + 6]], ys = [q[i + 1], q[i + 3], q[i + 5], q[i + 7]]; rects.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]); } if (rects.length) a = {t: 'hl', rects, c, w: 0}; }
+      else if (tag === 'freetext' && R.length === 4) {
+        const da = e.getElementsByTagNameNS('*', 'defaultappearance')[0]?.textContent || '', fs = +(da.match(/([\d.]+)\s+Tf/) || [])[1] || 10, rg = da.match(/([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+rg/);
+        const tc = rg ? '#' + [rg[1], rg[2], rg[3]].map(v => Math.round(+v * 255).toString(16).padStart(2, '0')).join('') : c;
+        a = {t: 'text', x: R[0] + 2, y: R[3] - fs * 1.05, s: contents || ' ', c: tc, size: fs, rot: 0, fam: 'Helvetica'};
+        const co = pairs(num(e.getAttribute('callout'))); if (co.length >= 2) { a.ldr = co; a.lw = w; placeCallout(a); }
+      }
+      else if (tag === 'stamp' && R.length === 4) a = {t: 'stamp', x: (R[0] + R[2]) / 2, y: (R[1] + R[3]) / 2, s: (contents || e.getAttribute('icon') || 'STAMP').toUpperCase().slice(0, 40), date: '', c, size: 16, rot: 0};
+      else if (tag === 'text' && R.length === 4) a = {t: 'text', x: R[0], y: R[3] - 10, s: contents || 'Note', c, size: 10, rot: 0, fam: 'Helvetica'};
+      if (a && contents && a.t !== 'text' && a.t !== 'stamp') a.note = contents;
+    }
+    if (a) adds.push([pg, a]); else if (e.localName !== 'ink') skipped++;
+  }
+  if (!adds.length) return {added: 0, skipped};
+  snap();
+  for (const [pg, a] of adds) { pg.annots.push(a); touched.add(pg); added++; }
+  touched.forEach(drawAnn);
+  return {added, skipped};
+}
+$('xfdfPick').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const r = importXfdfText(await f.text()); toast(r.added ? `Imported ${r.added} markup${r.added === 1 ? '' : 's'}${r.skipped ? ` (${r.skipped} of a kind Plain PDF doesn't have were left out)` : ''}.` : 'No markups Plain PDF can show were found in that file.'); if (r.added) mkSoon(); }
+  catch (err) { toast('Could not import: ' + (err.message || err)); }
+};
 $('cmpPick').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !V.pages.length) return;
   try { const keep = V.docs.slice(); cmpDoc = await loadDoc(new Uint8Array(await f.arrayBuffer()), f.name); V.docs = keep; cmpName = f.name; } catch (err) { if (err?.name !== 'PasswordCancelled') toast('Could not open ' + f.name); return; }
@@ -4559,7 +4670,7 @@ $('kList').addEventListener('click', e => {
 loadFonts();
 if (!SET.thumbs) $('vThumbs').click();
 cRender();
-if (/[?&]test/.test(location.search)) window.__ps = {V, scaleInfo, autoScaleAt, pageGeo, toRatio, snapPoint, buildBytes, annValue, SET};
+if (/[?&]test/.test(location.search)) window.__ps = {V, exportXfdfText, importXfdfText, drawAnn, scaleInfo, autoScaleAt, pageGeo, toRatio, snapPoint, buildBytes, annValue, SET};
 }
 </script>
 </body>
